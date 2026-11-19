@@ -153,13 +153,41 @@ python -m api_sentinel.experiments reproduce results/<experiment_id>
 
 | Symptom | Fix |
 |---|---|
-| `ModuleNotFoundError: api_sentinel` on macOS / Python 3.13 | The venv's `.pth` files have the macOS `hidden` flag, which Python 3.13 skips: `chflags nohidden .venv/lib/python3.*/site-packages/*.pth` (or run with `PYTHONPATH=src`). |
+| `ModuleNotFoundError: api_sentinel` on macOS / Python 3.13 | The repo or venv is in an iCloud-synced folder. See [Running on macOS with iCloud](#running-on-macos-with-icloud-drive) below. Quick workaround: `PYTHONPATH=src .venv/bin/python -m api_sentinel.experiments ...` |
 | `Could not create the Anthropic client` / `AuthenticationError` | Set `ANTHROPIC_API_KEY` in `.env`. |
 | `model.temperature must be null` | Current Claude models reject sampling parameters. Vary `model.effort` instead. |
 | Many `truncated (stop_reason=max_tokens)` errors | Raise `model.max_tokens`. Adaptive thinking uses part of the output budget. |
 | `Inputs differ from the original run` | The dataset or prompt was edited. Restore it with `git checkout <commit> -- <file>`, or rerun with `--allow-mismatch` and report it. |
 | A run crashed midway | `metadata.json` has `status: failed` and the error. `predictions.jsonl` keeps every example completed before the crash. |
 | `stopped: ... consecutive errors` (exit code 3) | Read `metadata.json` → `termination.consecutive_errors` for the kind. `rate_limit`: wait, or lower concurrency or usage elsewhere. `invalid_response` truncated: raise `model.max_tokens`. Then run the config again. |
+
+## Running on macOS with iCloud Drive
+
+**Symptom:** `ModuleNotFoundError: No module named 'api_sentinel'` outside pytest, even after
+`pip install -e .`. `python -v` prints `Skipping hidden .pth file`.
+
+**Root cause (observed):**
+
+- The repository lives in `~/Documents`, which iCloud Drive syncs ("Desktop & Documents"). `~/Documents`
+  carries the attribute `com.apple.file-provider-domain-id: com.apple.CloudDocs.iCloudDriveFileProvider/…`.
+- iCloud sets the macOS `hidden` flag on **every dot-named item and everything under it**: all 8,978 files in
+  `.venv/`, plus `.pytest_cache/`, `.idea/`, `.gitignore` and `.env.example`. Files under `src/`, `tests/`,
+  `data/` and `docs/` are not hidden.
+- Python 3.13's `site` module skips hidden `.pth` files, so the editable-install `.pth` and virtualenv's
+  `_virtualenv.pth` are ignored.
+- Clearing the flag with `chflags nohidden` works only until iCloud reapplies it.
+
+**Reliable ways to run, best first:**
+
+1. **Keep the repo or the venv outside iCloud-synced folders.** For example, clone to `~/dev/api-sentinel`,
+   or create the venv outside `~/Documents` (`python3.13 -m venv ~/venvs/api-sentinel`) and install into it.
+   This removes the cause. iCloud syncing a `.git` directory and a venv is also slow and risky in itself.
+2. **Without changing anything:** use the source tree directly.
+   ```bash
+   PYTHONPATH=src .venv/bin/python -m api_sentinel.experiments --help
+   .venv/bin/python -m pytest          # already works: pyproject sets pythonpath = ["src", "tests"]
+   ```
+   The `sentinel-exp` console script will not work in this setup. Use `python -m api_sentinel.experiments`.
 
 ## Adding a new method
 

@@ -1,0 +1,1 @@
+[{"id":"api-path-removed-without-deprecation","text":"API path removed without deprecation","level":3,"operation":"GET","operationId":"getPet","path":"/pets/{petId}","section":"paths","baseSource":{"file":"base.yaml","line":35,"column":5,"endLine":49,"endColumn":49},"fingerprint":"195e9714c15e"}]

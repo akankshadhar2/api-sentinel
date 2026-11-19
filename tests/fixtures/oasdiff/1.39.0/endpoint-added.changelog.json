@@ -1,0 +1,1 @@
+[{"id":"endpoint-added","text":"endpoint added","level":1,"operation":"POST","operationId":"createPet","path":"/pets","section":"paths","revisionSource":{"file":"revision.yaml","line":34,"column":5,"endLine":48,"endColumn":49},"fingerprint":"3f5d658f9fcf"}]
