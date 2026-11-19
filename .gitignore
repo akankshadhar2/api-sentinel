@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# Environments and secrets: never commit these
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
+
+# Course handouts (not ours to redistribute)
+COMSE6998_*.pdf
+
+# Experiment results ARE committed (graded deliverable). Only scratch runs are ignored.
+results/_scratch/

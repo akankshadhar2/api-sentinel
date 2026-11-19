@@ -1,0 +1,6 @@
+# Pinned versions used to produce the committed results.
+# Equivalent to: pip install -e ".[llm,dev]"
+pyyaml==6.0.3
+anthropic==2.10.0
+pytest==9.2.0
+-e .

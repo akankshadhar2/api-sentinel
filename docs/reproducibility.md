@@ -1,0 +1,169 @@
+# Reproducing experiments
+
+Each experiment run writes a self-contained directory under `results/`. That directory
+holds everything needed to re-run the experiment, check its inputs, and re-derive its metrics.
+
+## Quick start
+
+```bash
+# 1. Set up (Python 3.11+; tested with 3.11 and 3.13)
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# 2. Offline run: no API key, no cost
+python -m api_sentinel.experiments run experiments/configs/oasdiff_severity_baseline.yaml
+
+# 3. Reproduce it from its results directory
+python -m api_sentinel.experiments reproduce results/<experiment_id> --strict
+
+# 4. Re-derive its metrics from the saved predictions (no model calls)
+python -m api_sentinel.experiments rescore results/<experiment_id>
+```
+
+`sentinel-exp` is installed as a shortcut for `python -m api_sentinel.experiments`.
+
+## LLM experiments
+
+```bash
+cp .env.example .env          # then set ANTHROPIC_API_KEY in .env (git-ignored)
+python -m api_sentinel.experiments run experiments/configs/llm_only_classifier.yaml
+```
+
+This makes one paid API request per example. To check that the pipeline works without
+cost, run `experiments/configs/llm_only_classifier_offline.yaml`. It uses a
+deterministic fake provider and writes to the git-ignored `results/_scratch/`. Its
+labels are not meaningful.
+
+Override any config value from the command line, for example for ablations or seed sweeps:
+
+```bash
+python -m api_sentinel.experiments run experiments/configs/llm_only_classifier.yaml \
+    --set model.effort=low --set experiment.seed=21
+```
+
+Overrides are applied before the config is saved, so `config.yaml` in the results directory
+always reflects exactly what ran.
+
+## What each results directory contains
+
+`results/<name>-<UTC timestamp>-<config hash prefix>/`
+
+| File | Contents |
+|---|---|
+| `config.yaml` | The **resolved** config: your YAML plus every default and `--set` override. Re-running it reproduces the run even if code defaults change later. |
+| `metadata.json` | Provenance (see below) and a summary of the headline metrics. |
+| `predictions.jsonl` | One line per example: gold and predicted labels, confidence, rationale, error (if any), latency, token usage, the model that answered, and the raw model output. |
+| `metrics.json` | Per-class and macro precision/recall/F1; binary P/R/F1 for `positive_label`; accuracy; a confusion matrix (with an abstain column); seeded bootstrap confidence intervals; and error rates by `change_type` and `direction`. |
+| `error_analysis.csv` | One row per misclassified or abstained example, tagged `missed_breaking`, `false_breaking`, `severity_confusion` or `abstained`. |
+
+### `metadata.json` fields
+
+| Field | What it records |
+|---|---|
+| `experiment_id`, `name`, `description` | Identity of the run |
+| `config_sha256` | Hash of every config field that affects results (`output` excluded) |
+| `seed` | Seeds Python's `random`, the `dataset.limit` subsample, the bootstrap, and the fake provider |
+| `dataset` | Name, version, split, path, **SHA-256 of the split file**, and the number of examples |
+| `method` | Method type plus its fixed parameters (e.g. the oasdiff mapping or the LLM output schema) |
+| `model` | Provider, requested model ID, `response_models` (the IDs the API actually reported), and all settings: `max_tokens`, `effort`, `temperature`, `fallbacks`, `max_retries`, `timeout_s` |
+| `prompt` | Template name, version, path, **SHA-256**, and the full system and user template text |
+| `git` | Commit hash, branch, `dirty` flag and the list of uncommitted files (`results/` is ignored) |
+| `environment` | Python version, platform, and versions of `anthropic`, `pyyaml` and `api-sentinel` |
+| `timing` | `started_at`, `completed_at` (UTC, ISO 8601), `duration_s` |
+| `usage` | Total input, output and cache tokens; model calls; errors; fallback count; latency mean/p50/p95/max |
+| `metrics` | Headline metrics (accuracy, macro-F1, binary P/R/F1, abstentions) |
+| `status`, `error` | `running` → `completed`, `failed` (with the exception message), or `stopped` (see below) |
+| `termination` | `null` unless the run stopped early: the reason, threshold, the consecutive errors (change ID, kind, message), examples processed out of total, and the last change ID |
+| `reproduced_from`, `reproduction` | Present on reproductions: the original ID, metric deltas, and prediction agreement |
+
+## Stopping after consecutive errors
+
+A rate limit or outage shouldn't quietly turn a whole LLM run into abstentions. Set
+`experiment.max_consecutive_errors` (**default 5**; `null` disables it) and the run stops
+after that many consecutive failed examples.
+
+- **Counted**, by `error_kind` in `predictions.jsonl`: `rate_limit`, `api_error`
+  (an API status error left after the SDK's own retries), `connection_error`, `refusal`, and
+  `invalid_response` (unparseable JSON, a label outside `method.labels`, or output cut off
+  at `max_tokens`).
+- **Not counted:** data problems such as `unmapped_input` (the oasdiff baseline found no
+  `tool_severity`). These are recorded but never stop a run.
+- **Reset:** the count returns to zero after any example that gets a valid label.
+
+A stopped run:
+
+- keeps `config.yaml`, `metadata.json` and every prediction made so far in `predictions.jsonl`;
+- gets `status: "stopped"` and a `termination` record in `metadata.json`;
+- **gets no `metrics.json` or `error_analysis.csv`**, so partial numbers can't be reported by
+  mistake;
+- is rejected by `reproduce` and `rescore`, which name the reason;
+- makes `run` exit with code **3** (1 = error, 2 = `--strict` mismatch).
+
+Fix the cause (wait out the rate limit, raise `model.max_tokens`, ...) and run the config
+again. Stopped runs are not resumed.
+
+## How `reproduce` works
+
+1. It loads `config.yaml` from the results directory.
+2. It checks the inputs against what the original run recorded:
+   - **The dataset file's SHA-256 must match.** If not, it refuses to run.
+   - **The prompt template's SHA-256 must match.** If not, it refuses to run.
+   - If the git commit differs, it prints a warning and the exact `git checkout` to run.
+   - If the original run was made with uncommitted changes, it prints a warning.
+
+   Pass `--allow-mismatch` to run anyway. The mismatches are then recorded in the new metadata.
+3. It runs the config as a new experiment, with `reproduced_from` set.
+4. It compares the two runs: metric deltas, prediction agreement, and an `identical` flag.
+   With `--strict`, the exit code is 2 unless the runs are identical.
+
+For an exact code match, check out the recorded commit first:
+
+```bash
+git checkout <metadata.git.commit>
+python -m api_sentinel.experiments reproduce results/<experiment_id>
+```
+
+## Rules that keep runs reproducible
+
+- **Commit before running experiments you will report.** Use `--require-clean` to make the
+  runner refuse to start with uncommitted changes. Results from a dirty tree record
+  `git.dirty: true` and cannot be traced to exact code.
+- **Never edit a published dataset version or prompt version.** Copy it to a new version
+  (`data/<name>/v0.2/`, `prompts/<template>/v2.yaml`) and point the config at it.
+  `reproduce` detects in-place edits by their hash.
+- **Commit the results directories you report.** Only `results/_scratch/` is git-ignored.
+- **Never put secrets in configs.** The loader rejects credential-like keys (`api_key`,
+  `secret`, `token`, ...). API keys come only from the environment or `.env`. Before any
+  results file is written, the values of `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN`
+  and anything shaped like `sk-ant-…` are replaced with `[REDACTED]`.
+
+## Reproduction limits
+
+| What | Reproducible? | Why |
+|---|---|---|
+| Deterministic methods (e.g. `oasdiff_severity`) | **Exactly**: identical predictions and metrics | No randomness besides the recorded seed |
+| Metrics from saved predictions | **Exactly**, via `rescore` | The bootstrap is seeded from `experiment.seed` |
+| LLM predictions (`provider: anthropic`) | **Approximately** | The API has no seed, and current Claude models reject `temperature`/`top_p`, so repeated calls can differ. Report variability over repeated runs (different `--set experiment.seed=` values or plain re-runs) rather than a single run. |
+| Model version | Recorded, not guaranteed | `response_models` records the ID the API reported. Retired models can no longer be called. |
+| Refusal fallbacks | Recorded | With `fallbacks: default`, a refused request may be answered by a different model. Each prediction's `usage.fallback_used` and `metadata.usage.n_fallbacks` show when this happened. Set `model.fallbacks: null` to forbid it. |
+| Latency | Not reproducible | It depends on network and API load. It is recorded for cost and latency reporting, not for comparing runs. |
+| Token usage | Approximately | It varies with output length and adaptive thinking. |
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `ModuleNotFoundError: api_sentinel` on macOS / Python 3.13 | The venv's `.pth` files have the macOS `hidden` flag, which Python 3.13 skips: `chflags nohidden .venv/lib/python3.*/site-packages/*.pth` (or run with `PYTHONPATH=src`). |
+| `Could not create the Anthropic client` / `AuthenticationError` | Set `ANTHROPIC_API_KEY` in `.env`. |
+| `model.temperature must be null` | Current Claude models reject sampling parameters. Vary `model.effort` instead. |
+| Many `truncated (stop_reason=max_tokens)` errors | Raise `model.max_tokens`. Adaptive thinking uses part of the output budget. |
+| `Inputs differ from the original run` | The dataset or prompt was edited. Restore it with `git checkout <commit> -- <file>`, or rerun with `--allow-mismatch` and report it. |
+| A run crashed midway | `metadata.json` has `status: failed` and the error. `predictions.jsonl` keeps every example completed before the crash. |
+| `stopped: ... consecutive errors` (exit code 3) | Read `metadata.json` → `termination.consecutive_errors` for the kind. `rate_limit`: wait, or lower concurrency or usage elsewhere. `invalid_response` truncated: raise `model.max_tokens`. Then run the config again. |
+
+## Adding a new method
+
+Implement a class with `predict(record) -> dict` and `describe() -> dict` in
+`src/api_sentinel/experiments/predictors.py`, then add it to `REGISTRY`. The runner,
+metrics, provenance and reproduction then work for it unchanged. See the module
+docstring for the expected return fields.
