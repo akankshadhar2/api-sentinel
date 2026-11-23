@@ -1,6 +1,7 @@
 # Shared data contracts (PROPOSAL)
 
-> **Status: draft `0.1-draft`. Needs review by Sriya and Amitha before other modules depend on it.**
+> **Status: draft `0.1-draft`. Needs review by the whole team (Akanksha, Sriya, Amitha) before other modules depend on it.**
+> Dataset owner: **Akanksha** (collection, annotation, QC, documentation).
 > Code: `src/api_sentinel/schemas/` (Pydantic v2). Tests: `tests/test_schemas.py`.
 > Author: change-analysis workstream (Akanksha).
 
@@ -145,7 +146,12 @@ Rules:
 
 ## Decisions for review
 
-**Sriya (dataset):**
+**Dataset owner (Akanksha), for team review.** Ownership of the dataset (collection, annotation, QC and documentation) moved
+to Akanksha after this draft was written. These questions are now tracked in `docs/PILOT_REPORT.md`,
+`docs/ANNOTATION_GUIDELINES.md` and `docs/DATASET_RESEARCH.md`, but changes to the **shared** models still need agreement from all three.
+Pilot answers so far: three labels kept (1); real-pilot layout `data/real/pilot/v0.1/` with full provenance manifests (2);
+the annotation fields live in dataset-specific models, not the shared ones (4); shared-schema fan-out is grouped into one
+semantic change (5). See `docs/PILOT_REPORT.md` §10 for the proposed shared-schema changes.
 
 1. **The label set.** Keep three classes, or collapse `POTENTIALLY_BREAKING`? Who writes the labeling guidelines?
 2. **The spec-pair layout and `SpecPair` fields.** Is `data/specs/<pair_id>/` and `pair.yaml` acceptable? Are `source_url` and `license` enough provenance?

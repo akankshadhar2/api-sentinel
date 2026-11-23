@@ -1,0 +1,574 @@
+{
+  "assignments": {
+    "annotator_A": {
+      "n": 105,
+      "n_double": 30
+    },
+    "annotator_B": {
+      "n": 105,
+      "n_double": 30
+    }
+  },
+  "calibration": {
+    "candidate_ids": [
+      "digitalocean-api-v2--2026-08--2026-09#c-bc32ee2e057a",
+      "github-rest-2026-03-10--2026-08--2026-09#c-bcf77879fa2f",
+      "stripe-api--2026-08--2026-09#c-7828d1282236",
+      "digitalocean-api-v2--2026-09--2026-10#c-4981ac1c0683",
+      "github-rest-2026-03-10--2026-09--2026-10#c-a9a8420a337d",
+      "stripe-api--2026-09--2026-10#c-1eef9cc0f8df",
+      "digitalocean-api-v2--2026-08--2026-09#c-ba01cdd58000",
+      "github-rest-2026-03-10--2026-08--2026-09#c-d7871fc9e4a1",
+      "stripe-api--2026-08--2026-09#c-554a6eb561f8",
+      "digitalocean-api-v2--2026-09--2026-10#c-44f4742f9663"
+    ],
+    "n": 10,
+    "note": "practice rows for both annotators, drawn outside the 180; never gold, never in kappa"
+  },
+  "config": {
+    "audit": {
+      "ambiguous_before_after": 8,
+      "fanout_bins": [
+        [
+          2,
+          5
+        ],
+        [
+          6,
+          20
+        ],
+        [
+          21,
+          100
+        ],
+        [
+          101,
+          1000000
+        ]
+      ],
+      "multi_raw_grouped": 6,
+      "not_grouped": 8,
+      "ordinary_random": 10,
+      "output_dir": "data/real/pilot/v0.1/audit",
+      "per_fanout_bin": 3,
+      "per_review_reason": 3
+    },
+    "calibration": {
+      "n": 10
+    },
+    "double_annotation": {
+      "annotators": [
+        "annotator_A",
+        "annotator_B"
+      ],
+      "from_representative_per_api": 4,
+      "from_targeted": 6,
+      "n": 30
+    },
+    "representative": {
+      "design_note": "API-BALANCED stratified sample (not self-weighting; unweighted results are not population-representative, design-weighted estimates refer to the 2,318-record pool). Equal allocation per API identity, capped at the identity's size, with the excess redistributed equally (water-filling). Within an identity: allocation to pairs proportional to size, minimum 1 per pair. Within a pair: explicit strata = oasdiff severity (hidden from annotators), proportional with minimum 1 per non-empty stratum. Implicit stratification by change type, then direction and rule, via a fractional-interval systematic sample with a seeded random start. Inclusion probability = n_h/N_h; design weight = N_h/n_h.",
+      "n": 150
+    },
+    "seed": 20261120,
+    "targeted": {
+      "categories": [
+        {
+          "name": "owner_disagrees_with_oasdiff_shared_schema",
+          "quota": 1,
+          "review_reason": "owner_disagrees_with_oasdiff_shared_schema"
+        },
+        {
+          "name": "ambiguous_resolution",
+          "quota": 6,
+          "review_reason": "ambiguous_resolution"
+        },
+        {
+          "name": "location_not_resolved_in_specs",
+          "quota": 6,
+          "review_reason": "location_not_resolved_in_specs"
+        },
+        {
+          "name": "change_type_not_inferable",
+          "quota": 6,
+          "review_reason": "change_type_not_inferable"
+        },
+        {
+          "name": "possible_shared_fanout_unverified",
+          "quota": 6,
+          "review_reason": "possible_shared_fanout_unverified"
+        },
+        {
+          "min_affected_operations": 50,
+          "name": "large_shared_fanout",
+          "quota": 5
+        }
+      ],
+      "fallback": {
+        "name": "other_flagged",
+        "needs_manual_review": true
+      },
+      "n": 30
+    }
+  },
+  "config_file": "sampling_config.yaml",
+  "config_sha256": "80aff2df534a4504b1c62dbf527afcdccb6ad87ca78463cc528960c1039a5b5c",
+  "counts": {
+    "by_api": {
+      "representative": {
+        "digitalocean-api-v2": 36,
+        "github-rest-2026-03-10": 36,
+        "netlify-api": 13,
+        "stripe-api": 36,
+        "twilio-api-v2010": 13,
+        "xero-accounting": 16
+      },
+      "targeted": {
+        "digitalocean-api-v2": 8,
+        "github-rest-2026-03-10": 4,
+        "stripe-api": 18
+      }
+    },
+    "by_change_type": {
+      "representative": {
+        "constraint_relaxed": 1,
+        "constraint_tightened": 1,
+        "endpoint_added": 27,
+        "endpoint_removed": 4,
+        "enum_value_added": 24,
+        "enum_value_removed": 1,
+        "media_type_added": 4,
+        "optional_parameter_added": 7,
+        "optional_property_added": 40,
+        "property_removed": 5,
+        "property_type_changed": 2,
+        "required_property_added": 1,
+        "response_status_added": 7,
+        "response_status_removed": 2,
+        "security_scope_added": 1,
+        "security_scope_removed": 1,
+        "unmapped": 22
+      },
+      "targeted": {
+        "enum_value_added": 13,
+        "optional_property_added": 8,
+        "property_type_changed": 2,
+        "unmapped": 7
+      }
+    },
+    "by_pair": {
+      "representative": {
+        "digitalocean-api-v2--2026-08--2026-09": 22,
+        "digitalocean-api-v2--2026-09--2026-10": 14,
+        "github-rest-2026-03-10--2026-08--2026-09": 21,
+        "github-rest-2026-03-10--2026-09--2026-10": 15,
+        "netlify-api--v2.61.0--v2.62.0": 3,
+        "netlify-api--v2.62.0--v2.63.0": 8,
+        "netlify-api--v2.63.0--v2.63.1": 2,
+        "stripe-api--2026-08--2026-09": 24,
+        "stripe-api--2026-09--2026-10": 12,
+        "twilio-api-v2010--2.10.0--2.11.0": 1,
+        "twilio-api-v2010--2.6.9--2.7.0": 11,
+        "twilio-api-v2010--2.8.1--2.8.2": 1,
+        "xero-accounting--18.0.0--19.0.0": 12,
+        "xero-accounting--19.1.0--20.0.0": 1,
+        "xero-accounting--20.0.1--20.1.0": 3
+      },
+      "targeted": {
+        "digitalocean-api-v2--2026-08--2026-09": 5,
+        "digitalocean-api-v2--2026-09--2026-10": 3,
+        "github-rest-2026-03-10--2026-08--2026-09": 2,
+        "github-rest-2026-03-10--2026-09--2026-10": 2,
+        "stripe-api--2026-08--2026-09": 10,
+        "stripe-api--2026-09--2026-10": 8
+      }
+    },
+    "by_sample_set": {
+      "representative": 150,
+      "targeted": 30
+    },
+    "by_severity_hidden": {
+      "representative": {
+        "ERR": 28,
+        "INFO": 114,
+        "WARN": 8
+      },
+      "targeted": {
+        "ERR": 16,
+        "INFO": 14
+      }
+    },
+    "needs_manual_review": {
+      "representative": 49,
+      "targeted": 25
+    }
+  },
+  "dataset": {
+    "candidate_files_uncompressed_sha256": {
+      "candidate_changes/digitalocean-api-v2--2026-08--2026-09.jsonl.gz": "178eb25274289b7f873864f77991deb442742c7fb56ff01821724e47c6406df4",
+      "candidate_changes/digitalocean-api-v2--2026-09--2026-10.jsonl.gz": "e72f9e7c89157fe335940740d63c6a8457e5c1598fa4ed99867c488506d8c1d8",
+      "candidate_changes/github-rest-2026-03-10--2026-08--2026-09.jsonl.gz": "e8faee473656376fa14d4faf69f8202c20384e34f18ccf8c2e2c3f98ebc11715",
+      "candidate_changes/github-rest-2026-03-10--2026-09--2026-10.jsonl.gz": "18194fcdf250bda5e30698fb6d08e253e5100606e4c61b8685766e24c02c3754",
+      "candidate_changes/netlify-api--v2.61.0--v2.62.0.jsonl.gz": "1b8275fb66cb28ed5ebcbbe0106ab8f750ccd2f2f4e0fc1e75d6d76ff31c151e",
+      "candidate_changes/netlify-api--v2.62.0--v2.63.0.jsonl.gz": "ad7f777912e1c1df771f1b7f4ce176c014af83d1297dced99a366c07926fd340",
+      "candidate_changes/netlify-api--v2.63.0--v2.63.1.jsonl.gz": "1b77550726acbdfed48bc9b3187a99641895dca3ae8f5a2df96889f278a74a2a",
+      "candidate_changes/stripe-api--2026-08--2026-09.jsonl.gz": "e8982d39ccc63b64fc26e8ce3dbb48947f78f48f0e3eb77cc5d9657e341195d1",
+      "candidate_changes/stripe-api--2026-09--2026-10.jsonl.gz": "90f01f2c7049ab848992ce498216cf7c0f7535abcd117c914f142706f4c7139d",
+      "candidate_changes/twilio-api-v2010--2.10.0--2.11.0.jsonl.gz": "53b9c530b2883bcd8d648b00ad9812e12263b9378be05db96760e91f53ca0c14",
+      "candidate_changes/twilio-api-v2010--2.6.9--2.7.0.jsonl.gz": "0831c39e1e6f86aaa12e49fbbc57bf77e7c5531d76de2beb9c72e6d084259cdb",
+      "candidate_changes/twilio-api-v2010--2.8.1--2.8.2.jsonl.gz": "6f94335721cd4217b799ea3f3491d0c21f57e5784a5b4339a65d1f2c4e3366ac",
+      "candidate_changes/xero-accounting--18.0.0--19.0.0.jsonl.gz": "fe9f066f68225dd2ff6989a833c0d0fadad98b413a74baa486850aff037b76f3",
+      "candidate_changes/xero-accounting--19.1.0--20.0.0.jsonl.gz": "ade5013e7739bc06df6f63d33319e22ae5e46487d1d7998b28e37f6ee2ff829f",
+      "candidate_changes/xero-accounting--20.0.1--20.1.0.jsonl.gz": "301bb57a2a910515e84e9cca850d9b163b7079202c6c1414873a98b414335497"
+    },
+    "n_candidates_total": 2564,
+    "name": "real-pilot",
+    "version": "v0.1"
+  },
+  "double_annotation": {
+    "candidate_ids": [
+      "digitalocean-api-v2--2026-08--2026-09#c-f8396d6ec780",
+      "digitalocean-api-v2--2026-09--2026-10#c-3609fe01430b",
+      "digitalocean-api-v2--2026-08--2026-09#c-7d2222d7711e",
+      "digitalocean-api-v2--2026-09--2026-10#c-2cfed52fa3b5",
+      "github-rest-2026-03-10--2026-08--2026-09#c-c2ed2658926a",
+      "github-rest-2026-03-10--2026-09--2026-10#c-ed43a24d3e85",
+      "github-rest-2026-03-10--2026-08--2026-09#c-094908bfa098",
+      "github-rest-2026-03-10--2026-09--2026-10#c-b4c0accbdf00",
+      "netlify-api--v2.61.0--v2.62.0#c-325264a2c693",
+      "netlify-api--v2.62.0--v2.63.0#c-e3a30025650b",
+      "netlify-api--v2.63.0--v2.63.1#c-c58fcd5df26b",
+      "netlify-api--v2.61.0--v2.62.0#c-a89b265ffcce",
+      "stripe-api--2026-08--2026-09#c-60d9a4f75249",
+      "stripe-api--2026-09--2026-10#c-6bc3ac842f73",
+      "stripe-api--2026-08--2026-09#c-46d1a2217f61",
+      "stripe-api--2026-09--2026-10#c-47e8ae9774dd",
+      "twilio-api-v2010--2.10.0--2.11.0#c-0d0a20c1887c",
+      "twilio-api-v2010--2.6.9--2.7.0#c-91fcf9eb3815",
+      "twilio-api-v2010--2.8.1--2.8.2#c-7c340e03dcf1",
+      "twilio-api-v2010--2.6.9--2.7.0#c-bacd94e27e22",
+      "xero-accounting--18.0.0--19.0.0#c-eb4cb7563799",
+      "xero-accounting--19.1.0--20.0.0#c-a853ccdcfeb1",
+      "xero-accounting--20.0.1--20.1.0#c-311fa6313a9a",
+      "xero-accounting--18.0.0--19.0.0#c-2e64c997f038",
+      "stripe-api--2026-09--2026-10#c-d5579618772a",
+      "stripe-api--2026-08--2026-09#c-cb150a21b47b",
+      "stripe-api--2026-08--2026-09#c-269718be63c6",
+      "digitalocean-api-v2--2026-08--2026-09#c-b24e03afacbd",
+      "digitalocean-api-v2--2026-08--2026-09#c-0406c4875e2e",
+      "github-rest-2026-03-10--2026-09--2026-10#c-0789b2fe548c"
+    ],
+    "from_representative": 24,
+    "from_targeted": 6,
+    "n": 30
+  },
+  "files": {
+    "annotator_facing": [
+      "representative.jsonl",
+      "targeted_review.jsonl",
+      "calibration.jsonl",
+      "assignments/annotator_A.jsonl",
+      "assignments/annotator_B.jsonl",
+      "assignments/annotator_A.csv",
+      "assignments/annotator_B.csv"
+    ],
+    "hidden_metadata": [
+      "sampling_frame.jsonl",
+      "sampling_manifest.json"
+    ],
+    "owner_only": [
+      "combined_annotation.csv",
+      "adjudication_template.csv"
+    ]
+  },
+  "hidden_fields": [
+    "change_type_source",
+    "design_weight",
+    "double_annotation",
+    "grouping",
+    "grouping_confidence",
+    "inclusion_probability",
+    "needs_manual_review",
+    "oasdiff_level",
+    "oasdiff_severity",
+    "predicted_label",
+    "review_reasons",
+    "rule_id",
+    "sample_set",
+    "severity",
+    "stratum",
+    "targeted_category"
+  ],
+  "pool": {
+    "eligible_ids_sha256": "d54530af786dc127d40a18f1803b720243fee845e6a0496414b04d562d8b0d4e",
+    "excluded_ids_sha256": "4a9feddc5b179b62f3288bd1674b74930f6824f301af00be0c3d6e8c514988cb",
+    "excluded_note": "metadata-scope records stay in candidate_changes/ (dataset archive); not annotated",
+    "n_eligible_contract_scope": 2318,
+    "n_excluded_metadata_scope": 246
+  },
+  "representative": {
+    "allocation": {
+      "api": {
+        "digitalocean-api-v2": {
+          "N": 518,
+          "n": 36
+        },
+        "github-rest-2026-03-10": {
+          "N": 196,
+          "n": 36
+        },
+        "netlify-api": {
+          "N": 13,
+          "n": 13
+        },
+        "stripe-api": {
+          "N": 1562,
+          "n": 36
+        },
+        "twilio-api-v2010": {
+          "N": 13,
+          "n": 13
+        },
+        "xero-accounting": {
+          "N": 16,
+          "n": 16
+        }
+      },
+      "pair": {
+        "digitalocean-api-v2--2026-08--2026-09": {
+          "N": 311,
+          "n": 22
+        },
+        "digitalocean-api-v2--2026-09--2026-10": {
+          "N": 207,
+          "n": 14
+        },
+        "github-rest-2026-03-10--2026-08--2026-09": {
+          "N": 116,
+          "n": 21
+        },
+        "github-rest-2026-03-10--2026-09--2026-10": {
+          "N": 80,
+          "n": 15
+        },
+        "netlify-api--v2.61.0--v2.62.0": {
+          "N": 3,
+          "n": 3
+        },
+        "netlify-api--v2.62.0--v2.63.0": {
+          "N": 8,
+          "n": 8
+        },
+        "netlify-api--v2.63.0--v2.63.1": {
+          "N": 2,
+          "n": 2
+        },
+        "stripe-api--2026-08--2026-09": {
+          "N": 1042,
+          "n": 24
+        },
+        "stripe-api--2026-09--2026-10": {
+          "N": 520,
+          "n": 12
+        },
+        "twilio-api-v2010--2.10.0--2.11.0": {
+          "N": 1,
+          "n": 1
+        },
+        "twilio-api-v2010--2.6.9--2.7.0": {
+          "N": 11,
+          "n": 11
+        },
+        "twilio-api-v2010--2.8.1--2.8.2": {
+          "N": 1,
+          "n": 1
+        },
+        "xero-accounting--18.0.0--19.0.0": {
+          "N": 12,
+          "n": 12
+        },
+        "xero-accounting--19.1.0--20.0.0": {
+          "N": 1,
+          "n": 1
+        },
+        "xero-accounting--20.0.1--20.1.0": {
+          "N": 3,
+          "n": 3
+        }
+      },
+      "stratum": {
+        "digitalocean-api-v2--2026-08--2026-09|ERR": {
+          "N": 21,
+          "inclusion_probability": 0.047619047619047616,
+          "n": 1
+        },
+        "digitalocean-api-v2--2026-08--2026-09|INFO": {
+          "N": 223,
+          "inclusion_probability": 0.07174887892376682,
+          "n": 16
+        },
+        "digitalocean-api-v2--2026-08--2026-09|WARN": {
+          "N": 67,
+          "inclusion_probability": 0.07462686567164178,
+          "n": 5
+        },
+        "digitalocean-api-v2--2026-09--2026-10|ERR": {
+          "N": 10,
+          "inclusion_probability": 0.1,
+          "n": 1
+        },
+        "digitalocean-api-v2--2026-09--2026-10|INFO": {
+          "N": 193,
+          "inclusion_probability": 0.06217616580310881,
+          "n": 12
+        },
+        "digitalocean-api-v2--2026-09--2026-10|WARN": {
+          "N": 4,
+          "inclusion_probability": 0.25,
+          "n": 1
+        },
+        "github-rest-2026-03-10--2026-08--2026-09|ERR": {
+          "N": 32,
+          "inclusion_probability": 0.1875,
+          "n": 6
+        },
+        "github-rest-2026-03-10--2026-08--2026-09|INFO": {
+          "N": 77,
+          "inclusion_probability": 0.18181818181818182,
+          "n": 14
+        },
+        "github-rest-2026-03-10--2026-08--2026-09|WARN": {
+          "N": 7,
+          "inclusion_probability": 0.14285714285714285,
+          "n": 1
+        },
+        "github-rest-2026-03-10--2026-09--2026-10|ERR": {
+          "N": 5,
+          "inclusion_probability": 0.2,
+          "n": 1
+        },
+        "github-rest-2026-03-10--2026-09--2026-10|INFO": {
+          "N": 75,
+          "inclusion_probability": 0.18666666666666668,
+          "n": 14
+        },
+        "netlify-api--v2.61.0--v2.62.0|INFO": {
+          "N": 3,
+          "inclusion_probability": 1.0,
+          "n": 3
+        },
+        "netlify-api--v2.62.0--v2.63.0|INFO": {
+          "N": 8,
+          "inclusion_probability": 1.0,
+          "n": 8
+        },
+        "netlify-api--v2.63.0--v2.63.1|INFO": {
+          "N": 2,
+          "inclusion_probability": 1.0,
+          "n": 2
+        },
+        "stripe-api--2026-08--2026-09|ERR": {
+          "N": 685,
+          "inclusion_probability": 0.021897810218978103,
+          "n": 15
+        },
+        "stripe-api--2026-08--2026-09|INFO": {
+          "N": 346,
+          "inclusion_probability": 0.023121387283236993,
+          "n": 8
+        },
+        "stripe-api--2026-08--2026-09|WARN": {
+          "N": 11,
+          "inclusion_probability": 0.09090909090909091,
+          "n": 1
+        },
+        "stripe-api--2026-09--2026-10|ERR": {
+          "N": 186,
+          "inclusion_probability": 0.021505376344086023,
+          "n": 4
+        },
+        "stripe-api--2026-09--2026-10|INFO": {
+          "N": 334,
+          "inclusion_probability": 0.023952095808383235,
+          "n": 8
+        },
+        "twilio-api-v2010--2.10.0--2.11.0|INFO": {
+          "N": 1,
+          "inclusion_probability": 1.0,
+          "n": 1
+        },
+        "twilio-api-v2010--2.6.9--2.7.0|INFO": {
+          "N": 11,
+          "inclusion_probability": 1.0,
+          "n": 11
+        },
+        "twilio-api-v2010--2.8.1--2.8.2|INFO": {
+          "N": 1,
+          "inclusion_probability": 1.0,
+          "n": 1
+        },
+        "xero-accounting--18.0.0--19.0.0|INFO": {
+          "N": 12,
+          "inclusion_probability": 1.0,
+          "n": 12
+        },
+        "xero-accounting--19.1.0--20.0.0|INFO": {
+          "N": 1,
+          "inclusion_probability": 1.0,
+          "n": 1
+        },
+        "xero-accounting--20.0.1--20.1.0|INFO": {
+          "N": 3,
+          "inclusion_probability": 1.0,
+          "n": 3
+        }
+      }
+    },
+    "design": "API-BALANCED stratified sample (not self-weighting; unweighted results are not population-representative, design-weighted estimates refer to the 2,318-record pool). Equal allocation per API identity, capped at the identity's size, with the excess redistributed equally (water-filling). Within an identity: allocation to pairs proportional to size, minimum 1 per pair. Within a pair: explicit strata = oasdiff severity (hidden from annotators), proportional with minimum 1 per non-empty stratum. Implicit stratification by change type, then direction and rule, via a fractional-interval systematic sample with a seeded random start. Inclusion probability = n_h/N_h; design weight = N_h/n_h.",
+    "n": 150
+  },
+  "resolved_evidence": {
+    "file": "resolved_evidence.jsonl",
+    "n_records": 190,
+    "note": "built by `python -m api_sentinel.dataset evidence` from the checksum-verified spec cache; never affects which records are selected",
+    "sha256": "86b9a0c8a3e80b6282b33a8f229b8b397efec4750c7b35645044019fa4284c12"
+  },
+  "sampler_code_sha256": "5a7a023d53c17bc4ae7ef7b393c7c39b3eea323720ec95a1430951fad5ca65e8",
+  "sampler_version": "pilot-sampler-0.1",
+  "seed": 20261120,
+  "targeted": {
+    "categories": {
+      "ambiguous_resolution": {
+        "eligible": 162,
+        "quota": 6,
+        "selected": 6
+      },
+      "change_type_not_inferable": {
+        "eligible": 183,
+        "quota": 6,
+        "selected": 6
+      },
+      "large_shared_fanout": {
+        "eligible": 146,
+        "quota": 5,
+        "selected": 5
+      },
+      "location_not_resolved_in_specs": {
+        "eligible": 202,
+        "quota": 6,
+        "selected": 6
+      },
+      "owner_disagrees_with_oasdiff_shared_schema": {
+        "eligible": 1,
+        "quota": 1,
+        "selected": 1
+      },
+      "possible_shared_fanout_unverified": {
+        "eligible": 728,
+        "quota": 6,
+        "selected": 6
+      }
+    },
+    "n": 30,
+    "note": "purposive; no design weight; exclude from population estimates"
+  }
+}

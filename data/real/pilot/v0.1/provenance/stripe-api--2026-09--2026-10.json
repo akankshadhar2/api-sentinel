@@ -1,0 +1,108 @@
+{
+  "api_identity": "stripe-api",
+  "base": {
+    "analyzed_file": "specs/stripe-api/2026-09/original/openapi.spec3.json",
+    "analyzed_sha256": "9119e72c7ff8ad142e94f7efa9cf49d8e6eec69df3592e17e8fba15099726ed7",
+    "canonical_sha256": "ba1c61b9f28e9eedba537e9a4d2d2de9b71f344d218079b3622003404119dfa7",
+    "commit_date": "2026-09-30T00:25:06Z",
+    "commit_sha": "969d8c308ea65b6dbdef4b6b4a71904027a010b8",
+    "download_url": "https://api.github.com/repos/stripe/openapi/contents/latest/openapi.spec3.json?ref=969d8c308ea65b6dbdef4b6b4a71904027a010b8",
+    "info_version": "2026-09-30.endive",
+    "object_sha": "9da296dc459321ad8cd04c68c41d32af8ca436dd",
+    "original_sha256": "9119e72c7ff8ad142e94f7efa9cf49d8e6eec69df3592e17e8fba15099726ed7",
+    "original_size": 4663536,
+    "path": "latest/openapi.spec3.json",
+    "preprocessing": [],
+    "ref": "2026-09",
+    "ref_type": "monthly_snapshot",
+    "retrieved_at": "2026-11-19T20:33:22Z",
+    "source_url": "https://github.com/stripe/openapi/blob/969d8c308ea65b6dbdef4b6b4a71904027a010b8/latest/openapi.spec3.json",
+    "spec_version": "3.0.0",
+    "validation": {
+      "analyzed": {
+        "n_operations": 644,
+        "n_paths": 454,
+        "spec_version": "3.0.0",
+        "structural": "passed"
+      }
+    }
+  },
+  "dataset": "real-pilot",
+  "dataset_version": "v0.1",
+  "history_type": "monthly_snapshot",
+  "inclusion": {
+    "included": true,
+    "reason": null
+  },
+  "license": {
+    "detected_by": "GitHub license API (repos/{repo}/license) + LICENSE blob at revision commit",
+    "license_blob_sha": "edf2d132d8bb95146e05585c3a782d059298b46b",
+    "license_path": "LICENSE",
+    "license_url": "https://github.com/stripe/openapi/blob/51610f5f061c9723730582a7638b8cc0e646640d/LICENSE",
+    "spdx": "MIT"
+  },
+  "normalization": {
+    "candidate_file": "candidate_changes/stripe-api--2026-09--2026-10.jsonl.gz",
+    "n_grouped_changes": 155,
+    "n_metadata_scope": 1,
+    "n_needs_manual_review": 244,
+    "n_semantic_changes": 521,
+    "raw_index_file": "raw_findings/stripe-api--2026-09--2026-10.index.jsonl.gz"
+  },
+  "oasdiff": {
+    "by_level": {
+      "ERR": 53629,
+      "INFO": 24905
+    },
+    "command": [
+      "oasdiff",
+      "changelog",
+      "stripe-api/2026-09/original/openapi.spec3.json",
+      "stripe-api/2026-10/original/openapi.spec3.json",
+      "--format",
+      "json",
+      "--lang",
+      "en"
+    ],
+    "exit_code": 0,
+    "n_findings": 78534,
+    "raw_output_file": "raw_findings/stripe-api--2026-09--2026-10.oasdiff.json.gz",
+    "raw_output_gz_sha256": "7442fea1a722eeb79094c0c5a35afd1e19c97bbb9f8ff6fe4b31f376e3629ff0",
+    "raw_output_sha256": "be90838dcf8f2b4e1b4e93946e0e2c90474c6c3426406dee8ef6cd078e86ebfb",
+    "runtime_s": 8.732,
+    "version": "1.39.0"
+  },
+  "pair_id": "stripe-api--2026-09--2026-10",
+  "repo": "stripe/openapi",
+  "revision": {
+    "analyzed_file": "specs/stripe-api/2026-10/original/openapi.spec3.json",
+    "analyzed_sha256": "27e7f9681bfe4423708023338fd14096600581718fc2e15efd0d946d6a522c25",
+    "canonical_sha256": "b2a786578eac5759a49f157d98991a1497eb9bacd43f299dc7eda8ffd4f16361",
+    "commit_date": "2026-10-29T22:36:39Z",
+    "commit_sha": "51610f5f061c9723730582a7638b8cc0e646640d",
+    "download_url": "https://api.github.com/repos/stripe/openapi/contents/latest/openapi.spec3.json?ref=51610f5f061c9723730582a7638b8cc0e646640d",
+    "info_version": "2026-10-28.endive",
+    "object_sha": "9270d090ab4961efd0eb1a751410d210af929e99",
+    "original_sha256": "27e7f9681bfe4423708023338fd14096600581718fc2e15efd0d946d6a522c25",
+    "original_size": 5070331,
+    "path": "latest/openapi.spec3.json",
+    "preprocessing": [],
+    "ref": "2026-10",
+    "ref_type": "monthly_snapshot",
+    "retrieved_at": "2026-11-19T20:33:23Z",
+    "source_url": "https://github.com/stripe/openapi/blob/51610f5f061c9723730582a7638b8cc0e646640d/latest/openapi.spec3.json",
+    "spec_version": "3.0.0",
+    "validation": {
+      "analyzed": {
+        "n_operations": 703,
+        "n_paths": 501,
+        "spec_version": "3.0.0",
+        "structural": "passed"
+      }
+    }
+  },
+  "schema_version": "pilot-provenance-0.1",
+  "selection_rule": "Monthly snapshots: the last commit touching latest/openapi.spec3.json before the first day of the following month, for months 2026-07, 2026-08, 2026-09, 2026-10; consecutive pairs examined newest-first.",
+  "split_group": "stripe",
+  "vendor": "stripe"
+}

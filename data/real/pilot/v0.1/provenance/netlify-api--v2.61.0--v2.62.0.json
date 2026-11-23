@@ -1,0 +1,153 @@
+{
+  "api_identity": "netlify-api",
+  "base": {
+    "analyzed_file": "specs/netlify-api/v2.61.0/converted.json",
+    "analyzed_sha256": "010d9188b0424afb7b7638f49c4fe4064da08efddc3b044486b964bb4e3df0f0",
+    "canonical_sha256": "5ae2ff4b8f7e0d6a0aef048a4a805f1df0adc8fa2a91c484f716cc167649ee49",
+    "commit_date": "2026-10-20T08:41:20Z",
+    "commit_sha": "3928aef61aa4cc0322087c59720ac2d055ad066e",
+    "download_url": "https://api.github.com/repos/netlify/open-api/contents/swagger.yml?ref=3928aef61aa4cc0322087c59720ac2d055ad066e",
+    "info_version": "2.61.0",
+    "object_sha": "cd6d3a32dfd9b22630178c425bc5c3f52cb94527",
+    "original_sha256": "013bf68ff9f33a41d1d45d96049ff6f964ca675933c7de24a31857f01d970a8f",
+    "original_size": 169060,
+    "path": "swagger.yml",
+    "preprocessing": [
+      {
+        "command": [
+          "npx",
+          "-y",
+          "swagger2openapi@7.0.8",
+          "swagger.yml",
+          "-o",
+          "converted.json"
+        ],
+        "input_sha256": "013bf68ff9f33a41d1d45d96049ff6f964ca675933c7de24a31857f01d970a8f",
+        "kind": "convert_swagger2openapi",
+        "output_sha256": "010d9188b0424afb7b7638f49c4fe4064da08efddc3b044486b964bb4e3df0f0",
+        "runtime_s": 0.907,
+        "tool": "swagger2openapi",
+        "tool_version": "7.0.8"
+      }
+    ],
+    "ref": "v2.61.0",
+    "ref_type": "tag",
+    "retrieved_at": "2026-11-19T20:38:21Z",
+    "source_url": "https://github.com/netlify/open-api/blob/3928aef61aa4cc0322087c59720ac2d055ad066e/swagger.yml",
+    "spec_version": "3.0.0",
+    "validation": {
+      "analyzed": {
+        "n_operations": 186,
+        "n_paths": 122,
+        "spec_version": "3.0.0",
+        "structural": "passed"
+      },
+      "original": {
+        "n_operations": 186,
+        "n_paths": 122,
+        "spec_version": "2.0",
+        "structural": "passed"
+      }
+    }
+  },
+  "dataset": "real-pilot",
+  "dataset_version": "v0.1",
+  "history_type": "release",
+  "inclusion": {
+    "included": true,
+    "reason": null
+  },
+  "license": {
+    "detected_by": "GitHub license API (repos/{repo}/license) + LICENSE blob at revision commit",
+    "license_blob_sha": "14f72c88fec13d6b909528aeed4e7b62461d6d3a",
+    "license_path": "LICENSE",
+    "license_url": "https://github.com/netlify/open-api/blob/3e0e36ba4f3c8c657b47589a98c0ca0755f471f9/LICENSE",
+    "spdx": "MIT"
+  },
+  "normalization": {
+    "candidate_file": "candidate_changes/netlify-api--v2.61.0--v2.62.0.jsonl.gz",
+    "n_grouped_changes": 0,
+    "n_metadata_scope": 1,
+    "n_needs_manual_review": 1,
+    "n_semantic_changes": 4,
+    "raw_index_file": "raw_findings/netlify-api--v2.61.0--v2.62.0.index.jsonl.gz"
+  },
+  "oasdiff": {
+    "by_level": {
+      "INFO": 4
+    },
+    "command": [
+      "oasdiff",
+      "changelog",
+      "netlify-api/v2.61.0/converted.json",
+      "netlify-api/v2.62.0/converted.json",
+      "--format",
+      "json",
+      "--lang",
+      "en"
+    ],
+    "exit_code": 0,
+    "n_findings": 4,
+    "raw_output_file": "raw_findings/netlify-api--v2.61.0--v2.62.0.oasdiff.json.gz",
+    "raw_output_gz_sha256": "13f5232c8554724fda24f85d840e783778434f9d82ea86cfd1f4af2267bd9208",
+    "raw_output_sha256": "df81be28aa440665bc953cffdcfe6fee79b1229949751531626ba5e8dc2a21d9",
+    "runtime_s": 0.101,
+    "version": "1.39.0"
+  },
+  "pair_id": "netlify-api--v2.61.0--v2.62.0",
+  "repo": "netlify/open-api",
+  "revision": {
+    "analyzed_file": "specs/netlify-api/v2.62.0/converted.json",
+    "analyzed_sha256": "e8c3b1afd72ea30489dcd476d3dd2a50a74626b51acfda8a15caffe8377a78ae",
+    "canonical_sha256": "61740d40a4ab07f3d7c1ab0151e691270a31e23df5f967e883096aa599f4accb",
+    "commit_date": "2026-10-22T21:06:29Z",
+    "commit_sha": "3e0e36ba4f3c8c657b47589a98c0ca0755f471f9",
+    "download_url": "https://api.github.com/repos/netlify/open-api/contents/swagger.yml?ref=3e0e36ba4f3c8c657b47589a98c0ca0755f471f9",
+    "info_version": "2.62.0",
+    "object_sha": "c1ba9bc1e4bb4f078125b491e51e15999bb97f29",
+    "original_sha256": "009baa1960db87292288ee8bce13bda52af1e8cf14fa671e94b04ce00eecda2a",
+    "original_size": 172081,
+    "path": "swagger.yml",
+    "preprocessing": [
+      {
+        "command": [
+          "npx",
+          "-y",
+          "swagger2openapi@7.0.8",
+          "swagger.yml",
+          "-o",
+          "converted.json"
+        ],
+        "input_sha256": "009baa1960db87292288ee8bce13bda52af1e8cf14fa671e94b04ce00eecda2a",
+        "kind": "convert_swagger2openapi",
+        "output_sha256": "e8c3b1afd72ea30489dcd476d3dd2a50a74626b51acfda8a15caffe8377a78ae",
+        "runtime_s": 0.8,
+        "tool": "swagger2openapi",
+        "tool_version": "7.0.8"
+      }
+    ],
+    "ref": "v2.62.0",
+    "ref_type": "tag",
+    "retrieved_at": "2026-11-19T20:38:19Z",
+    "source_url": "https://github.com/netlify/open-api/blob/3e0e36ba4f3c8c657b47589a98c0ca0755f471f9/swagger.yml",
+    "spec_version": "3.0.0",
+    "validation": {
+      "analyzed": {
+        "n_operations": 186,
+        "n_paths": 122,
+        "spec_version": "3.0.0",
+        "structural": "passed"
+      },
+      "original": {
+        "n_operations": 186,
+        "n_paths": 122,
+        "spec_version": "2.0",
+        "structural": "passed"
+      }
+    }
+  },
+  "schema_version": "pilot-provenance-0.1",
+  "selection_rule": "Release tags matching /v\\d+\\.\\d+\\.\\d+/, sorted numerically; the newest 11 tags are frozen; consecutive pairs examined newest-first until 3 are included or 10 examined.",
+  "split_group": "netlify",
+  "vendor": "netlify"
+}

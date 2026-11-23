@@ -1,0 +1,107 @@
+{
+  "api_identity": "twilio-api-v2010",
+  "base": {
+    "analyzed_file": "specs/twilio-api-v2010/2.10.0/original/twilio_api_v2010.json",
+    "analyzed_sha256": "bfdf249a129819af274d6bdc7672156ea3416ad48670a6f0544def6ef386ba87",
+    "canonical_sha256": "3592f8e925c2c54573cc45f0a5d348754da1bd0d2cedaee02563a784a34d5de7",
+    "commit_date": "2026-10-12T11:12:56Z",
+    "commit_sha": "d9775142962ea67d5f3d50c5021a23ae6d330c5b",
+    "download_url": "https://api.github.com/repos/twilio/twilio-oai/contents/spec/json/twilio_api_v2010.json?ref=d9775142962ea67d5f3d50c5021a23ae6d330c5b",
+    "info_version": "1.0.0",
+    "object_sha": "f4a95364ad937cb49b2582a54afdf54d51139e36",
+    "original_sha256": "bfdf249a129819af274d6bdc7672156ea3416ad48670a6f0544def6ef386ba87",
+    "original_size": 1878657,
+    "path": "spec/json/twilio_api_v2010.json",
+    "preprocessing": [],
+    "ref": "2.10.0",
+    "ref_type": "tag",
+    "retrieved_at": "2026-11-19T20:34:44Z",
+    "source_url": "https://github.com/twilio/twilio-oai/blob/d9775142962ea67d5f3d50c5021a23ae6d330c5b/spec/json/twilio_api_v2010.json",
+    "spec_version": "3.0.1",
+    "validation": {
+      "analyzed": {
+        "n_operations": 197,
+        "n_paths": 121,
+        "spec_version": "3.0.1",
+        "structural": "passed"
+      }
+    }
+  },
+  "dataset": "real-pilot",
+  "dataset_version": "v0.1",
+  "history_type": "release",
+  "inclusion": {
+    "included": true,
+    "reason": null
+  },
+  "license": {
+    "detected_by": "GitHub license API (repos/{repo}/license) + LICENSE blob at revision commit",
+    "license_blob_sha": "ca16167a61ceca8666680796ee393900289ec6cc",
+    "license_path": "LICENSE",
+    "license_url": "https://github.com/twilio/twilio-oai/blob/6891362428239e2b29339718ffb7bd9fb86ff9cb/LICENSE",
+    "spdx": "MIT"
+  },
+  "normalization": {
+    "candidate_file": "candidate_changes/twilio-api-v2010--2.10.0--2.11.0.jsonl.gz",
+    "n_grouped_changes": 1,
+    "n_metadata_scope": 0,
+    "n_needs_manual_review": 0,
+    "n_semantic_changes": 1,
+    "raw_index_file": "raw_findings/twilio-api-v2010--2.10.0--2.11.0.index.jsonl.gz"
+  },
+  "oasdiff": {
+    "by_level": {
+      "INFO": 4
+    },
+    "command": [
+      "oasdiff",
+      "changelog",
+      "twilio-api-v2010/2.10.0/original/twilio_api_v2010.json",
+      "twilio-api-v2010/2.11.0/original/twilio_api_v2010.json",
+      "--format",
+      "json",
+      "--lang",
+      "en"
+    ],
+    "exit_code": 0,
+    "n_findings": 4,
+    "raw_output_file": "raw_findings/twilio-api-v2010--2.10.0--2.11.0.oasdiff.json.gz",
+    "raw_output_gz_sha256": "8d796582341f6ac89a13cd15a40edb34103e698263c71f8011448a75ef8e3613",
+    "raw_output_sha256": "e96f97751b5b48c6ab8fddae583938609ee8afdefc9cfc9031e4f5538e7a41b7",
+    "runtime_s": 0.319,
+    "version": "1.39.0"
+  },
+  "pair_id": "twilio-api-v2010--2.10.0--2.11.0",
+  "repo": "twilio/twilio-oai",
+  "revision": {
+    "analyzed_file": "specs/twilio-api-v2010/2.11.0/original/twilio_api_v2010.json",
+    "analyzed_sha256": "f5efc0ed7078b035f675e04aa2774eaea43a0606c1d699b1fd35759258e5ddc6",
+    "canonical_sha256": "fef56752a32985519060bdac6a8e68dd7bd58e5f5e0aa3fec8fc68c513ba356c",
+    "commit_date": "2026-11-05T07:22:39Z",
+    "commit_sha": "6891362428239e2b29339718ffb7bd9fb86ff9cb",
+    "download_url": "https://api.github.com/repos/twilio/twilio-oai/contents/spec/json/twilio_api_v2010.json?ref=6891362428239e2b29339718ffb7bd9fb86ff9cb",
+    "info_version": "1.0.0",
+    "object_sha": "dc0d18bb8f39c7b0769ee288b1e871c29a8935ee",
+    "original_sha256": "f5efc0ed7078b035f675e04aa2774eaea43a0606c1d699b1fd35759258e5ddc6",
+    "original_size": 1879653,
+    "path": "spec/json/twilio_api_v2010.json",
+    "preprocessing": [],
+    "ref": "2.11.0",
+    "ref_type": "tag",
+    "retrieved_at": "2026-11-19T20:34:44Z",
+    "source_url": "https://github.com/twilio/twilio-oai/blob/6891362428239e2b29339718ffb7bd9fb86ff9cb/spec/json/twilio_api_v2010.json",
+    "spec_version": "3.0.1",
+    "validation": {
+      "analyzed": {
+        "n_operations": 197,
+        "n_paths": 121,
+        "spec_version": "3.0.1",
+        "structural": "passed"
+      }
+    }
+  },
+  "schema_version": "pilot-provenance-0.1",
+  "selection_rule": "Release tags matching /\\d+\\.\\d+\\.\\d+/, sorted numerically; the newest 11 tags are frozen; consecutive pairs examined newest-first until 3 are included or 10 examined.",
+  "split_group": "twilio",
+  "vendor": "twilio"
+}

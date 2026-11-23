@@ -42,7 +42,7 @@ therefore means a real failure, such as an unparsable spec.
 | `baseSource` / `revisionSource` | `{file, line, column, endLine?, endColumn?}` | yes | One or both. `file` is the path as given on the command line. Line numbers move whenever the spec is edited. |
 | `comment` | str | no | Explains a lowered level (*from the docs*: allOf, readOnly or writeOnly) |
 | `disclaimers` | str[] | no | |
-| `sharedSchema` | `{name, properties[], count?, cyclic?}` | no | Did not appear, even when a `components` schema used by two operations changed |
+| `sharedSchema` | `{name, properties[], count?, cyclic?}` | not in the Phase 0 fixtures; **yes in the pilot** | Emitted when one shared-schema change reaches the **same operation** through several paths: oasdiff then reports a single finding for that operation, appends "(shared schema: `X`, also at `…` and N more)" to `text`, and lists the paths. Observed on 21,041 of 78,534 Stripe findings and 16 of 616 DigitalOcean findings (pilot v0.1, see docs/PILOT_REPORT.md). Across *different* operations it still emits one finding each. |
 | `attributes` | object | no | Only filled from OpenAPI `x-` extensions named with `--attributes`. **Not** the change's values. |
 
 `additionalProperties: false`, so the field list above is exhaustive for 1.39.0.
@@ -108,7 +108,7 @@ Other fields: `locations` (e.g. `paths.*.*.parameters.*.required:set`), `guards`
    They differ only in `text`, `fingerprint` and source line. *(Observed in a scratch experiment, not a fixture.)*
 3. **A shared schema fans out per operation.** Removing `Pet.tag` from `components` produced one finding for
    **each operation** that uses `Pet` (2 here). The property path is relative to each response (`items/tag`
-   for an array response, `tag` for an object). No `sharedSchema` field was emitted. Datasets need a policy
+   for an array response, `tag` for an object). No `sharedSchema` field was emitted in this two-operation fixture. The pilot showed it is emitted only for multiple paths within one operation (see the field table). Datasets need a policy
    on whether these count as one change or N.
 4. **`section` is always `"paths"`** for operation-level changes, so it can't be used as our `Location.section`.
 5. **Source line numbers are unstable.** An unrelated edit that shifted lines by 2 moved every
@@ -133,3 +133,11 @@ The proposed change-ID scheme in `docs/SCHEMAS.md` therefore includes it for oas
 limits (*from the docs*): it changes when the base spec renames a path or property or reorders unnamed
 `oneOf`/`anyOf` branches, and it may change in future oasdiff versions. The oasdiff version is pinned
 per dataset version for that reason.
+
+## Pilot v0.1 additions (observed on real specs)
+
+- **`anyOf[subschema #N: Title]`** path segments: N is 1-based and refers to the side where the element exists. When the matched subschema differs between versions, oasdiff writes **`BASE -> REVISION`**, e.g. `anyOf[subschema #2: PlatformFee -> subschema #2: Application Fee]` (Stripe 2026-09 → 2026-10). The left part applies to the base, the right part to the revision.
+- **`duplicate endpoint` failure:** oasdiff 1.39.0 refuses specs where two paths differ only in a path-parameter name (Xero Accounting: `/Accounts/{AccountID}/Attachments/{AttachmentID}` vs `…/{FileName}`). `--include-path-params` is required for that source (recorded in its provenance).
+- **Scale:** a single monthly Stripe GA diff produced **78,534** findings, almost all fan-out of a few hundred component changes (oasdiff 8.7–15.1 s). The 14 MB GitHub spec takes about 3 s.
+- **`api-version-changed`** is reported on every `info.version` bump, so version-only releases are not "no findings". The pilot excludes them as `metadata_only`.
+

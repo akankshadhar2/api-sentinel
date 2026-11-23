@@ -1,0 +1,109 @@
+{
+  "api_identity": "github-rest-2026-03-10",
+  "base": {
+    "analyzed_file": "specs/github-rest-2026-03-10/2026-08/original/api.github.com.2026-03-10.json",
+    "analyzed_sha256": "eabc4afe5aa27151366e1e33f1a0fab87510e61fb2a4af977c52f0289d8e7cd3",
+    "canonical_sha256": "da855eb8647a34ec8871874f0d8d6bf21023b3a172b5ca62a0aaee201da9ca98",
+    "commit_date": "2026-08-28T18:24:23Z",
+    "commit_sha": "92dc700c26e51bdb084f990f9c56a1815e5ec58a",
+    "download_url": "https://api.github.com/repos/github/rest-api-description/contents/descriptions/api.github.com/api.github.com.2026-03-10.json?ref=92dc700c26e51bdb084f990f9c56a1815e5ec58a",
+    "info_version": "1.1.4",
+    "object_sha": "1bb43736c6de29e642ed1b68c85ecc8e177c79db",
+    "original_sha256": "eabc4afe5aa27151366e1e33f1a0fab87510e61fb2a4af977c52f0289d8e7cd3",
+    "original_size": 12825723,
+    "path": "descriptions/api.github.com/api.github.com.2026-03-10.json",
+    "preprocessing": [],
+    "ref": "2026-08",
+    "ref_type": "monthly_snapshot",
+    "retrieved_at": "2026-11-19T20:34:30Z",
+    "source_url": "https://github.com/github/rest-api-description/blob/92dc700c26e51bdb084f990f9c56a1815e5ec58a/descriptions/api.github.com/api.github.com.2026-03-10.json",
+    "spec_version": "3.0.3",
+    "validation": {
+      "analyzed": {
+        "n_operations": 1222,
+        "n_paths": 810,
+        "spec_version": "3.0.3",
+        "structural": "passed"
+      }
+    }
+  },
+  "dataset": "real-pilot",
+  "dataset_version": "v0.1",
+  "history_type": "monthly_snapshot",
+  "inclusion": {
+    "included": true,
+    "reason": null
+  },
+  "license": {
+    "detected_by": "GitHub license API (repos/{repo}/license) + LICENSE blob at revision commit",
+    "license_blob_sha": "b50625eb63949013cae604b1cadd42cfa1eaf825",
+    "license_path": "LICENSE.md",
+    "license_url": "https://github.com/github/rest-api-description/blob/f0e38355a9a7a29178d21651d1b389ba33fd55a2/LICENSE.md",
+    "spdx": "MIT"
+  },
+  "normalization": {
+    "candidate_file": "candidate_changes/github-rest-2026-03-10--2026-08--2026-09.jsonl.gz",
+    "n_grouped_changes": 18,
+    "n_metadata_scope": 0,
+    "n_needs_manual_review": 25,
+    "n_semantic_changes": 116,
+    "raw_index_file": "raw_findings/github-rest-2026-03-10--2026-08--2026-09.index.jsonl.gz"
+  },
+  "oasdiff": {
+    "by_level": {
+      "ERR": 59,
+      "INFO": 171,
+      "WARN": 11
+    },
+    "command": [
+      "oasdiff",
+      "changelog",
+      "github-rest-2026-03-10/2026-08/original/api.github.com.2026-03-10.json",
+      "github-rest-2026-03-10/2026-09/original/api.github.com.2026-03-10.json",
+      "--format",
+      "json",
+      "--lang",
+      "en"
+    ],
+    "exit_code": 0,
+    "n_findings": 241,
+    "raw_output_file": "raw_findings/github-rest-2026-03-10--2026-08--2026-09.oasdiff.json.gz",
+    "raw_output_gz_sha256": "840baeb12c6ae76f93fd5da64a04b88d9e14146673515a173b8c9925484a463f",
+    "raw_output_sha256": "ded3c8f8ff5cb0efe710ba1b7b2fa6088125f88d7a0c151d53a2501701b9f65a",
+    "runtime_s": 2.915,
+    "version": "1.39.0"
+  },
+  "pair_id": "github-rest-2026-03-10--2026-08--2026-09",
+  "repo": "github/rest-api-description",
+  "revision": {
+    "analyzed_file": "specs/github-rest-2026-03-10/2026-09/original/api.github.com.2026-03-10.json",
+    "analyzed_sha256": "cd9c2403f7f6b0c4ebdc5ed6e7f0922c0a44543c1a0d64c8d94040806619acf3",
+    "canonical_sha256": "5af4452d3abaa1ef48984860c8684d2753ec4f2a75c9d6825d4fe7b94bca233c",
+    "commit_date": "2026-09-30T15:58:28Z",
+    "commit_sha": "f0e38355a9a7a29178d21651d1b389ba33fd55a2",
+    "download_url": "https://api.github.com/repos/github/rest-api-description/contents/descriptions/api.github.com/api.github.com.2026-03-10.json?ref=f0e38355a9a7a29178d21651d1b389ba33fd55a2",
+    "info_version": "1.1.4",
+    "object_sha": "9b0b6fb2c78262cd5c85afecab542a1ace8fe566",
+    "original_sha256": "cd9c2403f7f6b0c4ebdc5ed6e7f0922c0a44543c1a0d64c8d94040806619acf3",
+    "original_size": 12896346,
+    "path": "descriptions/api.github.com/api.github.com.2026-03-10.json",
+    "preprocessing": [],
+    "ref": "2026-09",
+    "ref_type": "monthly_snapshot",
+    "retrieved_at": "2026-11-19T20:34:11Z",
+    "source_url": "https://github.com/github/rest-api-description/blob/f0e38355a9a7a29178d21651d1b389ba33fd55a2/descriptions/api.github.com/api.github.com.2026-03-10.json",
+    "spec_version": "3.0.3",
+    "validation": {
+      "analyzed": {
+        "n_operations": 1231,
+        "n_paths": 815,
+        "spec_version": "3.0.3",
+        "structural": "passed"
+      }
+    }
+  },
+  "schema_version": "pilot-provenance-0.1",
+  "selection_rule": "Monthly snapshots: the last commit touching descriptions/api.github.com/api.github.com.2026-03-10.json before the first day of the following month, for months 2026-07, 2026-08, 2026-09, 2026-10; consecutive pairs examined newest-first.",
+  "split_group": "github",
+  "vendor": "github"
+}

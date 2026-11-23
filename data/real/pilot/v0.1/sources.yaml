@@ -1,0 +1,102 @@
+# Pilot v0.1 source configuration (6 API identities, 6 vendor families).
+# Version selection is frozen by `discover` into selection.json; `collect` only uses that file.
+# Licenses were checked against each repo's LICENSE file via the GitHub license API; collection re-verifies
+# the LICENSE blob at every revision commit and fails if the SPDX id differs from expected_license.
+dataset: real-pilot
+version: v0.1
+tools:
+  oasdiff: 1.39.0
+  redocly_cli: 1.0.0-beta.104      # the exact version locked in digitalocean/openapi's package-lock.json
+  swagger2openapi: 7.0.8
+
+sources:
+  - identity: stripe-api
+    vendor: stripe
+    title: Stripe API (GA, latest)
+    repo: stripe/openapi
+    spec_path: latest/openapi.spec3.json
+    format: openapi3
+    history: monthly_snapshot
+    months: ["2026-07", "2026-08", "2026-09", "2026-10"]
+    max_candidates: 3
+    max_included: 2                # very large spec: capped to limit vendor dominance
+    expected_license: MIT
+    notes: "preview/ (public preview) and openapi/ (legacy v1) excluded; latest/ is GA. Evidence for the monthly rule:
+      a first discovery over the newest 41 release tags (v2562..v2602) found only 2 distinct latest/ specs, because tags
+      mostly update preview/. latest/ is regenerated once per GA API version (commit messages 'Update OpenAPI for
+      2026-10-28.endive' etc.), so the monthly snapshot rule selects one GA API version per month."
+
+  - identity: github-rest-2026-03-10
+    vendor: github
+    title: GitHub REST API, version 2026-03-10 (api.github.com)
+    repo: github/rest-api-description
+    spec_path: descriptions/api.github.com/api.github.com.2026-03-10.json
+    format: openapi3
+    history: monthly_snapshot
+    months: ["2026-07", "2026-08", "2026-09", "2026-10"]
+    max_candidates: 3
+    max_included: 2
+    expected_license: MIT
+    notes: "Tags stopped in 2022; the dated API-version file is published continuously, so monthly snapshots apply.
+      descriptions-next/ (3.1, 'subject to breaking changes') and GHES descriptions excluded."
+
+  - identity: twilio-api-v2010
+    vendor: twilio
+    title: Twilio core API v2010
+    repo: twilio/twilio-oai
+    spec_path: spec/json/twilio_api_v2010.json
+    format: openapi3
+    history: release
+    tag_pattern: '\d+\.\d+\.\d+'
+    max_candidates: 10
+    max_included: 3
+    expected_license: MIT
+    notes: "One product chosen: the core v2010 API (most widely used). Other products are separate future identities."
+
+  - identity: digitalocean-api-v2
+    vendor: digitalocean
+    title: DigitalOcean public API v2
+    repo: digitalocean/openapi
+    spec_path: specification
+    spec_kind: directory
+    format: openapi3
+    history: monthly_snapshot
+    months: ["2026-07", "2026-08", "2026-09", "2026-10"]
+    max_candidates: 3
+    max_included: 2
+    preprocessing:
+      - kind: bundle_redocly
+        entry: DigitalOcean-public.v2.yaml
+    expected_license: Apache-2.0
+    notes: "Multi-file source; bundled with the vendor's own pinned bundler. No tags exist, so monthly snapshots apply."
+
+  - identity: xero-accounting
+    vendor: xero
+    title: Xero Accounting API
+    repo: XeroAPI/Xero-OpenAPI
+    spec_path: xero_accounting.yaml
+    format: openapi3
+    history: release
+    tag_pattern: '\d+\.\d+\.\d+'
+    max_candidates: 10
+    max_included: 3
+    oasdiff_args: ["--include-path-params"]
+    expected_license: MIT
+    notes: "One product chosen. Xero runs oasdiff in CI; its commit/tag breaking markers are NOT used as labels.
+      --include-path-params is required: without it oasdiff 1.39.0 refuses every version with 'duplicate endpoint:
+      GET /Accounts/{AccountID}/Attachments/{AttachmentID} ... and .../{FileName}' (observed; flag suggested by oasdiff)."
+
+  - identity: netlify-api
+    vendor: netlify
+    title: Netlify API
+    repo: netlify/open-api
+    spec_path: swagger.yml
+    format: swagger2
+    history: release
+    tag_pattern: 'v\d+\.\d+\.\d+'
+    max_candidates: 10
+    max_included: 3
+    preprocessing:
+      - kind: convert_swagger2openapi
+    expected_license: MIT
+    notes: "Swagger 2.0 source preserved; converted to OpenAPI 3.0 with pinned swagger2openapi before diffing."

@@ -1,0 +1,358 @@
+{
+  "dataset": "real-pilot",
+  "discovered_at": "2026-11-19T20:33:15Z",
+  "identities": [
+    {
+      "identity": "stripe-api",
+      "rule": "Monthly snapshots: the last commit touching latest/openapi.spec3.json before the first day of the following month, for months 2026-07, 2026-08, 2026-09, 2026-10; consecutive pairs examined newest-first.",
+      "versions": [
+        {
+          "commit_date": "2026-07-29T19:46:14Z",
+          "commit_sha": "19be337d65af244fed355eaeb144de6dbeea82f1",
+          "object_sha": "fe20df660767374fbb30c6b6754893de8442fc79",
+          "ref": "2026-07",
+          "ref_type": "monthly_snapshot"
+        },
+        {
+          "commit_date": "2026-07-29T19:46:14Z",
+          "commit_sha": "19be337d65af244fed355eaeb144de6dbeea82f1",
+          "object_sha": "fe20df660767374fbb30c6b6754893de8442fc79",
+          "ref": "2026-08",
+          "ref_type": "monthly_snapshot"
+        },
+        {
+          "commit_date": "2026-09-30T00:25:06Z",
+          "commit_sha": "969d8c308ea65b6dbdef4b6b4a71904027a010b8",
+          "object_sha": "9da296dc459321ad8cd04c68c41d32af8ca436dd",
+          "ref": "2026-09",
+          "ref_type": "monthly_snapshot"
+        },
+        {
+          "commit_date": "2026-10-29T22:36:39Z",
+          "commit_sha": "51610f5f061c9723730582a7638b8cc0e646640d",
+          "object_sha": "9270d090ab4961efd0eb1a751410d210af929e99",
+          "ref": "2026-10",
+          "ref_type": "monthly_snapshot"
+        }
+      ]
+    },
+    {
+      "identity": "github-rest-2026-03-10",
+      "rule": "Monthly snapshots: the last commit touching descriptions/api.github.com/api.github.com.2026-03-10.json before the first day of the following month, for months 2026-07, 2026-08, 2026-09, 2026-10; consecutive pairs examined newest-first.",
+      "versions": [
+        {
+          "commit_date": "2026-07-28T15:32:08Z",
+          "commit_sha": "6c17f8f6bac281d5a0aac58c53ef848365dea33a",
+          "object_sha": "7ec4bc2d6cea351fab4da059e513bb776539e28e",
+          "ref": "2026-07",
+          "ref_type": "monthly_snapshot"
+        },
+        {
+          "commit_date": "2026-08-28T18:24:23Z",
+          "commit_sha": "92dc700c26e51bdb084f990f9c56a1815e5ec58a",
+          "object_sha": "1bb43736c6de29e642ed1b68c85ecc8e177c79db",
+          "ref": "2026-08",
+          "ref_type": "monthly_snapshot"
+        },
+        {
+          "commit_date": "2026-09-30T15:58:28Z",
+          "commit_sha": "f0e38355a9a7a29178d21651d1b389ba33fd55a2",
+          "object_sha": "9b0b6fb2c78262cd5c85afecab542a1ace8fe566",
+          "ref": "2026-09",
+          "ref_type": "monthly_snapshot"
+        },
+        {
+          "commit_date": "2026-10-31T00:28:36Z",
+          "commit_sha": "e85aa3d17265bc8a2dd9c1e5357705ee206e9d71",
+          "object_sha": "34b7f1139c4a3335262ddd0815f95db136e31b67",
+          "ref": "2026-10",
+          "ref_type": "monthly_snapshot"
+        }
+      ]
+    },
+    {
+      "identity": "twilio-api-v2010",
+      "rule": "Release tags matching /\\d+\\.\\d+\\.\\d+/, sorted numerically; the newest 11 tags are frozen; consecutive pairs examined newest-first until 3 are included or 10 examined.",
+      "versions": [
+        {
+          "commit_date": "2026-05-07T16:30:42Z",
+          "commit_sha": "69b05aba3d7681c85945069bdd6815a2c55c2044",
+          "object_sha": "0fc10de2fe208b3b91f2ef2366fef57c40e1961a",
+          "ref": "2.6.9",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-08-11T11:13:54Z",
+          "commit_sha": "591755b562834daae097da2371e821f349c5f489",
+          "object_sha": "8e2939fdc497b3a9597bb328be7f532b8a68cb97",
+          "ref": "2.7.0",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-08-13T15:39:48Z",
+          "commit_sha": "b02705eb7dbf63e0925375779730a4fc93c3b0b4",
+          "object_sha": "8e2939fdc497b3a9597bb328be7f532b8a68cb97",
+          "ref": "2.7.1",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-08-25T10:28:09Z",
+          "commit_sha": "7599372d1ccb7492831d72881bc187e5064e59ed",
+          "object_sha": "8e2939fdc497b3a9597bb328be7f532b8a68cb97",
+          "ref": "2.8.0",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-08-27T10:06:36Z",
+          "commit_sha": "ef1d81e7b6e49e602530601e913eedc21aedd6da",
+          "object_sha": "8e2939fdc497b3a9597bb328be7f532b8a68cb97",
+          "ref": "2.8.1",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-09-09T10:42:33Z",
+          "commit_sha": "5aa7f31977ce5812f7b7bc1f46a38555ebaa2888",
+          "object_sha": "a311cde6c31f186e8814dc3a1af73b8880b9ae92",
+          "ref": "2.8.2",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-09-28T08:41:05Z",
+          "commit_sha": "218b7821602a93ae63e83e20ab5e8637e870250f",
+          "object_sha": "70a4dd1c8902227d111f51c9c683726e9908eb99",
+          "ref": "2.8.3",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-10-06T11:03:20Z",
+          "commit_sha": "157fb094bd08957183278242d7622c8560b7a4c4",
+          "object_sha": "f4a95364ad937cb49b2582a54afdf54d51139e36",
+          "ref": "2.9.0",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-10-12T11:12:56Z",
+          "commit_sha": "d9775142962ea67d5f3d50c5021a23ae6d330c5b",
+          "object_sha": "f4a95364ad937cb49b2582a54afdf54d51139e36",
+          "ref": "2.10.0",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-11-05T07:22:39Z",
+          "commit_sha": "6891362428239e2b29339718ffb7bd9fb86ff9cb",
+          "object_sha": "dc0d18bb8f39c7b0769ee288b1e871c29a8935ee",
+          "ref": "2.11.0",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-11-17T09:10:37Z",
+          "commit_sha": "090e1654f5ca1f6a01b6a117fbec5f75c44f44d7",
+          "object_sha": "dc0d18bb8f39c7b0769ee288b1e871c29a8935ee",
+          "ref": "2.11.1",
+          "ref_type": "tag"
+        }
+      ]
+    },
+    {
+      "identity": "digitalocean-api-v2",
+      "rule": "Monthly snapshots: the last commit touching specification before the first day of the following month, for months 2026-07, 2026-08, 2026-09, 2026-10; consecutive pairs examined newest-first.",
+      "versions": [
+        {
+          "commit_date": "2026-07-31T17:01:26Z",
+          "commit_sha": "87e82da6548bb4df718745c241b66061185e2d0c",
+          "object_sha": "a45691ab1f2f96c81be8d8a1abf2d3acb20c0b06",
+          "ref": "2026-07",
+          "ref_type": "monthly_snapshot"
+        },
+        {
+          "commit_date": "2026-08-14T15:11:56Z",
+          "commit_sha": "a000023e3b90b13f4124bbcdeb80996f1c3f58a3",
+          "object_sha": "62315315d1b18e51c0a3ae287074e6e113da0e71",
+          "ref": "2026-08",
+          "ref_type": "monthly_snapshot"
+        },
+        {
+          "commit_date": "2026-09-30T16:23:09Z",
+          "commit_sha": "569464c1b5844f9f28ee982e5620e49f6a7887d8",
+          "object_sha": "28eb43892f849b285f7149fd090e57e57b49ac3e",
+          "ref": "2026-09",
+          "ref_type": "monthly_snapshot"
+        },
+        {
+          "commit_date": "2026-10-30T10:39:53Z",
+          "commit_sha": "112b3762423ee6e853d7b0e9c1777fe89f493e21",
+          "object_sha": "96459ccb195e3279c92d6577da3bfaeb9689362b",
+          "ref": "2026-10",
+          "ref_type": "monthly_snapshot"
+        }
+      ]
+    },
+    {
+      "identity": "xero-accounting",
+      "rule": "Release tags matching /\\d+\\.\\d+\\.\\d+/, sorted numerically; the newest 11 tags are frozen; consecutive pairs examined newest-first until 3 are included or 10 examined.",
+      "versions": [
+        {
+          "commit_date": "2026-05-19T02:43:16Z",
+          "commit_sha": "3caf5bcbbe923274d59f751ebd119e6ad22abae4",
+          "object_sha": "a9c5fbe0be2171497c2d49ef821531e89e0b0fc4",
+          "ref": "15.0.0",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-06-03T22:38:12Z",
+          "commit_sha": "f8cf55be5de745938d073fbeab0a6820f6bd3563",
+          "object_sha": "8b09bb06ac29ba84ffa83bd68ea48b791ddf8f36",
+          "ref": "16.0.0",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-07-13T23:49:43Z",
+          "commit_sha": "e952d0bda3628facbf7afc5990ad6a0e7e77bd1e",
+          "object_sha": "f9759e979b4ea6b33cb306db00ebbf7fe79bdc03",
+          "ref": "16.1.0",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-08-09T23:36:42Z",
+          "commit_sha": "ee65f8bddb16f37cde3e32741d465eeed6507a74",
+          "object_sha": "3340f0d01ea4f32b6dec069ecea5863fcfe62fcd",
+          "ref": "16.2.0",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-08-12T23:17:28Z",
+          "commit_sha": "853dc01a99c179d21df3a0b4f870ed612aebf3e3",
+          "object_sha": "3d75856bcdf5cf7022505506c7b829d7d97f6c57",
+          "ref": "17.0.0",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-08-30T23:00:25Z",
+          "commit_sha": "b88556e41cc282d85da2e8d4467596e7206e61c1",
+          "object_sha": "663959fc4fdac072ea02dd133b7caff6dd9bf049",
+          "ref": "18.0.0",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-09-03T22:30:59Z",
+          "commit_sha": "448060d7829cae23166a2e443be48c2f2422280f",
+          "object_sha": "7a5bd0584fc54fd7ab57dce613a54de8653f2816",
+          "ref": "19.0.0",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-10-01T22:32:43Z",
+          "commit_sha": "fd9d44b04bf4934a7509b8e7ece51a9e0e462e4f",
+          "object_sha": "e976061be68a97440013490015fc215d8b98f5d5",
+          "ref": "19.1.0",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-11-02T22:00:15Z",
+          "commit_sha": "c651a21a1b663293dfa2ba817aee65c501198d9c",
+          "object_sha": "f36ec5f842c3b3980d447cfa8cf64a8244444751",
+          "ref": "20.0.0",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-11-06T01:50:25Z",
+          "commit_sha": "7e495a3dc4abb96fcabf2b421ae0fe46efcacbe9",
+          "object_sha": "01c4059d1dbd9b4e4758d770f23f698b980c4da3",
+          "ref": "20.0.1",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-11-12T02:03:33Z",
+          "commit_sha": "cad38324682120cf646043331583cd1e146e7d63",
+          "object_sha": "811185db00a819e16808a28660dc30128ecf320e",
+          "ref": "20.1.0",
+          "ref_type": "tag"
+        }
+      ]
+    },
+    {
+      "identity": "netlify-api",
+      "rule": "Release tags matching /v\\d+\\.\\d+\\.\\d+/, sorted numerically; the newest 11 tags are frozen; consecutive pairs examined newest-first until 3 are included or 10 examined.",
+      "versions": [
+        {
+          "commit_date": "2026-06-25T14:31:18Z",
+          "commit_sha": "517b027bf56b9f1b475ddb6b62333c50e3c5d650",
+          "object_sha": "f5156ca0ae8577993e91bce1dc80c3826b8d021b",
+          "ref": "v2.56.0",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-07-06T10:06:44Z",
+          "commit_sha": "c63de072feb938e3ab4fa80f3913cabe0594dd25",
+          "object_sha": "8971a2c9e4f1730abf00a3baba0e01b45cf8e2b8",
+          "ref": "v2.56.1",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-07-07T17:04:53Z",
+          "commit_sha": "110e6c20e2cc6f6554998e7aae3b8c82b38492e1",
+          "object_sha": "701fcdcb4a3a32ff89e28de77de6213a713c1c34",
+          "ref": "v2.57.0",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-08-31T15:33:20Z",
+          "commit_sha": "e6e204e1c94845d9dfc9581a0d7ef1bb212c0aed",
+          "object_sha": "5910463e085caf944c07c8bfa5159fd246e4498d",
+          "ref": "v2.57.1",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-09-24T12:04:05Z",
+          "commit_sha": "d5327b8bfb9acea732c29e6eb880a16d2494f155",
+          "object_sha": "428aa5c917da632de54f03e57a9f84711afc9252",
+          "ref": "v2.58.0",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-09-24T18:13:49Z",
+          "commit_sha": "47b91a39289b3d722f1e372721dc80278f225953",
+          "object_sha": "65259608207fe983520480e273c1d41b11c77801",
+          "ref": "v2.59.0",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-09-25T10:40:19Z",
+          "commit_sha": "065567609ce5b47bd210876b86460c659d077d3c",
+          "object_sha": "e579753f71e5621abdf2ad11ac71911e03a72b2c",
+          "ref": "v2.60.0",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-10-20T08:41:20Z",
+          "commit_sha": "3928aef61aa4cc0322087c59720ac2d055ad066e",
+          "object_sha": "cd6d3a32dfd9b22630178c425bc5c3f52cb94527",
+          "ref": "v2.61.0",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-10-22T21:06:29Z",
+          "commit_sha": "3e0e36ba4f3c8c657b47589a98c0ca0755f471f9",
+          "object_sha": "c1ba9bc1e4bb4f078125b491e51e15999bb97f29",
+          "ref": "v2.62.0",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-10-27T10:45:19Z",
+          "commit_sha": "04786d95e2cc4235e922b5345e68d5897be0f3e3",
+          "object_sha": "75c6798e36ba6dc4a759a66170b7f46931c3f8d9",
+          "ref": "v2.63.0",
+          "ref_type": "tag"
+        },
+        {
+          "commit_date": "2026-10-29T14:58:10Z",
+          "commit_sha": "e79124a60a1fb6bb4ae4c5b68fef4b11ff6fbc44",
+          "object_sha": "793fe108e441a8d9f2588bd9cc699041ec07faef",
+          "ref": "v2.63.1",
+          "ref_type": "tag"
+        }
+      ]
+    }
+  ],
+  "version": "v0.1"
+}

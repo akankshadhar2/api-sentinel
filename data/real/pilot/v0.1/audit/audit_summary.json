@@ -1,0 +1,117 @@
+{
+  "audit_config": {
+    "ambiguous_before_after": 8,
+    "fanout_bins": [
+      [
+        2,
+        5
+      ],
+      [
+        6,
+        20
+      ],
+      [
+        21,
+        100
+      ],
+      [
+        101,
+        1000000
+      ]
+    ],
+    "multi_raw_grouped": 6,
+    "not_grouped": 8,
+    "ordinary_random": 10,
+    "output_dir": "data/real/pilot/v0.1/audit",
+    "per_fanout_bin": 3,
+    "per_review_reason": 3
+  },
+  "audit_version": "pilot-audit-0.1",
+  "candidate_files_uncompressed_sha256": {
+    "candidate_changes/digitalocean-api-v2--2026-08--2026-09.jsonl.gz": "178eb25274289b7f873864f77991deb442742c7fb56ff01821724e47c6406df4",
+    "candidate_changes/digitalocean-api-v2--2026-09--2026-10.jsonl.gz": "e72f9e7c89157fe335940740d63c6a8457e5c1598fa4ed99867c488506d8c1d8",
+    "candidate_changes/github-rest-2026-03-10--2026-08--2026-09.jsonl.gz": "e8faee473656376fa14d4faf69f8202c20384e34f18ccf8c2e2c3f98ebc11715",
+    "candidate_changes/github-rest-2026-03-10--2026-09--2026-10.jsonl.gz": "18194fcdf250bda5e30698fb6d08e253e5100606e4c61b8685766e24c02c3754",
+    "candidate_changes/netlify-api--v2.61.0--v2.62.0.jsonl.gz": "1b8275fb66cb28ed5ebcbbe0106ab8f750ccd2f2f4e0fc1e75d6d76ff31c151e",
+    "candidate_changes/netlify-api--v2.62.0--v2.63.0.jsonl.gz": "ad7f777912e1c1df771f1b7f4ce176c014af83d1297dced99a366c07926fd340",
+    "candidate_changes/netlify-api--v2.63.0--v2.63.1.jsonl.gz": "1b77550726acbdfed48bc9b3187a99641895dca3ae8f5a2df96889f278a74a2a",
+    "candidate_changes/stripe-api--2026-08--2026-09.jsonl.gz": "e8982d39ccc63b64fc26e8ce3dbb48947f78f48f0e3eb77cc5d9657e341195d1",
+    "candidate_changes/stripe-api--2026-09--2026-10.jsonl.gz": "90f01f2c7049ab848992ce498216cf7c0f7535abcd117c914f142706f4c7139d",
+    "candidate_changes/twilio-api-v2010--2.10.0--2.11.0.jsonl.gz": "53b9c530b2883bcd8d648b00ad9812e12263b9378be05db96760e91f53ca0c14",
+    "candidate_changes/twilio-api-v2010--2.6.9--2.7.0.jsonl.gz": "0831c39e1e6f86aaa12e49fbbc57bf77e7c5531d76de2beb9c72e6d084259cdb",
+    "candidate_changes/twilio-api-v2010--2.8.1--2.8.2.jsonl.gz": "6f94335721cd4217b799ea3f3491d0c21f57e5784a5b4339a65d1f2c4e3366ac",
+    "candidate_changes/xero-accounting--18.0.0--19.0.0.jsonl.gz": "fe9f066f68225dd2ff6989a833c0d0fadad98b413a74baa486850aff037b76f3",
+    "candidate_changes/xero-accounting--19.1.0--20.0.0.jsonl.gz": "ade5013e7739bc06df6f63d33319e22ae5e46487d1d7998b28e37f6ee2ff829f",
+    "candidate_changes/xero-accounting--20.0.1--20.1.0.jsonl.gz": "301bb57a2a910515e84e9cca850d9b163b7079202c6c1414873a98b414335497"
+  },
+  "config_file": "sampling_config.yaml",
+  "manual_verification_done": false,
+  "pool": {
+    "n_contract_scope": 2318,
+    "n_metadata_scope_not_audited": 246
+  },
+  "population_by_before_after_flag": {
+    "addition_unexpected_sides": 52,
+    "ambiguous_resolution": 166,
+    "identical_before_after": 108,
+    "modification_missing_side": 166,
+    "removal_unexpected_sides": 6
+  },
+  "population_by_category": {
+    "ambiguous_before_after": 330,
+    "multi_raw_grouped": 821,
+    "not_grouped": 1419,
+    "ordinary": 1461,
+    "shared_fanout": 821,
+    "uncertain_normalization": 857
+  },
+  "population_by_fanout_bin": {
+    "101-1000000": 150,
+    "2-5": 605,
+    "21-100": 13,
+    "6-20": 53
+  },
+  "population_by_review_reason": {
+    "ambiguous_resolution": 166,
+    "change_type_not_inferable": 205,
+    "location_not_resolved_in_specs": 214,
+    "owner_disagrees_with_oasdiff_shared_schema": 1,
+    "possible_shared_fanout_unverified": 776
+  },
+  "seed": 20261120,
+  "selected": 57,
+  "selected_by_api": {
+    "digitalocean-api-v2": 19,
+    "github-rest-2026-03-10": 8,
+    "netlify-api": 4,
+    "stripe-api": 21,
+    "twilio-api-v2010": 3,
+    "xero-accounting": 2
+  },
+  "selected_by_category": {
+    "ambiguous_before_after": 8,
+    "multi_raw_grouped": 6,
+    "not_grouped": 8,
+    "ordinary_random": 10,
+    "shared_fanout": 12,
+    "uncertain_normalization": 13
+  },
+  "selected_by_sub_stratum": {
+    "ambiguous_before_after/addition_unexpected_sides": 2,
+    "ambiguous_before_after/identical_before_after": 2,
+    "ambiguous_before_after/modification_missing_side": 2,
+    "ambiguous_before_after/removal_unexpected_sides": 2,
+    "multi_raw_grouped/any": 6,
+    "not_grouped/singleton": 8,
+    "ordinary_random/srs_unflagged": 10,
+    "shared_fanout/fanout_ops_101-1000000": 3,
+    "shared_fanout/fanout_ops_2-5": 3,
+    "shared_fanout/fanout_ops_21-100": 3,
+    "shared_fanout/fanout_ops_6-20": 3,
+    "uncertain_normalization/ambiguous_resolution": 3,
+    "uncertain_normalization/change_type_not_inferable": 3,
+    "uncertain_normalization/location_not_resolved_in_specs": 3,
+    "uncertain_normalization/owner_disagrees_with_oasdiff_shared_schema": 1,
+    "uncertain_normalization/possible_shared_fanout_unverified": 3
+  }
+}

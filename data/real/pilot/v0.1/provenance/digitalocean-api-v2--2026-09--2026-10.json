@@ -1,0 +1,145 @@
+{
+  "api_identity": "digitalocean-api-v2",
+  "base": {
+    "analyzed_file": "specs/digitalocean-api-v2/2026-09/bundled.json",
+    "analyzed_sha256": "f9e6a9e7924fb5debfbb9d2152412731b047b65f8fd1380268b0dfc10e0cb436",
+    "canonical_sha256": "fc916ce0df3efc2b1ed22629521d7cdfd44e9dab450d5853f803d8b9e87c5566",
+    "commit_date": "2026-09-30T16:23:09Z",
+    "commit_sha": "569464c1b5844f9f28ee982e5620e49f6a7887d8",
+    "download_url": "https://api.github.com/repos/digitalocean/openapi/tarball/569464c1b5844f9f28ee982e5620e49f6a7887d8",
+    "info_version": "2.0",
+    "object_sha": "28eb43892f849b285f7149fd090e57e57b49ac3e",
+    "original_sha256": "f0b855796ca8691d88e6fd6e536de45e905fbc2dc4971711b564c8e3ae820bd3",
+    "original_size": 663542,
+    "path": "specification",
+    "preprocessing": [
+      {
+        "command": [
+          "npx",
+          "-y",
+          "@redocly/cli@1.0.0-beta.104",
+          "bundle",
+          "DigitalOcean-public.v2.yaml",
+          "-o",
+          "bundled.json"
+        ],
+        "input_sha256": "5fd3fdb6012e1c45889bf265f6481f2421b5262fb45092edfd15140f49f42cb0",
+        "kind": "bundle_redocly",
+        "output_sha256": "f9e6a9e7924fb5debfbb9d2152412731b047b65f8fd1380268b0dfc10e0cb436",
+        "runtime_s": 2.586,
+        "tool": "@redocly/cli",
+        "tool_version": "1.0.0-beta.104"
+      }
+    ],
+    "ref": "2026-09",
+    "ref_type": "monthly_snapshot",
+    "retrieved_at": "2026-11-19T20:34:57Z",
+    "source_url": "https://github.com/digitalocean/openapi/tree/569464c1b5844f9f28ee982e5620e49f6a7887d8/specification",
+    "spec_version": "3.0.0",
+    "validation": {
+      "analyzed": {
+        "n_operations": 739,
+        "n_paths": 503,
+        "spec_version": "3.0.0",
+        "structural": "passed"
+      }
+    }
+  },
+  "dataset": "real-pilot",
+  "dataset_version": "v0.1",
+  "history_type": "monthly_snapshot",
+  "inclusion": {
+    "included": true,
+    "reason": null
+  },
+  "license": {
+    "detected_by": "GitHub license API (repos/{repo}/license) + LICENSE blob at revision commit",
+    "license_blob_sha": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "license_path": "LICENSE",
+    "license_url": "https://github.com/digitalocean/openapi/blob/112b3762423ee6e853d7b0e9c1777fe89f493e21/LICENSE",
+    "spdx": "Apache-2.0"
+  },
+  "normalization": {
+    "candidate_file": "candidate_changes/digitalocean-api-v2--2026-09--2026-10.jsonl.gz",
+    "n_grouped_changes": 12,
+    "n_metadata_scope": 0,
+    "n_needs_manual_review": 34,
+    "n_semantic_changes": 207,
+    "raw_index_file": "raw_findings/digitalocean-api-v2--2026-09--2026-10.index.jsonl.gz"
+  },
+  "oasdiff": {
+    "by_level": {
+      "ERR": 10,
+      "INFO": 272,
+      "WARN": 4
+    },
+    "command": [
+      "oasdiff",
+      "changelog",
+      "digitalocean-api-v2/2026-09/bundled.json",
+      "digitalocean-api-v2/2026-10/bundled.json",
+      "--format",
+      "json",
+      "--lang",
+      "en"
+    ],
+    "exit_code": 0,
+    "n_findings": 286,
+    "raw_output_file": "raw_findings/digitalocean-api-v2--2026-09--2026-10.oasdiff.json.gz",
+    "raw_output_gz_sha256": "c4e5bc28d7aa28a86d3fc041e2e6a8753f7241f370bfbc9d029bc216751a3018",
+    "raw_output_sha256": "174db2b7554e780be729b7b55a969851e6b714bff54a2847d1898aafd4e72455",
+    "runtime_s": 1.058,
+    "version": "1.39.0"
+  },
+  "pair_id": "digitalocean-api-v2--2026-09--2026-10",
+  "repo": "digitalocean/openapi",
+  "revision": {
+    "analyzed_file": "specs/digitalocean-api-v2/2026-10/bundled.json",
+    "analyzed_sha256": "100c529fcf69baa9574107be066c16f657b745fcc34f00d43527b25dc0de90e3",
+    "canonical_sha256": "1533c2019250e9f7eac6b6bdae6f29762a29b79a7c93b2ad0ff2c7a362f7b851",
+    "commit_date": "2026-10-30T10:39:53Z",
+    "commit_sha": "112b3762423ee6e853d7b0e9c1777fe89f493e21",
+    "download_url": "https://api.github.com/repos/digitalocean/openapi/tarball/112b3762423ee6e853d7b0e9c1777fe89f493e21",
+    "info_version": "2.0",
+    "object_sha": "96459ccb195e3279c92d6577da3bfaeb9689362b",
+    "original_sha256": "53c29ab5096e53f05e0b210e8553c78dc3e5d17ba15ca43263f5afbb00aa15af",
+    "original_size": 778639,
+    "path": "specification",
+    "preprocessing": [
+      {
+        "command": [
+          "npx",
+          "-y",
+          "@redocly/cli@1.0.0-beta.104",
+          "bundle",
+          "DigitalOcean-public.v2.yaml",
+          "-o",
+          "bundled.json"
+        ],
+        "input_sha256": "3bf4825967d07e9263298ac591954c161e3f0deca0d920a2df0a1543eeea7214",
+        "kind": "bundle_redocly",
+        "output_sha256": "100c529fcf69baa9574107be066c16f657b745fcc34f00d43527b25dc0de90e3",
+        "runtime_s": 2.415,
+        "tool": "@redocly/cli",
+        "tool_version": "1.0.0-beta.104"
+      }
+    ],
+    "ref": "2026-10",
+    "ref_type": "monthly_snapshot",
+    "retrieved_at": "2026-11-19T20:35:02Z",
+    "source_url": "https://github.com/digitalocean/openapi/tree/112b3762423ee6e853d7b0e9c1777fe89f493e21/specification",
+    "spec_version": "3.0.0",
+    "validation": {
+      "analyzed": {
+        "n_operations": 866,
+        "n_paths": 597,
+        "spec_version": "3.0.0",
+        "structural": "passed"
+      }
+    }
+  },
+  "schema_version": "pilot-provenance-0.1",
+  "selection_rule": "Monthly snapshots: the last commit touching specification before the first day of the following month, for months 2026-07, 2026-08, 2026-09, 2026-10; consecutive pairs examined newest-first.",
+  "split_group": "digitalocean",
+  "vendor": "digitalocean"
+}

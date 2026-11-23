@@ -1,0 +1,108 @@
+{
+  "api_identity": "xero-accounting",
+  "base": {
+    "analyzed_file": "specs/xero-accounting/20.0.1/original/xero_accounting.yaml",
+    "analyzed_sha256": "bf9b7af186c56324594345a4e9e1b9ce8ff48d75c8ecfc97d36756fcacdced9c",
+    "canonical_sha256": "54bbfc81f963682873e69e83e52b9ce6f9d31378a2b9f39ca1db74f5b7dbab56",
+    "commit_date": "2026-11-06T01:50:25Z",
+    "commit_sha": "7e495a3dc4abb96fcabf2b421ae0fe46efcacbe9",
+    "download_url": "https://api.github.com/repos/XeroAPI/Xero-OpenAPI/contents/xero_accounting.yaml?ref=7e495a3dc4abb96fcabf2b421ae0fe46efcacbe9",
+    "info_version": "20.0.1",
+    "object_sha": "01c4059d1dbd9b4e4758d770f23f698b980c4da3",
+    "original_sha256": "bf9b7af186c56324594345a4e9e1b9ce8ff48d75c8ecfc97d36756fcacdced9c",
+    "original_size": 933379,
+    "path": "xero_accounting.yaml",
+    "preprocessing": [],
+    "ref": "20.0.1",
+    "ref_type": "tag",
+    "retrieved_at": "2026-11-19T20:35:17Z",
+    "source_url": "https://github.com/XeroAPI/Xero-OpenAPI/blob/7e495a3dc4abb96fcabf2b421ae0fe46efcacbe9/xero_accounting.yaml",
+    "spec_version": "3.0.0",
+    "validation": {
+      "analyzed": {
+        "n_operations": 235,
+        "n_paths": 138,
+        "spec_version": "3.0.0",
+        "structural": "passed"
+      }
+    }
+  },
+  "dataset": "real-pilot",
+  "dataset_version": "v0.1",
+  "history_type": "release",
+  "inclusion": {
+    "included": true,
+    "reason": null
+  },
+  "license": {
+    "detected_by": "GitHub license API (repos/{repo}/license) + LICENSE blob at revision commit",
+    "license_blob_sha": "8a2fc9efa254dde162e392915ec8f44a90e61f37",
+    "license_path": "LICENSE",
+    "license_url": "https://github.com/XeroAPI/Xero-OpenAPI/blob/cad38324682120cf646043331583cd1e146e7d63/LICENSE",
+    "spdx": "MIT"
+  },
+  "normalization": {
+    "candidate_file": "candidate_changes/xero-accounting--20.0.1--20.1.0.jsonl.gz",
+    "n_grouped_changes": 3,
+    "n_metadata_scope": 1,
+    "n_needs_manual_review": 1,
+    "n_semantic_changes": 4,
+    "raw_index_file": "raw_findings/xero-accounting--20.0.1--20.1.0.index.jsonl.gz"
+  },
+  "oasdiff": {
+    "by_level": {
+      "INFO": 7
+    },
+    "command": [
+      "oasdiff",
+      "changelog",
+      "xero-accounting/20.0.1/original/xero_accounting.yaml",
+      "xero-accounting/20.1.0/original/xero_accounting.yaml",
+      "--format",
+      "json",
+      "--lang",
+      "en",
+      "--include-path-params"
+    ],
+    "exit_code": 0,
+    "n_findings": 7,
+    "raw_output_file": "raw_findings/xero-accounting--20.0.1--20.1.0.oasdiff.json.gz",
+    "raw_output_gz_sha256": "1431c1e1f789afb68657ecc28b3390a437b0590c0fd5fb9a4b56572cce40aa80",
+    "raw_output_sha256": "d40239659ee905a91faab03916943eed981bb9491cf4ac7264ac788f58d7f3ca",
+    "runtime_s": 0.247,
+    "version": "1.39.0"
+  },
+  "pair_id": "xero-accounting--20.0.1--20.1.0",
+  "repo": "XeroAPI/Xero-OpenAPI",
+  "revision": {
+    "analyzed_file": "specs/xero-accounting/20.1.0/original/xero_accounting.yaml",
+    "analyzed_sha256": "fc3273ad7201983caf3a65c8cdc4bcbc5a7cfb8a72e92eeaf31fbf4323797c16",
+    "canonical_sha256": "2bbfda057e4fb863be3bdd1f0b0391241d4390a1903019592a015f6b6e7d1af9",
+    "commit_date": "2026-11-12T02:03:33Z",
+    "commit_sha": "cad38324682120cf646043331583cd1e146e7d63",
+    "download_url": "https://api.github.com/repos/XeroAPI/Xero-OpenAPI/contents/xero_accounting.yaml?ref=cad38324682120cf646043331583cd1e146e7d63",
+    "info_version": "20.1.0",
+    "object_sha": "811185db00a819e16808a28660dc30128ecf320e",
+    "original_sha256": "fc3273ad7201983caf3a65c8cdc4bcbc5a7cfb8a72e92eeaf31fbf4323797c16",
+    "original_size": 933193,
+    "path": "xero_accounting.yaml",
+    "preprocessing": [],
+    "ref": "20.1.0",
+    "ref_type": "tag",
+    "retrieved_at": "2026-11-19T20:38:03Z",
+    "source_url": "https://github.com/XeroAPI/Xero-OpenAPI/blob/cad38324682120cf646043331583cd1e146e7d63/xero_accounting.yaml",
+    "spec_version": "3.0.0",
+    "validation": {
+      "analyzed": {
+        "n_operations": 235,
+        "n_paths": 138,
+        "spec_version": "3.0.0",
+        "structural": "passed"
+      }
+    }
+  },
+  "schema_version": "pilot-provenance-0.1",
+  "selection_rule": "Release tags matching /\\d+\\.\\d+\\.\\d+/, sorted numerically; the newest 11 tags are frozen; consecutive pairs examined newest-first until 3 are included or 10 examined.",
+  "split_group": "xero",
+  "vendor": "xero"
+}

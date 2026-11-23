@@ -23,3 +23,7 @@ COMSE6998_*.pdf
 
 # Experiment results ARE committed (graded deliverable). Only scratch runs are ignored.
 results/_scratch/
+
+# Real-dataset spec cache: large vendor specs are NOT committed. They are re-fetched at pinned commit
+# SHAs and verified against the SHA-256 checksums in each provenance manifest.
+data/real/**/specs/
