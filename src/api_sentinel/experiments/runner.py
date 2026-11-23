@@ -35,6 +35,8 @@ from .provenance import (
 ARTIFACTS = ("config.yaml", "metadata.json", "predictions.jsonl", "metrics.json", "error_analysis.csv")
 # Record fields copied into each prediction row for error analysis.
 CONTEXT_FIELDS = ("pair_id", "change_type", "direction", "operation", "rule_id")
+# Copied only when present (analysis records); not part of the shared change-record schema.
+OPTIONAL_CONTEXT_FIELDS = ("api_identity",)
 
 Log = Callable[[str], None]
 
@@ -179,19 +181,25 @@ def run_experiment(
                 t0 = time.perf_counter()
                 result = predictor.predict(record)
                 latency = time.perf_counter() - t0
+                labeled = cfg["dataset"]["labeled"]
                 row = {
                     "change_id": record["change_id"],
-                    "gold_label": record["gold_label"],
+                    "gold_label": record["gold_label"] if labeled else None,
                     "predicted_label": result.get("predicted_label"),
-                    "correct": result.get("predicted_label") == record["gold_label"],
+                    # None on unlabeled (inference-only) runs: nothing to compare against
+                    "correct": (result.get("predicted_label") == record["gold_label"]) if labeled else None,
                     "confidence": result.get("confidence"),
                     "rationale": result.get("rationale"),
                     "error": result.get("error"),
                     "error_kind": result.get("error_kind"),
                     **{k: record.get(k) for k in CONTEXT_FIELDS},
+                    **{k: record[k] for k in OPTIONAL_CONTEXT_FIELDS if k in record},
                     "latency_s": latency,
                     "usage": result.get("usage"),
                     "raw_output": result.get("raw_output"),
+                    # Method-specific structured output (rule fired, evidence references, validation errors,
+                    # prompt fingerprints). None for the original baselines.
+                    "details": result.get("details"),
                 }
                 fh.write(redact(json.dumps(row, default=str)) + "\n")
                 fh.flush()

@@ -112,12 +112,30 @@ REGISTRY = {
     "llm_classifier": LLMClassifier,
 }
 
+# Change-analysis workstream (src/api_sentinel/analysis/). Imported lazily: those modules import experiments.llm and
+# experiments.prompts, so an eager import here would be circular.
+LAZY_REGISTRY = {
+    "structured_rules": "api_sentinel.analysis.predictors:StructuredRuleClassifier",
+    "llm_compatibility": "api_sentinel.analysis.predictors:LLMCompatibilityClassifier",
+    "llm_impact": "api_sentinel.analysis.predictors:LLMImpactReasoner",
+}
+
+
+def _resolve(method: str):
+    if method in REGISTRY:
+        return REGISTRY[method]
+    if method in LAZY_REGISTRY:
+        import importlib
+        module, name = LAZY_REGISTRY[method].split(":")
+        return getattr(importlib.import_module(module), name)
+    return None
+
 
 def make_predictor(cfg: dict, seed: int):
     method = cfg["method"]["type"]
-    cls = REGISTRY.get(method)
+    cls = _resolve(method)
     if cls is None:
-        raise ValueError(f"Unknown method.type {method!r}. Registered: {sorted(REGISTRY)}")
+        raise ValueError(f"Unknown method.type {method!r}. Registered: {sorted(REGISTRY) + sorted(LAZY_REGISTRY)}")
     if cls.uses_llm and (cfg.get("model") is None or cfg.get("prompt") is None):
         raise ValueError(f"method.type={method} requires 'model' and 'prompt' sections in the config")
     if cls.uses_llm and not (cfg["prompt"].get("template") and cfg["prompt"].get("version")):

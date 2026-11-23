@@ -76,6 +76,18 @@ always reflects exactly what ran.
 | `termination` | `null` unless the run stopped early: the reason, threshold, the consecutive errors (change ID, kind, message), examples processed out of total, and the last change ID |
 | `reproduced_from`, `reproduction` | Present on reproductions: the original ID, metric deltas, and prediction agreement |
 
+## Unlabeled (inference-only) runs
+
+Set `dataset.labeled: false` for a split without gold labels, such as the change-analysis dev subset
+(`docs/CHANGE_ANALYSIS.md`). Such a split must not contain any `gold_label`; the loader refuses it. The run writes all
+five artifacts, but:
+- `gold_label` and `correct` are null;
+- `metrics.json` is `{"evaluated": false, ...}` with prediction counts only, and no accuracy, precision, recall or F1;
+- `error_analysis.csv` has only its header.
+
+Prediction rows also carry `details`, method-specific structured output such as the rule that fired, evidence
+references, validation errors and prompt fingerprints. It is null for the original baselines.
+
 ## Stopping after consecutive errors
 
 A rate limit or outage shouldn't quietly turn a whole LLM run into abstentions. Set

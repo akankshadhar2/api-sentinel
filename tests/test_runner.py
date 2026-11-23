@@ -205,3 +205,14 @@ def test_secret_in_free_text_config_field_is_redacted(project, monkeypatch):
 def test_latency_percentile_is_nearest_rank(n, q, expected):
     from api_sentinel.experiments.runner import _percentile
     assert _percentile([float(i) for i in range(1, n + 1)], q) == expected
+
+
+def test_git_dirty_file_names_are_not_truncated(tmp_path):
+    import subprocess
+    from api_sentinel.experiments.provenance import git_info
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    (tmp_path / ".hidden").write_text("a")
+    subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
+    subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "x"], cwd=tmp_path, check=True)
+    (tmp_path / ".hidden").write_text("b")  # " M .hidden": the leading space must survive parsing
+    assert git_info(tmp_path)["dirty_files"] == [".hidden"]

@@ -1,0 +1,50 @@
+# Change-analysis LLM-only compatibility classifier, v1. Zero-shot.
+# Input: the analysis record's LLM view (analysis/records.py LLM_INPUT_FIELDS): change type, direction, the tool's
+# change description, affected operations and the closed set of citable evidence items. No gold labels, annotation
+# decisions, oasdiff severity or rule IDs. Output: validated against analysis/llm_outputs.py (compatibility-output-1).
+# DO NOT EDIT a published version. Copy it to v2.yaml and change the config instead.
+system: |
+  You are an expert in HTTP API design and backward compatibility. You judge whether one change between two
+  versions of an OpenAPI specification can break existing clients that were written correctly against the OLD
+  (base) version. You reason only from the evidence you are given and you say clearly what you do not know.
+user: |
+  Classify the API change below.
+
+  ## Labels (choose exactly one: $labels)
+  - BREAKING: some client that follows the base contract WILL fail or violate the revised contract, with no
+    assumption beyond the standard ones below. Examples: endpoint removed; new required request parameter or
+    property; request enum value removed; request constraint tightened; incompatible type change; a response
+    property the base contract REQUIRED removed; security requirement or scope added.
+  - POTENTIALLY_BREAKING: failure depends on how a client is written or used, and the specification does not
+    settle it. Examples: new RESPONSE enum value; new response status code; response property became optional or
+    nullable; optional response property removed; allOf/anyOf/oneOf restructuring whose effect depends on the
+    deserializer.
+  - NON_BREAKING: every base-conforming client keeps working under the standard assumptions. Examples: new
+    endpoint; new optional request parameter or property; new response property; request constraint relaxed;
+    request enum value added.
+
+  To separate BREAKING from POTENTIALLY_BREAKING ask: is there a concrete request or response, valid under the
+  base spec, that the revision rejects or that a base-conforming client must mishandle WITHOUT assuming a specific
+  client implementation? If yes: BREAKING. If failure needs a particular (even common) client behavior such as an
+  exhaustive switch or strict deserialization: POTENTIALLY_BREAKING. Direction matters: the same edit can differ
+  between a request and a response.
+
+  ## Standard client assumptions (state any other assumption you rely on)
+  A1 the client sends only what the base spec defines; A2 it ignores unknown response properties; A3 it does not
+  assume an optional response property is present; A4 it MAY use closed enums and exhaustive handling of response
+  codes and enum values.
+
+  ## Rules
+  - Use ONLY the evidence in the change JSON. Do not invent client behavior, usage data, server behavior or
+    specification content that is not shown. If something you need is missing (see "missing" and evidence items
+    with status not_found / not_located / ambiguous), say so in "uncertainty" and lower "confidence".
+  - "evidence_references" must list the IDs of the evidence items that support your answer, chosen only from:
+    $evidence_ids. Cite at least one specification item (base.*, revision.*, difference) when any is present.
+    "change.description" is the diff tool's wording, not specification text.
+  - "affected_client_behavior": the concrete client behavior that is (or is not) affected. "potential_failure_mode":
+    what would go wrong, or "none". "assumptions": every assumption you used (e.g. "A4"). "uncertainty": what is
+    unknown and how it could change the label.
+  - Return only the JSON object required by the output schema.
+
+  ## Change (JSON)
+  $change_json

@@ -23,7 +23,9 @@ DEFAULTS: dict[str, Any] = {
     # max_consecutive_errors: stop the run after this many consecutive API failures or invalid
     # model responses (null disables). The run is then marked "stopped", never "completed".
     "experiment": {"name": None, "description": "", "seed": 0, "max_consecutive_errors": 5},
-    "dataset": {"name": None, "version": None, "split": None, "path": None, "limit": None},
+    # labeled=false: an inference-only split without gold labels (e.g. the change-analysis dev subset). The run
+    # records predictions but computes NO accuracy/precision/recall/F1 (metrics.json says "not evaluated").
+    "dataset": {"name": None, "version": None, "split": None, "path": None, "limit": None, "labeled": True},
     "method": {"type": None, "labels": DEFAULT_LABELS, "positive_label": "BREAKING"},
     "model": None,
     "prompt": None,
@@ -143,6 +145,9 @@ def resolve_config(raw: dict) -> dict:
         raise ConfigError("method.labels must be a list of at least two distinct labels")
     if cfg["method"]["positive_label"] not in labels:
         raise ConfigError("method.positive_label must be one of method.labels")
+
+    if not isinstance(cfg["dataset"]["labeled"], bool):
+        raise ConfigError("dataset.labeled must be true or false")
 
     limit = cfg["dataset"]["limit"]
     if limit is not None and (not isinstance(limit, int) or limit < 1):

@@ -149,8 +149,48 @@ class AnthropicClient:
         )
 
 
+def _fake_instance(schema: dict, digest: bytes, path: str = "$", counter: list | None = None) -> Any:
+    """Deterministic schema-conforming value (offline tests only; the content is NOT meaningful)."""
+    counter = counter if counter is not None else [0]
+    counter[0] += 1
+    byte = digest[counter[0] % len(digest)]
+    t = schema.get("type")
+    if t == "object":
+        return {k: _fake_instance(sub, digest, f"{path}.{k}", counter) for k, sub in schema["properties"].items()}
+    if t == "array":
+        items = schema["items"]
+        if items.get("type") == "string" and "enum" in items:
+            # Evidence references: prefer specification items, so the fake output passes grounding checks.
+            opts = [x for x in items["enum"] if not x.startswith(("change.", "operations."))] or items["enum"]
+            return sorted({opts[byte % len(opts)], opts[(byte // 7) % len(opts)]})
+        return [_fake_instance(items, digest, f"{path}[0]", counter)]
+    if t == "string" and "enum" in schema:
+        return schema["enum"][byte % len(schema["enum"])]
+    if t == "string":
+        return f"Deterministic fake text ({path})."
+    if t == "number":
+        return round(byte / 255, 3)
+    return None
+
+
+def _make_consistent(payload: dict) -> dict:
+    """Impact-reasoner outputs must be internally consistent; the fake makes its likelihoods agree."""
+    if "compatibility_assessment" in payload and "failing_behaviors" in payload:
+        likelihood = {"BREAKING": "affects_all_clients_using_it", "POTENTIALLY_BREAKING": "depends_on_client_behavior",
+                      "NON_BREAKING": "unlikely"}[payload["compatibility_assessment"]]
+        for b in payload["failing_behaviors"]:
+            b["likelihood"] = likelihood
+            if likelihood == "affects_all_clients_using_it":
+                b["evidence_basis"] = "direct_specification_evidence"
+    return payload
+
+
 class FakeClient:
-    """Deterministic offline client: the label depends only on (seed, prompt text)."""
+    """Deterministic offline client: the output depends only on (seed, prompt text).
+
+    For the original label schema it returns {label, confidence, rationale} exactly as before. For any other schema
+    it returns a deterministic schema-conforming instance (used by the change-analysis components).
+    """
 
     provider = "fake"
 
@@ -160,8 +200,17 @@ class FakeClient:
 
     def complete(self, system: str, user: str, output_schema: dict) -> LLMResponse:
         start = time.perf_counter()
-        labels = output_schema["properties"]["label"]["enum"]
         digest = hashlib.sha256(f"{self.seed}\n{system}\n{user}".encode()).digest()
+        if "label" not in output_schema.get("properties", {}):
+            payload = _make_consistent(_fake_instance(output_schema, digest))
+            text = json.dumps(payload)
+            return LLMResponse(
+                text=text, model=f"fake/{self.cfg['name']}", input_tokens=(len(system) + len(user)) // 4,
+                output_tokens=len(text) // 4, cache_read_input_tokens=0, cache_creation_input_tokens=0,
+                latency_s=time.perf_counter() - start, stop_reason="end_turn", fallback_used=False,
+                request_id=None,
+            )
+        labels = output_schema["properties"]["label"]["enum"]
         payload = {
             "label": labels[digest[0] % len(labels)],
             "confidence": round(digest[1] / 255, 3),

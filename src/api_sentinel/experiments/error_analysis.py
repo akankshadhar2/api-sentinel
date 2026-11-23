@@ -33,7 +33,7 @@ def write_error_analysis(predictions: list[dict[str, Any]], positive_label: str,
     writer.writeheader()
     rows = 0
     for p in predictions:
-        if p["correct"]:
+        if p["correct"] or p.get("gold_label") is None:  # unlabeled runs: nothing to analyse
             continue
         op = p.get("operation") or {}
         writer.writerow({

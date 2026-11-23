@@ -76,7 +76,12 @@ def load_dataset(ds_cfg: dict, root: Path, labels: list[str], seed: int) -> Data
                 raise DatasetError(f"{path}:{lineno}: missing change_id")
             if cid in seen:
                 raise DatasetError(f"{path}:{lineno}: duplicate change_id {cid!r}")
-            if rec.get("gold_label") not in labels:
+            if not ds_cfg.get("labeled", True):
+                if rec.get("gold_label") is not None:
+                    raise DatasetError(
+                        f"{path}:{lineno}: dataset.labeled is false but the record carries a gold_label"
+                    )
+            elif rec.get("gold_label") not in labels:
                 raise DatasetError(
                     f"{path}:{lineno}: gold_label {rec.get('gold_label')!r} not in method.labels {labels}"
                 )

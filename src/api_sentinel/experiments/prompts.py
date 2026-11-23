@@ -68,6 +68,15 @@ class PromptTemplate:
             raise PromptError(f"Prompt {self.name}/{self.version} uses unknown variable {exc}") from None
 
 
+def render_variables(template: PromptTemplate, variables: dict[str, str]) -> tuple[str, str]:
+    """Render a template from explicit variables (used by the change-analysis predictors, which build their own
+    allowlisted input view instead of PROMPT_FIELDS)."""
+    try:
+        return Template(template.system).substitute(variables), Template(template.user).substitute(variables)
+    except KeyError as exc:
+        raise PromptError(f"Prompt {template.name}/{template.version} uses unknown variable {exc}") from None
+
+
 def load_prompt(name: str, version: str) -> PromptTemplate:
     path = PROMPTS_DIR / name / f"{version}.yaml"
     if not path.is_file():

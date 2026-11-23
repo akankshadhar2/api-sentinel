@@ -1,0 +1,20 @@
+# Change analysis, approach A: structured rule baseline (rules-v1) on the DEVELOPMENT subset.
+# Unlabeled (no gold yet): records predictions, evidence references and abstentions; computes NO accuracy/F1.
+# Deterministic; no model calls. See docs/CHANGE_ANALYSIS.md.
+experiment:
+  name: change-analysis-rules-dev
+  description: Structured rule baseline on 30 dev records (10 calibration + 20 outside the annotation sample).
+  seed: 13
+
+dataset:
+  name: real-pilot
+  version: v0.1
+  split: dev
+  path: data/analysis/pilot_v0.1/dev.jsonl
+  labeled: false
+
+method:
+  type: structured_rules
+
+output:
+  results_dir: results/change_analysis_dev

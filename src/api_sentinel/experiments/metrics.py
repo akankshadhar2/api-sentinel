@@ -100,7 +100,27 @@ def error_breakdown(predictions: list[dict[str, Any]], field: str) -> dict[str, 
     }
 
 
+def describe_unlabeled(predictions: list[dict[str, Any]]) -> dict[str, Any]:
+    """Inference-only run: descriptive counts only. Deliberately no accuracy/precision/recall/F1."""
+    dist: dict[str, int] = defaultdict(int)
+    errors: dict[str, int] = defaultdict(int)
+    for p in predictions:
+        dist[p["predicted_label"] or ABSTAIN] += 1
+        if p.get("error_kind"):
+            errors[p["error_kind"]] += 1
+    return {
+        "evaluated": False,
+        "reason": "dataset.labeled is false: no gold labels, so no accuracy, precision, recall or F1",
+        "n": len(predictions),
+        "n_abstained": sum(1 for p in predictions if p["predicted_label"] is None),
+        "prediction_distribution": dict(sorted(dist.items())),
+        "errors_by_kind": dict(sorted(errors.items())),
+    }
+
+
 def compute_metrics(predictions: list[dict[str, Any]], cfg: dict) -> dict[str, Any]:
+    if not cfg["dataset"].get("labeled", True):
+        return describe_unlabeled(predictions)
     labels, positive = cfg["method"]["labels"], cfg["method"]["positive_label"]
     gold = [p["gold_label"] for p in predictions]
     pred = [p["predicted_label"] for p in predictions]
@@ -119,6 +139,8 @@ def compute_metrics(predictions: list[dict[str, Any]], cfg: dict) -> dict[str, A
 
 def headline(metrics: dict[str, Any]) -> dict[str, float]:
     """The handful of numbers compared across runs and printed in summaries."""
+    if metrics.get("evaluated") is False:
+        return {"n": metrics["n"], "n_abstained": metrics["n_abstained"]}
     return {
         "accuracy": metrics["accuracy"],
         "macro_f1": metrics["macro"]["f1"],

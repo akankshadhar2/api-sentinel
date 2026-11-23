@@ -45,14 +45,16 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def _git(root: Path, *args: str) -> str | None:
+def _git(root: Path, *args: str, strip: bool = True) -> str | None:
     try:
         out = subprocess.run(
             ["git", *args], cwd=root, capture_output=True, text=True, timeout=10, check=True
         )
     except (OSError, subprocess.SubprocessError):
         return None
-    return out.stdout.strip()
+    # Porcelain status lines start with a status column that may be a space (" M file"); stripping the whole output
+    # would eat it and corrupt the first file name, so callers parsing columns pass strip=False.
+    return out.stdout.strip() if strip else out.stdout
 
 
 def git_info(root: Path, results_dir: str = "results") -> dict[str, Any]:
@@ -61,7 +63,7 @@ def git_info(root: Path, results_dir: str = "results") -> dict[str, Any]:
     if commit is None:
         return {"commit": None, "branch": None, "dirty": None, "dirty_files": [], "available": False}
     excludes = {f":(exclude){d}" for d in ("results", results_dir)}
-    status = _git(root, "status", "--porcelain", "--", ".", *sorted(excludes)) or ""
+    status = _git(root, "status", "--porcelain", "--", ".", *sorted(excludes), strip=False) or ""
     dirty_files = [line[3:] for line in status.splitlines() if line.strip()]
     return {
         "commit": commit,
