@@ -58,7 +58,9 @@ MODEL_DEFAULTS: dict[str, Any] = {
 
 PROMPT_DEFAULTS: dict[str, Any] = {"template": None, "version": None}
 
-PROVIDERS = {"anthropic", "fake"}
+PROVIDERS = {"anthropic", "openai", "fake"}
+# OpenAI `reasoning_effort` values accepted by the installed SDK (openai 3.58); null omits the parameter.
+OPENAI_EFFORT_LEVELS = {None, "none", "minimal", "low", "medium", "high", "xhigh", "max"}
 STAGES = {"development", "final_evaluation"}
 EFFORT_LEVELS = {None, "low", "medium", "high", "xhigh", "max"}
 
@@ -177,8 +179,12 @@ def resolve_config(raw: dict) -> dict:
     if model is not None:
         if model["provider"] not in PROVIDERS:
             raise ConfigError(f"model.provider must be one of {sorted(PROVIDERS)}")
-        if model["effort"] not in EFFORT_LEVELS:
-            raise ConfigError(f"model.effort must be one of {sorted(e for e in EFFORT_LEVELS if e)} or null")
+        levels = OPENAI_EFFORT_LEVELS if model["provider"] == "openai" else EFFORT_LEVELS
+        if model["effort"] not in levels:
+            raise ConfigError(f"model.effort must be one of {sorted(e for e in levels if e)} or null")
+        if model["provider"] == "openai" and model["fallbacks"] is not None:
+            raise ConfigError("model.fallbacks must be null for provider=openai (server-side fallbacks are an "
+                              "Anthropic feature)")
         if model["provider"] == "anthropic" and model["temperature"] is not None:
             raise ConfigError(
                 "model.temperature must be null for provider=anthropic: current Claude models "

@@ -167,6 +167,9 @@ schema-valid placeholders, **not results**.
 python -m api_sentinel.analysis build-inputs          # dev + held-out inputs (idempotent)
 python -m api_sentinel.analysis rules-doc --force     # regenerate the rule table doc
 bash scripts/experiments/run_offline_dev.sh           # all six approaches on dev (offline, free) + comparison
+python -m api_sentinel.experiments run experiments/configs/change_analysis_llm_compat_dev_openai.yaml \
+    --set model.name=<openai-model-id> --set dataset.limit=4                                          # paid, OpenAI
+python -m api_sentinel.experiments inspect results/change_analysis_dev_openai/<run>                   # review a run
 python -m api_sentinel.experiments run experiments/configs/change_analysis_llm_compat_dev.yaml       # paid, needs .env
 python -m api_sentinel.experiments run experiments/configs/change_analysis_llm_impact_dev.yaml       # paid, needs .env
 python -m api_sentinel.experiments reproduce results/change_analysis_dev/<run> --strict

@@ -34,6 +34,48 @@ cost, run `experiments/configs/llm_only_classifier_offline.yaml`. It uses a
 deterministic fake provider and writes to the git-ignored `results/_scratch/`. Its
 labels are not meaningful.
 
+### OpenAI
+
+Providers are `anthropic`, `openai` and `fake`. OpenAI uses the official SDK (`openai`, pinned in
+`requirements.txt`) through Chat Completions with **strict** JSON-schema structured output. The same prompts, output
+schemas and validation are used for every provider.
+
+```bash
+cp .env.example .env          # then set OPENAI_API_KEY in .env (git-ignored)
+python -m api_sentinel.experiments run experiments/configs/change_analysis_llm_compat_dev_openai.yaml \
+    --set model.name=<openai-model-id> --set dataset.limit=4
+python -m api_sentinel.experiments inspect results/change_analysis_dev_openai/<run> \
+    --usd-per-mtok-input <price> --usd-per-mtok-output <price>
+```
+
+How the OpenAI config fields map:
+
+| Config field | OpenAI behavior |
+|---|---|
+| `model.name` | Must be set explicitly. The shipped configs carry a placeholder and refuse to run without it. Prefer a dated snapshot ID; `metadata.json` records the model that actually answered. |
+| `model.effort` | Maps to `reasoning_effort`. Keep it `null` for models without reasoning support. |
+| `model.temperature` | Sent only when non-null. |
+| `model.max_tokens` | Maps to `max_completion_tokens`. This includes reasoning tokens. |
+| `model.fallbacks` | Must be `null`. Server-side fallbacks are an Anthropic feature. |
+
+**Recorded per prediction:** input, output, cached and reasoning tokens; latency; request ID; response model.
+
+**Error handling:**
+- Authentication, permission, unknown-model, invalid-request and `insufficient_quota` errors abort the run before more requests are sent.
+- Rate limits, timeouts, connection errors, 5xx responses and context-length overflows are recorded per record, and count toward
+  `max_consecutive_errors`.
+- Refusals and truncated outputs become abstentions.
+
+`OPENAI_API_KEY` is redacted from every results file.
+
+Configs: `experiments/configs/change_analysis_llm_{compat,impact,hybrid,ablation}_dev_openai.yaml`.
+`inspect` summarizes a run:
+- validity and validation errors;
+- whether evidence references are valid;
+- the prediction next to the rule baseline (descriptive only);
+- impact details;
+- tokens, latency, and an approximate cost from the prices you pass. No prices are hard-coded.
+
 Override any config value from the command line, for example for ablations or seed sweeps:
 
 ```bash
@@ -111,6 +153,7 @@ Use it only on the API-balanced representative set (`docs/SAMPLING_METHODOLOGY.m
 
 ```bash
 python -m api_sentinel.experiments compare results/<run_a> results/<run_b> [--out cmp.md]
+python -m api_sentinel.experiments inspect results/<run> [--usd-per-mtok-input X --usd-per-mtok-output Y]
 ```
 
 `compare` refuses runs that differ in dataset SHA-256, split, record IDs, labeled flag, stage or weighting. It reports each run's

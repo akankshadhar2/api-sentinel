@@ -5,6 +5,7 @@
     python -m api_sentinel.experiments reproduce results/<experiment_id>
     python -m api_sentinel.experiments rescore results/<experiment_id>
     python -m api_sentinel.experiments compare results/<run_a> results/<run_b> [--out cmp.md]
+    python -m api_sentinel.experiments inspect results/<run> [--usd-per-mtok-input X --usd-per-mtok-output Y]
 
 Exit codes: 0 success, 1 error, 2 reproduction or re-score did not match (with --strict),
 3 run stopped early by experiment.max_consecutive_errors (partial predictions kept, no metrics).
@@ -45,6 +46,13 @@ def main(argv: list[str] | None = None) -> int:
     p_res = sub.add_parser("rescore", help="recompute metrics from saved predictions (no model calls)")
     p_res.add_argument("results_dir")
 
+    p_ins = sub.add_parser("inspect", help="human-readable summary of one run (validity, evidence, tokens, cost)")
+    p_ins.add_argument("results_dir")
+    p_ins.add_argument("--usd-per-mtok-input", type=float, help="current input price per million tokens")
+    p_ins.add_argument("--usd-per-mtok-output", type=float, help="current output price per million tokens")
+    p_ins.add_argument("--usd-per-mtok-cached", type=float, help="current cached-input price per million tokens")
+    p_ins.add_argument("--json", action="store_true", help="print JSON instead of text")
+
     p_cmp = sub.add_parser("compare", help="compare completed runs on identical records (no model calls)")
     p_cmp.add_argument("results_dirs", nargs="+")
     p_cmp.add_argument("--out", help="also write a Markdown table (and .json next to it)")
@@ -69,6 +77,17 @@ def main(argv: list[str] | None = None) -> int:
                   else "  prediction agreement: n/a")
             print("  IDENTICAL" if cmp["identical"] else "  NOT identical (see metadata.json -> reproduction)")
             return 2 if args.strict and not cmp["identical"] else 0
+
+        if args.command == "inspect":
+            from .inspect_run import inspect_run, to_text
+            prices = None
+            if args.usd_per_mtok_input is not None or args.usd_per_mtok_output is not None:
+                prices = {"input": args.usd_per_mtok_input or 0.0, "output": args.usd_per_mtok_output or 0.0}
+                if args.usd_per_mtok_cached is not None:
+                    prices["cached"] = args.usd_per_mtok_cached
+            res = inspect_run(args.results_dir, prices)
+            print(json.dumps(res, indent=2, default=str) if args.json else to_text(res))
+            return 0
 
         if args.command == "compare":
             from .compare import compare, to_markdown

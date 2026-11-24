@@ -1,0 +1,40 @@
+# Hybrid rules + LLM (threshold high) on the DEVELOPMENT subset with OpenAI (unlabeled: no accuracy/F1 is computed).
+# Requires OPENAI_API_KEY in .env. PAID: one request per record (LLM-routed records only for the hybrid).
+# Choose the model explicitly (prefer a dated snapshot ID) and start SMALL:
+#   python -m api_sentinel.experiments run experiments/configs/change_analysis_llm_hybrid_dev_openai.yaml \
+#       --set model.name=<openai-model-id> --set dataset.limit=4
+# model.effort maps to OpenAI reasoning_effort; keep null for models without reasoning support.
+# Inspect afterwards: python -m api_sentinel.experiments inspect results/change_analysis_dev_openai/<run>
+experiment:
+  name: change-analysis-llm-hybrid-dev-openai
+  description: Hybrid rules + LLM (threshold high) (prompt compatibility_classification/v1, OpenAI) on dev records.
+  seed: 13
+  max_consecutive_errors: 3
+
+dataset:
+  name: real-pilot
+  version: v0.1
+  split: dev
+  path: data/analysis/pilot_v0.1/dev.jsonl
+  labeled: false
+
+method:
+  type: hybrid_rules_llm
+  hybrid_min_rule_confidence: high
+
+model:
+  provider: openai
+  name: CHOOSE-AN-OPENAI-MODEL   # placeholder: the run refuses to start until --set model.name=... is given
+  max_tokens: 8192
+  effort: null
+  temperature: null
+  fallbacks: null
+  max_retries: 2
+  timeout_s: 180
+
+prompt:
+  template: compatibility_classification
+  version: v1
+
+output:
+  results_dir: results/change_analysis_dev_openai

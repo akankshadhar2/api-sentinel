@@ -14,9 +14,11 @@ from pathlib import Path
 from typing import Any
 
 # Environment variables whose values must never appear in a results file.
-SECRET_ENV_VARS = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")
+SECRET_ENV_VARS = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "OPENAI_API_KEY")
 # Token shapes worth redacting even if they did not come from our env.
-_SECRET_PATTERNS = [re.compile(r"sk-ant-[A-Za-z0-9_\-]{8,}")]
+_SECRET_PATTERNS = [re.compile(r"sk-ant-[A-Za-z0-9_\-]{8,}"),
+                    re.compile(r"sk-(?:proj|svcacct|admin)-[A-Za-z0-9_\-]{8,}"),   # OpenAI project/service keys
+                    re.compile(r"\bsk-[A-Za-z0-9]{32,}")]                           # OpenAI legacy keys
 REDACTED = "[REDACTED]"
 
 
@@ -85,7 +87,7 @@ def environment_info() -> dict[str, Any]:
     return {
         "python": sys.version.split()[0],
         "platform": platform.platform(),
-        "packages": {name: _pkg_version(name) for name in ("api-sentinel", "anthropic", "pyyaml")},
+        "packages": {name: _pkg_version(name) for name in ("api-sentinel", "anthropic", "openai", "pyyaml")},
     }
 
 

@@ -375,7 +375,7 @@ def check_inputs(cfg: dict, meta: dict, root: Path) -> tuple[list[str], list[str
         )
     if (meta.get("git") or {}).get("dirty"):
         warnings.append("the original run had uncommitted changes, so its code cannot be recovered exactly")
-    if meta.get("model") and meta["model"]["provider"] == "anthropic":
+    if meta.get("model") and meta["model"]["provider"] in ("anthropic", "openai"):
         warnings.append(
             "LLM outputs are not deterministic (the API offers no seed and current models accept "
             "no temperature), so expect small differences in predictions and metrics"
