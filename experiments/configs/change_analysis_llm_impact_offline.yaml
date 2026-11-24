@@ -23,7 +23,7 @@ model:
 
 prompt:
   template: impact_reasoning
-  version: v1
+  version: v2   # frozen final impact prompt (METHODOLOGY_FREEZE.md amendment A1); v1 = original
 
 output:
   results_dir: results/_scratch

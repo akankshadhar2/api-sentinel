@@ -41,6 +41,15 @@ splits and evaluation code.
 | 5 | `hybrid_rules_llm` (optional) | Rules when the rule's confidence is ≥ `high`, LLM classifier otherwise. The LLM never sees the rule output. | ≤ 1 per record | as 2 + 3, plus the threshold and per-record `details.path` |
 | 6 | `llm_compatibility` + `evidence_mode: description_only` (optional ablation) | Approach 3 with every specification evidence item withheld. The model keeps only change type, direction, tool description and operations. | 1 per record | as 3; `evidence_mode` in metadata |
 
+**Frozen prompts for final evaluation:**
+
+| Approach | Prompt |
+|---|---|
+| `llm_compatibility` (and the hybrid and ablation built on it) | `compatibility_classification/v1` |
+| `llm_impact` | `impact_reasoning/v2`, SHA-256 `ac91fb57…`; `impact_reasoning/v1` (`5f07b5f0…`) is kept as the original |
+
+v2 was adopted by amendment A1 in `docs/METHODOLOGY_FREEZE.md` §12, after a dev-only OpenAI check.
+
 ### The oasdiff severity baseline
 
 **Mapping:**

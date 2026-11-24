@@ -33,7 +33,7 @@
 | `oasdiff_severity_semantic` | ERR→BREAKING, WARN→POTENTIALLY_BREAKING, INFO→NON_BREAKING; max level over the raw findings; abstains explicitly | **FROZEN** (`oasdiff-severity-semantic-1`) |
 | `structured_rules` | 55 ordered rules | **FROZEN** (`rules-v1`, SHA-256 `86380e00…cd923f`) |
 | `llm_compatibility` | Prompt `compatibility_classification/v1`, output `compatibility-output-1` | Prompt and schema **FROZEN**; provider, model and effort **PENDING** (§8) |
-| `llm_impact` | Prompt `impact_reasoning/v1`, output `impact-output-1` | As above |
+| `llm_impact` | Prompt `impact_reasoning/v1`, output `impact-output-1` | As above. **Amended 2026-11-24 (A1, §12): the FROZEN impact prompt for final evaluation is `impact_reasoning/v2`** (SHA-256 `ac91fb570218d4243ed98e79c4cbeadb4f12d0f87c65ed6bc853bb91c4c3d3a5`), confirmed on dev. v1 (`5f07b5f0b9bb3407e3f3aad49e418e01acda8aa73402aa23f6f2b47431b2084f`) is preserved and reported as the original. |
 | `hybrid_rules_llm:high` | Rules when rule confidence ≥ `high`, otherwise `llm_compatibility`. The LLM does not see the rule output. | Threshold **FROZEN**: `high` (primary) |
 | `hybrid_rules_llm:medium` | Same, with threshold `medium` | **Retained as a secondary sensitivity arm.** Reported whatever its outcome; never substituted for the primary arm. Its config is created at freeze time. |
 | `llm_compatibility:no_evidence` | `llm_compatibility` with `evidence_mode: description_only`: every specification evidence item is withheld; same prompt version, model and effort | **FROZEN** design |
@@ -155,6 +155,7 @@ labelled secondary. No other family is corrected; all non-primary results are re
 | Item | Status |
 |---|---|
 | `compatibility_classification/v1`, `impact_reasoning/v1` (SHA-256 recorded per run) | **FROZEN** as the baseline prompts. Never edited. |
+| `impact_reasoning/v2` (SHA-256 `ac91fb570218d4243ed98e79c4cbeadb4f12d0f87c65ed6bc853bb91c4c3d3a5`) | **FROZEN for final evaluation** (amendment A1, §12; confirmed on dev 2026-11-24). Same output schema and validator as v1; only the evidence-citation instructions differ. `experiments/configs/change_analysis_llm_impact_eval.yaml` pins `version: v2`. |
 | Planned dev-only Stage 1 variants: few-shot (examples from dev records only), reasoning-first output, checklist; × effort {low, medium} | **PENDING / not implemented.** Selection criteria are fixed now: validity ≥ 95% on dev, then cost. Held-out performance is never used. |
 | Variants carried to held-out evaluation | **PENDING**: at most two, frozen before the final stage; secondary comparisons vs v1. |
 
@@ -218,7 +219,70 @@ part and for the targeted part.
 
 | Date | Change | Reason | Before/after gold? |
 |---|---|---|---|
-| — | none yet | — | — |
+| 2026-11-24 | **A1: added prompt `impact_reasoning/v2`; v1 kept unchanged.** See the detail below the table. | v1's instructions were ambiguous about which evidence counts as specification evidence. | **Before** gold labels: none exist; motivated by 4 dev records only |
+
+**A1 details.**
+
+**What prompted it.** The first real OpenAI dev run of the impact reasoner was
+`change-analysis-llm-impact-dev-openai-20261124T060608Z-2615a2da`:
+- prompt `impact_reasoning/v1`;
+- requested model `gpt-4.1` (an alias), answered by `gpt-4.1-2025-04-14`;
+- 4 development records (`dataset.limit=4`, seed 13);
+- none of the 180 held-out records, and no gold labels.
+
+It returned 2 valid and 2 `invalid_response` outputs:
+
+| Record | Validation error | Cause |
+|---|---|---|
+| `stripe-api--2026-08--2026-09#c-554a6eb561f8` | `$.direct_evidence[2]: cites no specification evidence` | One true statement naming the affected operation cited only `operations.affected` |
+| `stripe-api--2026-08--2026-09#c-2d4c3abfe50c` | `$.direct_evidence[1]: cites no specification evidence` | Same pattern |
+
+The cited ID was supplied and correctly formatted, and the spec-level items `base.operation` / `revision.operation` were
+available but not cited.
+
+**Diagnosis.** No invented references and no validator bug. v1 names only `change.description` as non-specification
+text and never says that `operations.affected` (produced by normalization) is context.
+
+**What v2 changes.**
+- It lists each record's specification evidence IDs (`SPEC_ITEM_IDS`) and context evidence IDs (`CONTEXT_ITEM_IDS`)
+  explicitly, through the `$spec_evidence_ids` / `$context_evidence_ids` variables.
+- It states that `operations.affected` is contextual information, not specification evidence.
+- It requires `what_changed` and every `direct_evidence` statement to cite at least one specification ID.
+- Affected-operation claims must cite `base.operation` / `revision.operation`, or the element whose pointer contains the
+  operation path.
+
+**What does not change.**
+- The output schema (`impact-output-1`) and the validator. Grounding is not weakened: an `operations.affected`-only
+  citation is still rejected, and a regression test proves it.
+- The v1 file. Its v1 rendered prompts are byte-identical to those recorded in the run above, also verified by tests.
+- The classifier prompt (`compatibility_classification/v1`): its list-level grounding rule did not show this failure.
+
+**Status (original, 2026-11-24).**
+- v2 becomes the impact prompt for final evaluation **only if** a dev re-run of the same 4 records shows the citation issue is
+  resolved. Any further change needs a new amendment.
+- Selection uses dev evidence only; held-out results never feed back.
+
+**Outcome: CONFIRMED (2026-11-24).** The dev re-run with v2 resolved the observed citation-validation failures.
+
+| | v1 run (original) | v2 run (confirmation) |
+|---|---|---|
+| Run ID | `change-analysis-llm-impact-dev-openai-20261124T060608Z-2615a2da` | `change-analysis-llm-impact-dev-openai-20261124T061507Z-cb8dc7e4` |
+| Prompt | `impact_reasoning/v1`, SHA-256 `5f07b5f0b9bb3407e3f3aad49e418e01acda8aa73402aa23f6f2b47431b2084f` | `impact_reasoning/v2`, SHA-256 `ac91fb570218d4243ed98e79c4cbeadb4f12d0f87c65ed6bc853bb91c4c3d3a5` |
+| Requested → answering model | `gpt-4.1` → `gpt-4.1-2025-04-14` | `gpt-4.1-2025-04-14` → `gpt-4.1-2025-04-14` |
+| Records | Same 4 dev records (`dataset.limit=4`, seed 13) | Same 4 dev records |
+| Valid outputs | 2/4 (2 `invalid_response`, both `operations.affected`-only citations) | **4/4**: 0 invalid, 0 abstentions, all evidence references within the supplied IDs |
+| Tokens (input / output) | 8,684 / 1,942 | 9,566 / 2,349 |
+
+**Decision.**
+- `impact_reasoning/v2` is **adopted and frozen** as the impact prompt for final evaluation.
+- The **selection criterion was validity and grounding on dev**, which A1 fixed in advance. Predicted labels played no role,
+  and no held-out record or gold label was used.
+- **v1 is preserved unchanged.** Its file, tests and the original run directory are kept for reproducibility and are reported
+  as the original prompt.
+- **Limitation:** the confirmation rests on 4 development records only. The remaining dev records and the frozen-prompt
+  final evaluation will show whether the fix holds more broadly.
+- The original v1 run is kept and reported.
+
 
 ## 13. Checklist before the first final-evaluation run
 
@@ -226,7 +290,8 @@ part and for the targeted part.
 |---|---|
 | Rules `rules-v1`, baseline mapping, ablation design, hybrid threshold, primary family, estimators, collapsing rule | FROZEN (this document) |
 | Provider, model snapshot, effort, `max_tokens`, fallbacks | PENDING (§8) |
-| Prompt variants beyond v1 (if any) | PENDING (§7) |
+| Impact prompt | **FROZEN: `impact_reasoning/v2`** (A1, confirmed on dev) |
+| Further prompt variants (if any) | PENDING (§7) |
 | Config for `hybrid_rules_llm:medium` (secondary arm) | PENDING: create at freeze |
 | Impact rubric v1 | PENDING (§10) |
 | All of the above committed; `build-gold` reports `complete` | PENDING |

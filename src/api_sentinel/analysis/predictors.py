@@ -18,7 +18,7 @@ from typing import Any
 from ..experiments.llm import LLMError, make_client
 from ..experiments.prompts import load_prompt, render_variables
 from . import llm_outputs as lo
-from .records import SPEC_ITEM_IDS, citable_ids, llm_view, spec_ids
+from .records import CONTEXT_ITEM_IDS, SPEC_ITEM_IDS, citable_ids, llm_view, spec_ids
 from .rules import RULES, RULESET_VERSION, classify, ruleset_fingerprint
 
 
@@ -95,10 +95,15 @@ class _LLMComponent:
             record = ablate_spec_evidence(record)
         view = llm_view(record)
         ids, sids = citable_ids(record), spec_ids(record)
+        cids = [i for i in ids if i in CONTEXT_ITEM_IDS]
         system, user = render_variables(self.prompt, {
             "change_json": json.dumps(view, indent=2, sort_keys=True, ensure_ascii=False),
             "evidence_ids": ", ".join(ids),
             "labels": ", ".join(self.labels),
+            # Used by impact_reasoning/v2 and later; templates that do not reference them (v1) render byte-identically
+            # (string.Template ignores unused variables).
+            "spec_evidence_ids": ", ".join(sids) or "none",
+            "context_evidence_ids": ", ".join(cids) or "none",
         })
         return system, user, ids, sids
 
