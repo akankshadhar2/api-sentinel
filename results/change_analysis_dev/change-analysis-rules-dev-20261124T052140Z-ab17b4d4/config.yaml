@@ -1,0 +1,31 @@
+# Resolved experiment config (all defaults filled in).
+# Reproduce with: python -m api_sentinel.experiments reproduce <this results dir>
+experiment:
+  name: change-analysis-rules-dev
+  description: Structured rule baseline on 30 dev records (10 calibration + 20 outside
+    the annotation sample).
+  seed: 13
+  max_consecutive_errors: 5
+  stage: development
+dataset:
+  name: real-pilot
+  version: v0.1
+  split: dev
+  path: data/analysis/pilot_v0.1/dev.jsonl
+  limit: null
+  labeled: false
+method:
+  type: structured_rules
+  labels:
+  - BREAKING
+  - POTENTIALLY_BREAKING
+  - NON_BREAKING
+  positive_label: BREAKING
+model: null
+prompt: null
+evaluation:
+  bootstrap_samples: 1000
+  confidence: 0.95
+  weights: null
+output:
+  results_dir: results/change_analysis_dev

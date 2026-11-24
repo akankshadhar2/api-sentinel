@@ -88,6 +88,35 @@ five artifacts, but:
 Prediction rows also carry `details`, method-specific structured output such as the rule that fired, evidence
 references, validation errors and prompt fingerprints. It is null for the original baselines.
 
+## Development vs final evaluation (`experiment.stage`)
+
+- **`development` (default).** A run refuses any record marked `split_role: eval_heldout`, so held-out records can't be used for
+  exploration.
+- **`final_evaluation`.** Requires labeled data, only held-out records, and a git repository with **no uncommitted
+  changes**, so the recorded commit pins the exact code, rules and prompts.
+
+## Design-weighted metrics (`evaluation.weights`)
+
+`evaluation.weights: {field: design_weight, stratum_field: variance_stratum, population_field: variance_stratum_N, sample_field: variance_stratum_n}` adds design-weighted metrics to `metrics.json`, alongside the unchanged unweighted metrics:
+- for accuracy, a linearized design-based variance with FPC and a t interval;
+- for the other metrics, Rao–Wu bootstrap intervals;
+- Kish n_eff and per-API results.
+
+Weights and design sizes are validated before any prediction. Each prediction row stores its `sampling` weight, variance
+stratum and N/n, so `rescore` reproduces the weighted metrics exactly. `compare` adds a weighted paired test for
+weighted runs. Methods: `docs/METHODOLOGY_FREEZE.md` §5.
+Use it only on the API-balanced representative set (`docs/SAMPLING_METHODOLOGY.md`).
+
+## Comparing runs
+
+```bash
+python -m api_sentinel.experiments compare results/<run_a> results/<run_b> [--out cmp.md]
+```
+
+`compare` refuses runs that differ in dataset SHA-256, split, record IDs, labeled flag, stage or weighting. It reports each run's
+provenance (method and version, model, prompt SHA-256, commit, dirty flag), pairwise prediction agreement, and, for labeled runs,
+an exact McNemar test. Suites: `scripts/experiments/run_offline_dev.sh` and `scripts/experiments/run_final_eval.sh`.
+
 ## Stopping after consecutive errors
 
 A rate limit or outage shouldn't quietly turn a whole LLM run into abstentions. Set

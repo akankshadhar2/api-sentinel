@@ -25,7 +25,7 @@ from .config import config_hash, dump_config, load_config
 from .dataset import DatasetError, dataset_path, load_dataset
 from .error_analysis import write_error_analysis
 from .llm import LLMFatalError
-from .metrics import compute_metrics, headline
+from .metrics import WeightError, compute_metrics, headline, validate_weights
 from .predictors import COUNTED_ERROR_KINDS, make_predictor
 from .prompts import PromptError, load_prompt
 from .provenance import (
@@ -126,6 +126,16 @@ def run_experiment(
     labels = cfg["method"]["labels"]
     try:
         dataset = load_dataset(cfg["dataset"], root, labels, seed)
+    except DatasetError as exc:
+        raise ExperimentError(str(exc)) from None
+    check_stage(cfg, dataset.records, git)
+    wcfg = cfg["evaluation"].get("weights")
+    if wcfg:
+        try:
+            validate_weights(dataset.records, wcfg)
+        except WeightError as exc:
+            raise ExperimentError(str(exc)) from None
+    try:
         predictor = make_predictor(cfg, seed)
     except (DatasetError, PromptError, LLMFatalError, ValueError) as exc:
         raise ExperimentError(str(exc)) from None
@@ -201,6 +211,11 @@ def run_experiment(
                     # prompt fingerprints). None for the original baselines.
                     "details": result.get("details"),
                 }
+                if wcfg:  # kept in predictions.jsonl so `rescore` can recompute the weighted metrics
+                    row["sampling"] = {"weight": record.get(wcfg["field"]), "stratum": record.get(wcfg["stratum_field"]),
+                                       "N": record.get(wcfg["population_field"]), "n": record.get(wcfg["sample_field"]),
+                                       "sampling_stratum": record.get("stratum"),
+                                       "sample_set": record.get("sample_set")}
                 fh.write(redact(json.dumps(row, default=str)) + "\n")
                 fh.flush()
                 predictions.append(row)
@@ -281,6 +296,25 @@ def run_experiment(
     if usage["n_fallbacks"]:
         log(f"NOTE: {usage['n_fallbacks']} request(s) were answered by a fallback model; see metadata.usage.")
     return out_dir
+
+
+def check_stage(cfg: dict, records: list[dict[str, Any]], git: dict[str, Any]) -> None:
+    """Keep exploratory development runs away from held-out evaluation records, and make final runs provenance-clean."""
+    stage = cfg["experiment"]["stage"]
+    heldout = sum(1 for r in records if r.get("split_role") == "eval_heldout")
+    if heldout and stage != "final_evaluation":
+        raise ExperimentError(
+            f"{heldout} record(s) are held-out evaluation records (split_role=eval_heldout). They can only be run "
+            "with experiment.stage=final_evaluation, after the methodology is frozen (docs/EXPERIMENT_METHODOLOGY.md)."
+        )
+    if stage == "final_evaluation":
+        if not git["available"] or git["dirty"]:
+            raise ExperimentError(
+                "experiment.stage=final_evaluation requires a git repository with no uncommitted changes, so the "
+                "recorded commit identifies the exact code, rules and prompts that ran. Commit first."
+            )
+        if heldout != len(records):
+            raise ExperimentError("final_evaluation runs must use only held-out evaluation records")
 
 
 def _read_results(results_dir: Path) -> tuple[dict, dict]:

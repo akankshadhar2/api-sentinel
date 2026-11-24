@@ -1,0 +1,30 @@
+# Optional approach 5: rules first (rule confidence >= high), LLM-only classifier for the rest. The LLM never sees
+# the rule output. Offline smoke test with the deterministic fake provider: outputs are NOT meaningful results.
+experiment:
+  name: change-analysis-hybrid-offline
+  description: Pipeline check of hybrid_rules_llm with the fake provider on the dev subset.
+  seed: 13
+
+dataset:
+  name: real-pilot
+  version: v0.1
+  split: dev
+  path: data/analysis/pilot_v0.1/dev.jsonl
+  labeled: false
+
+method:
+  type: hybrid_rules_llm
+  hybrid_min_rule_confidence: high
+
+model:
+  provider: fake
+  name: offline
+  temperature: null
+  fallbacks: null
+
+prompt:
+  template: compatibility_classification
+  version: v1
+
+output:
+  results_dir: results/_scratch

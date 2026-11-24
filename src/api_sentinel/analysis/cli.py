@@ -27,6 +27,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--annotations", type=Path, default=Path("annotations/pilot_v0.1"))
     p.add_argument("--out", type=Path, default=OUT)
     p.add_argument("--force", action="store_true")
+    p.add_argument("--allow-partial", action="store_true",
+                   help="build-gold: with pending records, write clearly marked partial splits to <out>/gold_partial/")
     a = p.parse_args(argv)
     try:
         if a.command == "build-inputs":
@@ -39,8 +41,12 @@ def main(argv: list[str] | None = None) -> int:
                   "docs/CHANGE_ANALYSIS_RULES.md")
         elif a.command == "build-gold":
             from .evaluation import build_gold_splits
-            print(json.dumps(build_gold_splits(a.out / "eval_unlabeled.jsonl", a.annotations, a.out / "gold",
-                                               force=a.force), indent=2))
+            report = build_gold_splits(a.out / "eval_unlabeled.jsonl", a.annotations, a.out / "gold",
+                                       allow_partial=a.allow_partial, force=a.force)
+            print(json.dumps({k: report[k] for k in ("status", "by_sample_set", "n_adjudicated")}, indent=2))
+            if report["status"] != "complete":
+                print(report["warning"], file=sys.stderr)
+                return 3
     except ConflictError as exc:
         print(f"refused: {exc}", file=sys.stderr)
         return 2

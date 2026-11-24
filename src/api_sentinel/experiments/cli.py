@@ -4,6 +4,7 @@
     python -m api_sentinel.experiments run CONFIG --set model.effort=low --set experiment.seed=7
     python -m api_sentinel.experiments reproduce results/<experiment_id>
     python -m api_sentinel.experiments rescore results/<experiment_id>
+    python -m api_sentinel.experiments compare results/<run_a> results/<run_b> [--out cmp.md]
 
 Exit codes: 0 success, 1 error, 2 reproduction or re-score did not match (with --strict),
 3 run stopped early by experiment.max_consecutive_errors (partial predictions kept, no metrics).
@@ -44,6 +45,11 @@ def main(argv: list[str] | None = None) -> int:
     p_res = sub.add_parser("rescore", help="recompute metrics from saved predictions (no model calls)")
     p_res.add_argument("results_dir")
 
+    p_cmp = sub.add_parser("compare", help="compare completed runs on identical records (no model calls)")
+    p_cmp.add_argument("results_dirs", nargs="+")
+    p_cmp.add_argument("--out", help="also write a Markdown table (and .json next to it)")
+    p_cmp.add_argument("--primary", help="pre-declared primary comparisons (default experiments/primary_comparisons.yaml)")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "run":
@@ -63,6 +69,20 @@ def main(argv: list[str] | None = None) -> int:
                   else "  prediction agreement: n/a")
             print("  IDENTICAL" if cmp["identical"] else "  NOT identical (see metadata.json -> reproduction)")
             return 2 if args.strict and not cmp["identical"] else 0
+
+        if args.command == "compare":
+            from .compare import compare, to_markdown
+            from pathlib import Path as _P
+            res = compare(args.results_dirs, _P(args.primary) if args.primary else None)
+            md = to_markdown(res)
+            print(md)
+            if args.out:
+                from pathlib import Path
+                out = Path(args.out)
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(md)
+                out.with_suffix(".json").write_text(json.dumps(res, indent=2, default=str) + "\n")
+            return 0
 
         if args.command == "rescore":
             res = rescore(args.results_dir)

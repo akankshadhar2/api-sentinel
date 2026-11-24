@@ -439,5 +439,9 @@ def rules_markdown() -> str:
                  ", ".join(f"`{e}`" for e in r.evidence_used), r.limitations, r.confidence]
         lines.append("| " + " | ".join(c.replace("|", "\\|") for c in cells) + " |")
     lines += ["", "Abstention reasons: `direction_unknown` (a direction-dependent change without a request/response "
-              "side) and `no_rule_matched`.", ""]
+              "side) and `no_rule_matched`.", "",
+              "These rules are a separate approach from the oasdiff severity reference baseline "
+              "(`oasdiff_severity_semantic`, docs/EXPERIMENT_METHODOLOGY.md §3), which maps the diff tool's level "
+              "and is never ground truth. Rules are frozen before final evaluation; changes may only be motivated by "
+              "development records.", ""]
     return "\n".join(lines)

@@ -1,0 +1,32 @@
+# Optional approach 6: no-evidence ablation of the LLM-only classifier. All specification evidence items
+# (base/revision element, difference, parent, operation) are withheld; the model sees only the change type, direction,
+# tool description and affected operations. Same prompt version, so differences are attributable to the evidence.
+# Offline smoke test with the fake provider: outputs are NOT meaningful results.
+experiment:
+  name: change-analysis-ablation-offline
+  description: Pipeline check of llm_compatibility with evidence_mode=description_only (fake provider).
+  seed: 13
+
+dataset:
+  name: real-pilot
+  version: v0.1
+  split: dev
+  path: data/analysis/pilot_v0.1/dev.jsonl
+  labeled: false
+
+method:
+  type: llm_compatibility
+  evidence_mode: description_only
+
+model:
+  provider: fake
+  name: offline
+  temperature: null
+  fallbacks: null
+
+prompt:
+  template: compatibility_classification
+  version: v1
+
+output:
+  results_dir: results/_scratch

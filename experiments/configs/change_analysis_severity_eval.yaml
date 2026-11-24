@@ -1,0 +1,35 @@
+# PREPARED, NOT RUNNABLE YET: severity vs HUMAN gold labels on the API-balanced representative set.
+# Create the split first (after annotation + adjudication): python -m api_sentinel.analysis build-gold
+# Reports UNWEIGHTED metrics (the API-balanced sample) AND design-weighted pool estimates (evaluation.weights).
+# Final stage: refuses to run unless the git tree is clean (methodology frozen and committed).
+# Run all approaches on both sets with: bash scripts/experiments/run_final_eval.sh
+experiment:
+  name: change-analysis-severity-eval
+  description: severity vs human gold (representative set).
+  seed: 13
+  stage: final_evaluation
+
+dataset:
+  name: real-pilot
+  version: v0.1
+  split: eval_representative
+  path: data/analysis/pilot_v0.1/gold/eval_representative.jsonl
+  labeled: true
+
+method:
+  type: oasdiff_severity_semantic
+  raw_findings_root: data/real/pilot/v0.1
+  labels: [BREAKING, POTENTIALLY_BREAKING, NON_BREAKING]
+  positive_label: BREAKING
+
+evaluation:
+  bootstrap_samples: 1000
+  confidence: 0.95
+  weights:
+    field: design_weight
+    stratum_field: variance_stratum
+    population_field: variance_stratum_N
+    sample_field: variance_stratum_n
+
+output:
+  results_dir: results/change_analysis_final

@@ -1,5 +1,6 @@
 # API change analysis
 
+> Methodology (research questions, metrics, weighting, leakage controls): `docs/EXPERIMENT_METHODOLOGY.md`.
 > **Owner:** Akanksha. **Status:** implemented and tested; **no evaluation results exist.** Human gold labels are not
 > available yet, so no accuracy, precision, recall or F1 has been computed, and none may be reported from these runs.
 > oasdiff severity is never treated as a label.
@@ -27,9 +28,12 @@ annotations (after human annotation) ─► analysis/evaluation.py build-gold �
 | `src/api_sentinel/analysis/llm_outputs.py` | Strict per-record JSON schemas and validators (structure, grounding, consistency) |
 | `src/api_sentinel/analysis/predictors.py` | Approaches A, B, C as runner predictors |
 | `src/api_sentinel/analysis/inputs.py` | Builds the dev and held-out input splits |
-| `src/api_sentinel/analysis/evaluation.py` | Turns completed human annotations into labeled splits; agreement (κ) report |
+| `src/api_sentinel/analysis/evaluation.py` | Gold pipeline: final decisions from annotator and adjudication files, completeness gate, weight verification against the sampling frame, agreement (κ) per sample set |
+| `src/api_sentinel/analysis/baselines.py` | oasdiff severity baseline at the semantic-change level (max-level aggregation; explicit abstentions) |
+| `src/api_sentinel/experiments/compare.py` | Compares runs on identical records: provenance, agreement, McNemar |
+| `scripts/experiments/run_offline_dev.sh`, `run_final_eval.sh` | The offline dev suite and the final held-out evaluation suite |
 | `src/api_sentinel/prompts/{compatibility_classification,impact_reasoning}/v1.yaml` | Versioned prompts (SHA-256 recorded per run) |
-| `experiments/configs/change_analysis_*.yaml` | Dev, offline (fake provider) and prepared evaluation configs |
+| `experiments/configs/change_analysis_*.yaml` | Dev, offline (fake provider) and final-evaluation configs for all six approaches |
 
 ### Changes to the shared experiment infrastructure (backward compatible)
 
@@ -43,13 +47,20 @@ Needed because the runner previously required a gold label on every record:
 | `predictors.LAZY_REGISTRY` with `structured_rules`, `llm_compatibility`, `llm_impact` | Registration without a circular import | None |
 | `FakeClient` returns a deterministic schema-conforming object for non-label schemas | Offline tests of the new components | Byte-identical output for the original label schema |
 | `prompts.render_variables` | Render from an explicit, allowlisted variable set | None |
+| `experiment.stage` (`development` default \| `final_evaluation`) and `check_stage` | Keep dev runs off held-out records; final runs need labeled data and a clean git tree | None: existing records have no `split_role` |
+| `evaluation.weights` (default null): design-weighted metrics (linearized variance with FPC, Rao–Wu bootstrap; `experiments/survey.py`), weight and design validation before predicting; rows keep `sampling` for rescoring | Weighted pool estimates for the API-balanced sample | None unless enabled |
+| `compare` CLI command | Approach comparison | None |
+| Registry entries `hybrid_rules_llm`, `oasdiff_severity_semantic`; `method.evidence_mode` (default `full`) on the LLM components | Optional approaches 5 and 6 | Default rendering is byte-identical (tested) |
 | `provenance.git_info`: do not strip the first status column | Bug fix: the first dirty file name lost its first characters | Recorded `dirty_files` are now correct |
 
 **No shared schema (`src/api_sentinel/schemas/`) was changed.** Analysis records are dataset-specific and carry
 `direction: null` and `change_type: null` where the shared enums would force a value. Proposal for review: allow
 nullable direction/change type in the shared `ChangeRecord` (see `docs/PILOT_REPORT.md` §10).
 
-## The three approaches
+## The approaches
+
+Approaches A–C are below. The oasdiff severity baseline, the hybrid method and the no-evidence ablation are specified in
+`docs/EXPERIMENT_METHODOLOGY.md` §3.
 
 ### A. Structured rule baseline (`structured_rules`)
 
@@ -155,29 +166,24 @@ schema-valid placeholders, **not results**.
 ```bash
 python -m api_sentinel.analysis build-inputs          # dev + held-out inputs (idempotent)
 python -m api_sentinel.analysis rules-doc --force     # regenerate the rule table doc
-python -m api_sentinel.experiments run experiments/configs/change_analysis_rules_dev.yaml
-python -m api_sentinel.experiments run experiments/configs/change_analysis_llm_compat_offline.yaml   # fake, free
-python -m api_sentinel.experiments run experiments/configs/change_analysis_llm_impact_offline.yaml   # fake, free
+bash scripts/experiments/run_offline_dev.sh           # all six approaches on dev (offline, free) + comparison
 python -m api_sentinel.experiments run experiments/configs/change_analysis_llm_compat_dev.yaml       # paid, needs .env
 python -m api_sentinel.experiments run experiments/configs/change_analysis_llm_impact_dev.yaml       # paid, needs .env
 python -m api_sentinel.experiments reproduce results/change_analysis_dev/<run> --strict
-# after annotation + adjudication:
-python -m api_sentinel.analysis build-gold
-python -m api_sentinel.experiments run experiments/configs/change_analysis_rules_eval.yaml
+python -m api_sentinel.experiments compare <run_a> <run_b> ...
+# after annotation + adjudication, and after freezing + committing the methodology:
+python -m api_sentinel.analysis build-gold            # exits 3 and writes no splits while anything is pending
+bash scripts/experiments/run_final_eval.sh [--llm]
 ```
-
-(Prefix with `PYTHONPATH=src` while the repo is in iCloud.)
 
 ## Before evaluation against human annotations
 
-1. **Run the live LLM dev configs.** This needs an API key; it is 30 + 30 paid calls. Inspect the invalid-output rate and the evidence references,
-   and fix prompts **on dev only** (v2 prompts, never edit v1).
-2. **Freeze** `rules-v1` (or a dev-motivated v2), the prompt versions, the model and effort **before** gold labels are
-   viewed. Record the git commit (commit the code first, so runs are not marked dirty).
-3. **Finish the annotation round, then run `build-gold`.** It applies disposition exclusions, reports pending rows and computes κ.
-4. **Run the eval configs on `eval_representative`, then separately on `eval_targeted`.**
-5. **Add design-weighted metrics** for pool-level estimates. The runner's metrics are unweighted, so they describe the
-   API-balanced sample (`docs/SAMPLING_METHODOLOGY.md`). Report targeted results separately.
-6. **Add the oasdiff-severity reference baseline** on the same gold splits (`oasdiff_severity` reads `tool_severity`, which
-   analysis records carry) as a comparison point only.
-7. **Optional:** a hybrid (rules + LLM) method and an evidence-ablation run (LLM without `evidence_items`).
+The offline infrastructure is complete: the severity baseline, weighted metrics, the gold pipeline, the stage guard,
+comparison, hybrid and ablation. What remains:
+
+1. **Live LLM dev runs.** These need an API key (30 calls per config). Inspect the invalid-output rate and evidence
+   references, and fix prompts **on dev only** (create v2; never edit v1).
+2. **Freeze and commit** the rules (`rules-v1` or a dev-motivated v2), prompt versions, model, effort and the hybrid threshold.
+3. **Annotate and adjudicate, then run `build-gold`.** It must report `complete`.
+4. **Run `run_final_eval.sh`.** It covers the representative set (unweighted + weighted) and the targeted set (unweighted).
+5. **Define a human rubric for impact-reasoning explanations** (RQ4). This is not implemented.

@@ -1,0 +1,21 @@
+# Reference baseline: oasdiff severity mapped to labels (ERR->BREAKING, WARN->POTENTIALLY_BREAKING,
+# INFO->NON_BREAKING), aggregated as the MAX level over each semantic change's raw findings.
+# A heuristic of the diff tool, NEVER ground truth. Development subset, unlabeled: no accuracy/F1. Offline.
+experiment:
+  name: change-analysis-severity-dev
+  description: oasdiff severity baseline (semantic level) on 30 dev records.
+  seed: 13
+
+dataset:
+  name: real-pilot
+  version: v0.1
+  split: dev
+  path: data/analysis/pilot_v0.1/dev.jsonl
+  labeled: false
+
+method:
+  type: oasdiff_severity_semantic
+  raw_findings_root: data/real/pilot/v0.1
+
+output:
+  results_dir: results/change_analysis_dev

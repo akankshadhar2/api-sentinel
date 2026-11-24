@@ -11,7 +11,7 @@ import json
 import pytest
 
 from api_sentinel.analysis import llm_outputs as lo
-from api_sentinel.analysis.evaluation import GoldError, build_gold_splits, cohen_kappa
+from api_sentinel.analysis.evaluation import cohen_kappa
 from api_sentinel.analysis.predictors import LLMCompatibilityClassifier, LLMImpactReasoner
 from api_sentinel.analysis.records import FORBIDDEN_LLM_FIELDS, build_record, citable_ids, llm_view, spec_ids
 from api_sentinel.analysis.rules import RULES, classify, rules_markdown, ruleset_fingerprint
@@ -452,52 +452,7 @@ def test_invalid_outputs_count_toward_consecutive_error_stop(project, monkeypatc
     assert e.value.termination["consecutive_errors"][0]["error_kind"] == "invalid_response"
 
 
-# ----------------------------------------------------------------------------- evaluation interface (synthetic annotations)
-
-def write_annotations(tmp, rows_a, rows_b, adjudication):
-    (tmp / "assignments").mkdir(parents=True)
-    for name, rows in (("annotator_A", rows_a), ("annotator_B", rows_b)):
-        (tmp / "assignments" / f"{name}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
-    cols = ["candidate_id", "adjudicated_disposition", "adjudicated_label"]
-    with open(tmp / "adjudication_template.csv", "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=cols)
-        w.writeheader()
-        for r in adjudication:
-            w.writerow(r)
-
-
-def ann(cid, disp="labeled", label="BREAKING", status="annotated"):
-    return {"candidate_id": cid, "disposition": disp, "gold_label": label, "review_status": status}
-
-
-def test_gold_split_builder_on_synthetic_annotations(tmp_path):
-    ev = [{"change_id": c, "sample_set": s, "design_weight": w} for c, s, w in
-          (("c1", "representative", 2.0), ("c2", "representative", 1.0), ("c3", "targeted", None),
-           ("c4", "representative", 1.0), ("c5", "representative", 1.0))]
-    evf = tmp_path / "eval_unlabeled.jsonl"
-    evf.write_text("".join(json.dumps(r) + "\n" for r in ev))
-    ann_dir = tmp_path / "ann"
-    write_annotations(ann_dir,
-                      [ann("c1"), ann("c2", "not_a_change", None), ann("c5", label="NON_BREAKING")],
-                      [ann("c1"), ann("c3", label="POTENTIALLY_BREAKING"), ann("c4", status="unreviewed"),
-                       ann("c5", label="BREAKING")],
-                      [{"candidate_id": "c5", "adjudicated_disposition": "", "adjudicated_label": ""}])
-    rep = build_gold_splits(evf, ann_dir, tmp_path / "gold")
-    gold = read_jsonl(tmp_path / "gold" / "eval_representative.jsonl")
-    assert [(r["change_id"], r["gold_label"], r["gold_source"]) for r in gold] == [("c1", "BREAKING", "double_agreed")]
-    assert read_jsonl(tmp_path / "gold" / "eval_targeted.jsonl")[0]["gold_label"] == "POTENTIALLY_BREAKING"
-    s = rep["by_sample_set"]["representative"]
-    assert s["n_excluded"] == {"not_a_change": 1} and s["n_pending"] == 2  # c4 unreviewed, c5 disagreement
-    assert rep["representative_weighted_excluded_share"] == pytest.approx(1 / 5)
-    assert rep["agreement"]["n_both_labeled"] == 2 and rep["agreement"]["label_percent_agreement"] == 0.5
-
-
-def test_gold_builder_rejects_label_on_excluded_disposition(tmp_path):
-    evf = tmp_path / "e.jsonl"
-    evf.write_text(json.dumps({"change_id": "c1", "sample_set": "representative", "design_weight": 1.0}) + "\n")
-    write_annotations(tmp_path / "ann", [ann("c1", "not_a_change", "BREAKING")], [], [])
-    with pytest.raises(GoldError, match="must leave gold_label empty"):
-        build_gold_splits(evf, tmp_path / "ann", tmp_path / "gold")
+# Gold-pipeline tests live in tests/test_evaluation_pipeline.py
 
 
 def test_cohen_kappa():

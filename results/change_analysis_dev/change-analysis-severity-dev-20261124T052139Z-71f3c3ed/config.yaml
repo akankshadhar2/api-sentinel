@@ -1,0 +1,31 @@
+# Resolved experiment config (all defaults filled in).
+# Reproduce with: python -m api_sentinel.experiments reproduce <this results dir>
+experiment:
+  name: change-analysis-severity-dev
+  description: oasdiff severity baseline (semantic level) on 30 dev records.
+  seed: 13
+  max_consecutive_errors: 5
+  stage: development
+dataset:
+  name: real-pilot
+  version: v0.1
+  split: dev
+  path: data/analysis/pilot_v0.1/dev.jsonl
+  limit: null
+  labeled: false
+method:
+  type: oasdiff_severity_semantic
+  labels:
+  - BREAKING
+  - POTENTIALLY_BREAKING
+  - NON_BREAKING
+  positive_label: BREAKING
+  raw_findings_root: data/real/pilot/v0.1
+model: null
+prompt: null
+evaluation:
+  bootstrap_samples: 1000
+  confidence: 0.95
+  weights: null
+output:
+  results_dir: results/change_analysis_dev

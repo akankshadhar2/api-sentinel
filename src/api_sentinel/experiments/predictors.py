@@ -118,6 +118,8 @@ LAZY_REGISTRY = {
     "structured_rules": "api_sentinel.analysis.predictors:StructuredRuleClassifier",
     "llm_compatibility": "api_sentinel.analysis.predictors:LLMCompatibilityClassifier",
     "llm_impact": "api_sentinel.analysis.predictors:LLMImpactReasoner",
+    "hybrid_rules_llm": "api_sentinel.analysis.predictors:HybridRulesLLM",
+    "oasdiff_severity_semantic": "api_sentinel.analysis.baselines:SemanticSeverityBaseline",
 }
 
 

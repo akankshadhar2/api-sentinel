@@ -18,8 +18,20 @@ from typing import Any
 from ..experiments.llm import LLMError, make_client
 from ..experiments.prompts import load_prompt, render_variables
 from . import llm_outputs as lo
-from .records import citable_ids, llm_view, spec_ids
+from .records import SPEC_ITEM_IDS, citable_ids, llm_view, spec_ids
 from .rules import RULES, RULESET_VERSION, classify, ruleset_fingerprint
+
+
+EVIDENCE_MODES = ("full", "description_only")
+
+
+def ablate_spec_evidence(record: dict) -> dict:
+    """Copy of the record without specification evidence (no-evidence ablation). Never mutates the input."""
+    out = dict(record)
+    out["evidence_items"] = [it for it in record["evidence_items"] if it["id"] not in SPEC_ITEM_IDS]
+    out["missing"] = list(record.get("missing") or []) + ["specification_evidence_withheld_for_ablation"]
+    out["evidence"] = None
+    return out
 
 
 def _sha(text: str) -> str:
@@ -61,6 +73,11 @@ class _LLMComponent:
             raise ValueError(f"{self.__class__.__name__} requires method.labels = {lo.LABELS}")
         self.prompt = load_prompt(cfg["prompt"]["template"], cfg["prompt"]["version"])
         self.client = make_client(cfg["model"], seed)
+        # Ablation: "description_only" withholds all specification evidence (base/revision/difference/parent/
+        # operation items); the model sees only the tool description and affected operations. Default "full".
+        self.evidence_mode = cfg["method"].get("evidence_mode", "full")
+        if self.evidence_mode not in EVIDENCE_MODES:
+            raise ValueError(f"method.evidence_mode must be one of {EVIDENCE_MODES}")
 
     # subclasses
     def schema(self, ids: list[str]) -> dict: ...
@@ -69,10 +86,13 @@ class _LLMComponent:
 
     def describe(self) -> dict[str, Any]:
         return {"type": self.method_type, "output_schema_version": self.schema_version,
+                "evidence_mode": self.evidence_mode,
                 "output_schema_example": self.schema(["<evidence ids of each record>"]),
                 "input_fields": "analysis.records.LLM_INPUT_FIELDS (no gold, dispositions, severity or rule IDs)"}
 
     def render(self, record: dict) -> tuple[str, str, list[str], list[str]]:
+        if self.evidence_mode == "description_only":
+            record = ablate_spec_evidence(record)
         view = llm_view(record)
         ids, sids = citable_ids(record), spec_ids(record)
         system, user = render_variables(self.prompt, {
@@ -88,6 +108,7 @@ class _LLMComponent:
             "prompt_template": f"{self.prompt.name}/{self.prompt.version}", "prompt_sha256": self.prompt.sha256,
             "rendered_prompt_sha256": _sha(system + "\n\x00\n" + user),
             "output_schema_version": self.schema_version, "supplied_evidence_ids": ids,
+            "evidence_mode": self.evidence_mode,
         }
         try:
             resp = self.client.complete(system, user, self.schema(ids))
@@ -139,3 +160,39 @@ class LLMImpactReasoner(_LLMComponent):
     def to_prediction(self, out):
         return {"predicted_label": out["compatibility_assessment"], "confidence": out["confidence"],
                 "rationale": out["what_changed"]["statement"]}
+
+
+CONFIDENCE_RANK = {"low": 0, "medium": 1, "high": 2}
+
+
+class HybridRulesLLM(LLMCompatibilityClassifier):
+    """Rules first, LLM for the rest (method.type = hybrid_rules_llm).
+
+    A rule prediction is used when its documented confidence is at least `method.hybrid_min_rule_confidence`
+    (default "high"); otherwise, including rule abstentions, the LLM-only classifier decides. The LLM never sees the
+    rule's output, so the two paths stay independent. `details.path` records which path produced each prediction.
+    """
+
+    method_type = "hybrid_rules_llm"
+
+    def __init__(self, cfg: dict, seed: int):
+        super().__init__(cfg, seed)
+        self.min_conf = cfg["method"].get("hybrid_min_rule_confidence", "high")
+        if self.min_conf not in CONFIDENCE_RANK:
+            raise ValueError(f"method.hybrid_min_rule_confidence must be one of {list(CONFIDENCE_RANK)}")
+
+    def describe(self) -> dict[str, Any]:
+        return {**super().describe(), "type": self.method_type, "ruleset_version": RULESET_VERSION,
+                "ruleset_sha256": ruleset_fingerprint(), "hybrid_min_rule_confidence": self.min_conf,
+                "llm_sees_rule_output": False}
+
+    def predict(self, record: dict[str, Any]) -> dict[str, Any]:
+        rule = classify(record)
+        if rule["prediction"] is not None and CONFIDENCE_RANK[rule["confidence"]] >= CONFIDENCE_RANK[self.min_conf]:
+            return {"predicted_label": rule["prediction"], "confidence": rule["confidence"],
+                    "rationale": f"[{rule['rule']}] {rule['rationale']}",
+                    "details": {"path": "rules", "ruleset_version": RULESET_VERSION, **rule}}
+        out = super().predict(record)
+        out["details"] = {**(out.get("details") or {}), "path": "llm",
+                          "rule_result": {k: rule[k] for k in ("prediction", "rule", "confidence", "abstain_reason")}}
+        return out
