@@ -1,0 +1,31 @@
+case_id: orders-404-documented
+title: Non-success response status documented
+description: GET /orders/{order_id} now documents a 404 response; behavior is identical in both versions.
+changes:
+  - seeded_regression: false
+    record:
+      change_id: orders-404-documented#c1
+      pair_id: orders-404-documented
+      source: oasdiff
+      rule_id: response-non-success-status-added
+      operation: {method: GET, path: "/orders/{order_id}", operation_id: getOrder}
+      location: {section: response, status: "404"}
+      change_type: response_status_added
+      direction: response
+      before: null
+      after: {status: "404"}
+      message: added the non-success response with the status '404'
+      tool_severity: INFO
+      gold_label: NON_BREAKING
+reference_tests:
+  - expected_outcome: COMPATIBLE
+    test:
+      test_id: ref-orders-404-documented-1
+      change_id: orders-404-documented#c1
+      category: negative
+      title: Unknown order is 404 in both versions
+      rationale: The implementation already returned 404 in V1.
+      request: {method: GET, path: "/orders/{order_id}", path_params: {order_id: 999}}
+      assertions:
+        - {kind: status_equals, value: 404}
+      predicted_v2: {outcome: pass, explanation: only documentation changed}

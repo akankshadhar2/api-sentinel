@@ -1,0 +1,49 @@
+case_id: search-limit-relaxed
+title: Request parameter maximum increased
+description: >-
+  GET /search accepts limit up to 100 instead of 50. Requests valid in V1 behave the same; V1-invalid requests
+  (limit 51..100) are now accepted, which changes behavior without breaking base-conforming clients.
+changes:
+  - seeded_regression: false
+    notes: >-
+      False-positive trap. A negative test (limit=75 -> 422 in V1) fails on V2; it is only a regression if the
+      LLM wrongly marks that rejection as a client contract.
+    record:
+      change_id: search-limit-relaxed#c1
+      pair_id: search-limit-relaxed
+      source: oasdiff
+      rule_id: request-parameter-max-increased
+      operation: {method: GET, path: /search, operation_id: search}
+      location: {section: parameter, parameter_in: query, parameter_name: limit}
+      change_type: constraint_relaxed
+      direction: parameter
+      before: {name: limit, maximum: 50}
+      after: {name: limit, maximum: 100}
+      message: for the 'query' request parameter 'limit', the max was increased from '50.00' to '100.00'
+      tool_severity: INFO
+      gold_label: NON_BREAKING
+reference_tests:
+  - expected_outcome: COMPATIBLE
+    test:
+      test_id: ref-search-limit-relaxed-1
+      change_id: search-limit-relaxed#c1
+      category: boundary
+      title: Maximum V1 limit still works
+      rationale: limit=50 was the V1 maximum.
+      request: {method: GET, path: /search, query_params: {q: doc, limit: 50}}
+      assertions:
+        - {kind: status_equals, value: 200}
+        - {kind: field_present, pointer: /49}
+        - {kind: field_absent, pointer: /50}
+      predicted_v2: {outcome: pass, explanation: 50 is within both limits}
+  - expected_outcome: BEHAVIOR_CHANGED
+    test:
+      test_id: ref-search-limit-relaxed-2
+      change_id: search-limit-relaxed#c1
+      category: negative
+      title: limit above the V1 maximum is rejected
+      rationale: Documents the V1 validation; V2 accepting it is not a client break.
+      request: {method: GET, path: /search, query_params: {q: doc, limit: 75}}
+      assertions:
+        - {kind: status_class, value: 4xx, contract: false}
+      predicted_v2: {outcome: fail, failing_assertions: [0], explanation: V2 accepts up to 100}

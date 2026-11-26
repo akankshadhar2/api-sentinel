@@ -1,0 +1,34 @@
+case_id: products-category-param-removed
+title: Request parameter removed (silently ignored)
+description: >-
+  GET /products drops the `category` filter. V2 still answers 200 but ignores the parameter, so filtering clients
+  receive products from other categories. The status code alone does not reveal the break.
+changes:
+  - seeded_regression: true
+    record:
+      change_id: products-category-param-removed#c1
+      pair_id: products-category-param-removed
+      source: oasdiff
+      rule_id: request-parameter-removed
+      operation: {method: GET, path: /products, operation_id: listProducts}
+      location: {section: parameter, parameter_in: query, parameter_name: category}
+      change_type: parameter_removed
+      direction: parameter
+      before: {name: category, in: query, required: false}
+      after: null
+      message: deleted the 'query' request parameter 'category'
+      tool_severity: WARN
+      gold_label: POTENTIALLY_BREAKING
+reference_tests:
+  - expected_outcome: CONFIRMED_REGRESSION
+    test:
+      test_id: ref-products-category-param-removed-1
+      change_id: products-category-param-removed#c1
+      category: compatibility
+      title: Category filter still filters
+      rationale: V1 clients rely on category=books returning only books.
+      request: {method: GET, path: /products, query_params: {category: books}}
+      assertions:
+        - {kind: status_equals, value: 200}
+        - {kind: field_equals, pointer: /0/category, value: books}
+      predicted_v2: {outcome: fail, failing_assertions: [1], explanation: filter ignored}

@@ -1,0 +1,44 @@
+case_id: users-phone-nullable
+title: Response property became nullable
+description: GET /users/{user_id} may return phone=null; V1 promised a string.
+changes:
+  - seeded_regression: true
+    notes: Only user 2 has a null phone, so a test on user 1 cannot reveal the break.
+    record:
+      change_id: users-phone-nullable#c1
+      pair_id: users-phone-nullable
+      source: oasdiff
+      rule_id: response-property-became-nullable
+      operation: {method: GET, path: "/users/{user_id}", operation_id: getUser}
+      location: {section: response, status: "200", media_type: application/json, json_pointer: /properties/phone}
+      change_type: other
+      direction: response
+      before: {name: phone, type: string, nullable: false}
+      after: {name: phone, type: [string, "null"]}
+      message: the response property 'phone' became nullable for the status '200'
+      tool_severity: ERR
+      gold_label: BREAKING
+reference_tests:
+  - expected_outcome: CONFIRMED_REGRESSION
+    test:
+      test_id: ref-users-phone-nullable-1
+      change_id: users-phone-nullable#c1
+      category: compatibility
+      title: Phone is a string for every user
+      rationale: V1 clients treat phone as a non-null string.
+      request: {method: GET, path: "/users/{user_id}", path_params: {user_id: 2}}
+      assertions:
+        - {kind: status_equals, value: 200}
+        - {kind: field_type, pointer: /phone, type: string}
+      predicted_v2: {outcome: fail, failing_assertions: [1], explanation: phone may be null}
+  - expected_outcome: COMPATIBLE
+    test:
+      test_id: ref-users-phone-nullable-2
+      change_id: users-phone-nullable#c1
+      category: positive
+      title: User with a phone number
+      rationale: Shows that data-dependent breaks need the right input.
+      request: {method: GET, path: "/users/{user_id}", path_params: {user_id: 1}}
+      assertions:
+        - {kind: field_type, pointer: /phone, type: string}
+      predicted_v2: {outcome: pass, explanation: user 1 keeps a phone}

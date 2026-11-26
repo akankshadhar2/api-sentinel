@@ -1,8 +1,11 @@
 # Pinned versions used to produce the committed results.
-# Equivalent to: pip install -e ".[llm,openai,dev]"
+# Equivalent to: pip install -e ".[llm,openai,dev,testgen]"
 pyyaml==6.0.3
 pydantic==2.14.4
 anthropic==2.10.0
 openai==3.58.0
 pytest==9.2.0
+fastapi==0.165.0
+httpx==0.29.0
+jsonschema==4.26.0
 -e .

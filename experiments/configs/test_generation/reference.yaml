@@ -1,0 +1,14 @@
+# Hand-written reference tests on the controlled benchmark (human baseline + harness check). Offline, free.
+#   python -m api_sentinel.test_generation run experiments/configs/test_generation/reference.yaml
+experiment:
+  name: testgen-reference
+  description: Hand-written reference tests (benchmark/v0.1) through the same validation/execution/metrics.
+
+benchmark:
+  path: benchmark/v0.1
+
+method:
+  type: reference
+
+output:
+  results_dir: results/test_generation

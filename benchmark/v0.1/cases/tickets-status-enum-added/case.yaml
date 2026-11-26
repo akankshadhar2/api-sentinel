@@ -1,0 +1,35 @@
+case_id: tickets-status-enum-added
+title: Response enum value added
+description: >-
+  GET /tickets/{ticket_id} can return status=archived, which V1 never documented. Clients that map status to a closed
+  enum (assumption A4) fail on archived tickets; tolerant clients do not.
+changes:
+  - seeded_regression: true
+    notes: Observable via a V1 schema-conformance check on ticket 3.
+    record:
+      change_id: tickets-status-enum-added#c1
+      pair_id: tickets-status-enum-added
+      source: oasdiff
+      rule_id: response-property-enum-value-added
+      operation: {method: GET, path: "/tickets/{ticket_id}", operation_id: getTicket}
+      location: {section: response, status: "200", media_type: application/json, json_pointer: /properties/status}
+      change_type: enum_value_added
+      direction: response
+      before: {name: status, enum: [open, closed]}
+      after: {name: status, enum: [open, closed, archived]}
+      message: added the new 'archived' enum value to the 'status' response property for the response status '200'
+      tool_severity: ERR
+      gold_label: POTENTIALLY_BREAKING
+reference_tests:
+  - expected_outcome: CONFIRMED_REGRESSION
+    test:
+      test_id: ref-tickets-status-enum-added-1
+      change_id: tickets-status-enum-added#c1
+      category: compatibility
+      title: Every ticket status is a documented V1 value
+      rationale: Clients with a closed status enum cannot parse undocumented values.
+      request: {method: GET, path: "/tickets/{ticket_id}", path_params: {ticket_id: 3}}
+      assertions:
+        - {kind: status_equals, value: 200}
+        - {kind: matches_v1_response_schema}
+      predicted_v2: {outcome: fail, failing_assertions: [1], explanation: ticket 3 may be archived}

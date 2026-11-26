@@ -6,8 +6,10 @@ API Sentinel analyzes changes between two versions of an OpenAPI specification:
 2. Classify each one as `BREAKING`, `POTENTIALLY_BREAKING` or `NON_BREAKING`.
 3. Explain the impact on existing clients.
 
-Generating and running regression tests, retrieval memory and an end-to-end interface are planned but not implemented
-yet (see [Status](#status)).
+4. Generate structured regression tests with an LLM, validate them, run them against V1 and V2 mock services, and
+   report behavioral evidence of breaks (Workstream 2, [docs/TEST_GENERATION.md](docs/TEST_GENERATION.md)).
+
+Retrieval memory and an end-to-end interface are planned but not implemented yet (see [Status](#status)).
 
 > **No accuracy numbers exist yet.** Human gold labels for the evaluation sample have not been annotated. All current
 > runs are development runs or pipeline checks. Rule outputs and oasdiff severity are never treated as ground truth.
@@ -28,7 +30,8 @@ Checked against the code and tests on `feature/akanksha-change-analysis`; `main`
 | Hybrid rules + LLM, no-evidence ablation | **Implemented**; not run against a live model yet | `analysis/predictors.py` |
 | Experiment runner: reproduce, rescore, compare, inspect; design-weighted evaluation | **Implemented** | `src/api_sentinel/experiments/` |
 | "Two specs in, report out" command | **Missing.** The pieces work together in code, but there is no CLI. | — |
-| Regression-test generation and execution | **Missing** (Workstream 2) | — |
+| Controlled benchmark: 23 V1/V2 FastAPI mock-service pairs, seeded changes, reference tests | **Implemented; labels need review** | `benchmark/v0.1/` |
+| LLM regression-test generation, OpenAPI validation, V1/V2 execution (HTTPX/pytest), verdicts, test-quality metrics | **Implemented** (Workstream 2); no live gpt-4.1 run yet | `src/api_sentinel/test_generation/`, `docs/TEST_GENERATION.md` |
 | Retrieval memory and agent orchestration | **Missing** (Workstream 3) | — |
 | Interface / demo | **Missing** | — |
 
@@ -40,7 +43,7 @@ LLM providers: `openai`, `anthropic` and an offline `fake` provider for tests.
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env     # add OPENAI_API_KEY (or ANTHROPIC_API_KEY) only for live LLM runs
-python -m pytest -q      # 407 tests, fully offline, no API key needed
+python -m pytest -q      # 498 tests, fully offline, no API key needed
 ```
 
 Also required:
@@ -102,6 +105,7 @@ The `data/sample/v0.1/` dataset is **synthetic** smoke-test data; its numbers ar
 | oasdiff behavior, shared schemas (draft) | [docs/OASDIFF.md](docs/OASDIFF.md), [docs/SCHEMAS.md](docs/SCHEMAS.md) |
 | Dataset source research | [docs/DATASET_RESEARCH.md](docs/DATASET_RESEARCH.md) |
 | Dataset format | [data/README.md](data/README.md) |
+| Regression-test generation, benchmark, metrics (Workstream 2) | [docs/TEST_GENERATION.md](docs/TEST_GENERATION.md), [benchmark/v0.1/README.md](benchmark/v0.1/README.md) |
 
 ## Repository layout
 
@@ -111,7 +115,9 @@ src/api_sentinel/analysis/      analysis records, rules, baselines, LLM predicto
 src/api_sentinel/experiments/   runner, providers (OpenAI/Anthropic/fake), metrics, survey statistics, compare, inspect
 src/api_sentinel/prompts/       versioned prompt templates (<template>/<version>.yaml; never edited once published)
 src/api_sentinel/schemas/       shared data contracts (draft, under team review)
-experiments/configs/            experiment configs (dev, offline, final evaluation)
+src/api_sentinel/test_generation/  LLM test generation, validation, V1/V2 execution, verdicts, metrics (Workstream 2)
+benchmark/v0.1/                 controlled V1/V2 FastAPI mock services with seeded changes (Workstream 2)
+experiments/configs/            experiment configs (dev, offline, final evaluation; test_generation/ for Workstream 2)
 data/                           sample (synthetic), real pilot dataset, analysis splits
 annotations/pilot_v0.1/         annotation sample, assignments, sampling frame
 results/                        experiment outputs (committed; results/_scratch is ignored)
@@ -125,5 +131,5 @@ tests/                          unit and integration tests (offline)
 | Workstream | Scope | Status |
 |---|---|---|
 | 1. API change analysis and LLM impact reasoning | Everything listed as implemented above | In progress |
-| 2. Regression-test generation and execution | Not started | — |
+| 2. Regression-test generation and execution (Sriya) | Benchmark, LLM test generation, validation, V1/V2 execution, metrics | Implemented; live gpt-4.1 runs pending |
 | 3. Retrieval memory and agent orchestration | Not started | — |

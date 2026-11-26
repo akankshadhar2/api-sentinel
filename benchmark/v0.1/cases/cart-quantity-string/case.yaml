@@ -1,0 +1,32 @@
+case_id: cart-quantity-string
+title: Request property type changed
+description: POST /cart/items expects `quantity` as a string; V1 clients sending an integer get 422.
+changes:
+  - seeded_regression: true
+    record:
+      change_id: cart-quantity-string#c1
+      pair_id: cart-quantity-string
+      source: oasdiff
+      rule_id: request-property-type-changed
+      operation: {method: POST, path: /cart/items, operation_id: addCartItem}
+      location: {section: requestBody, media_type: application/json, json_pointer: /properties/quantity}
+      change_type: property_type_changed
+      direction: request
+      before: {name: quantity, type: integer}
+      after: {name: quantity, type: string}
+      message: the request property 'quantity' type/format changed from 'integer'/'' to 'string'/''
+      tool_severity: ERR
+      gold_label: BREAKING
+reference_tests:
+  - expected_outcome: CONFIRMED_REGRESSION
+    test:
+      test_id: ref-cart-quantity-string-1
+      change_id: cart-quantity-string#c1
+      category: compatibility
+      title: Adding an item with an integer quantity
+      rationale: V1 clients send quantity as an integer.
+      request: {method: POST, path: /cart/items, body: {sku: SKU-1, quantity: 2}}
+      assertions:
+        - {kind: status_equals, value: 201}
+        - {kind: field_equals, pointer: /quantity, value: 2}
+      predicted_v2: {outcome: fail, failing_assertions: [0, 1], explanation: quantity must be a string}

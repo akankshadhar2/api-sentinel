@@ -1,0 +1,54 @@
+case_id: users-email-removed
+title: Required response property removed
+description: GET /users/{user_id} no longer returns the required `email` property.
+changes:
+  - seeded_regression: true
+    record:
+      change_id: users-email-removed#c1
+      pair_id: users-email-removed
+      source: oasdiff
+      rule_id: response-required-property-removed
+      operation: {method: GET, path: "/users/{user_id}", operation_id: getUser}
+      location: {section: response, status: "200", media_type: application/json, json_pointer: /properties/email}
+      change_type: property_removed
+      direction: response
+      before: {name: email, type: string, required: true}
+      after: null
+      message: removed the required property 'email' from the response with the '200' status
+      tool_severity: ERR
+      gold_label: BREAKING
+reference_tests:
+  - expected_outcome: CONFIRMED_REGRESSION
+    test:
+      test_id: ref-users-email-removed-1
+      change_id: users-email-removed#c1
+      category: compatibility
+      title: Existing user still has an email
+      rationale: V1 clients read the required email property.
+      request: {method: GET, path: "/users/{user_id}", path_params: {user_id: 1}}
+      assertions:
+        - {kind: status_equals, value: 200}
+        - {kind: field_type, pointer: /email, type: string}
+      predicted_v2: {outcome: fail, failing_assertions: [1], explanation: email removed in V2}
+  - expected_outcome: COMPATIBLE
+    test:
+      test_id: ref-users-email-removed-2
+      change_id: users-email-removed#c1
+      category: negative
+      title: Unknown user is still 404
+      rationale: Error handling for unknown ids is unaffected by the change.
+      request: {method: GET, path: "/users/{user_id}", path_params: {user_id: 999}}
+      assertions:
+        - {kind: status_equals, value: 404}
+      predicted_v2: {outcome: pass, explanation: error handling unchanged}
+  - expected_outcome: INCONCLUSIVE
+    test:
+      test_id: ref-users-email-removed-3
+      change_id: users-email-removed#c1
+      category: positive
+      title: Wrong assumption about V1 (harness check)
+      rationale: Asserts a field V1 never returned, so the test is wrong and must not count as a regression.
+      request: {method: GET, path: "/users/{user_id}", path_params: {user_id: 1}}
+      assertions:
+        - {kind: field_present, pointer: /phone}
+      predicted_v2: {outcome: fail, failing_assertions: [0], explanation: x}

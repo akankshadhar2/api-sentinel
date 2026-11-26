@@ -1,0 +1,60 @@
+{
+  "_comment": "Few-shot example for test_generation/v1. Its change type (request property became required) and API are deliberately NOT in benchmark/v0.1, to avoid leaking benchmark answers.",
+  "change": {
+    "operation": {"method": "PATCH", "path": "/invoices/{invoice_id}"},
+    "change_type": "property_became_required",
+    "direction": "request",
+    "location": {"section": "requestBody", "json_pointer": "/properties/currency"},
+    "message": "the request property 'currency' became required"
+  },
+  "output": {
+    "tests": [
+      {
+        "category": "compatibility",
+        "title": "Update an invoice without currency",
+        "rationale": "currency was optional in V1, so V1 clients may omit it; V2 requires it.",
+        "method": "PATCH",
+        "path": "/invoices/{invoice_id}",
+        "path_params": [{"name": "invoice_id", "value_json": "1"}],
+        "query_params": [],
+        "headers": [],
+        "body_json": "{\"amount\": 120.5}",
+        "assertions": [
+          {"kind": "status_equals", "value_json": "200", "values": null, "pointer": null, "type": null, "name": null, "contract": true},
+          {"kind": "field_type", "value_json": null, "values": null, "pointer": "/amount", "type": "number", "name": null, "contract": true}
+        ],
+        "predicted_v2": {"outcome": "fail", "failing_assertions": [0, 1], "explanation": "V2 rejects the body with 422 because currency is missing."}
+      },
+      {
+        "category": "positive",
+        "title": "Update an invoice with currency",
+        "rationale": "Clients that already send currency are unaffected.",
+        "method": "PATCH",
+        "path": "/invoices/{invoice_id}",
+        "path_params": [{"name": "invoice_id", "value_json": "2"}],
+        "query_params": [],
+        "headers": [],
+        "body_json": "{\"amount\": 99, \"currency\": \"EUR\"}",
+        "assertions": [
+          {"kind": "status_equals", "value_json": "200", "values": null, "pointer": null, "type": null, "name": null, "contract": true}
+        ],
+        "predicted_v2": {"outcome": "pass", "failing_assertions": [], "explanation": "The request is valid in both versions."}
+      },
+      {
+        "category": "negative",
+        "title": "Negative amount is rejected",
+        "rationale": "amount has minimum 0 in V1; documents validation, not a client contract.",
+        "method": "PATCH",
+        "path": "/invoices/{invoice_id}",
+        "path_params": [{"name": "invoice_id", "value_json": "1"}],
+        "query_params": [],
+        "headers": [],
+        "body_json": "{\"amount\": -5, \"currency\": \"EUR\"}",
+        "assertions": [
+          {"kind": "status_class", "value_json": "\"4xx\"", "values": null, "pointer": null, "type": null, "name": null, "contract": false}
+        ],
+        "predicted_v2": {"outcome": "pass", "failing_assertions": [], "explanation": "Still rejected in V2."}
+      }
+    ]
+  }
+}
