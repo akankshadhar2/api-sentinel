@@ -14,7 +14,7 @@ changes:
       direction: parameter
       before: {name: status, in: query, required: false}
       after: {name: status, in: query, required: true}
-      message: the 'query' request parameter 'status' became required
+      message: "the `query` request parameter `status` became required"
       tool_severity: ERR
       gold_label: BREAKING
 reference_tests:

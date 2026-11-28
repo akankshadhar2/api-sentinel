@@ -15,9 +15,9 @@ changes:
       direction: response
       before: {name: phone, type: string, nullable: false}
       after: {name: phone, type: [string, "null"]}
-      message: the response property 'phone' became nullable for the status '200'
+      message: "the response property `phone` became nullable for the status `200`"
       tool_severity: ERR
-      gold_label: BREAKING
+      gold_label: POTENTIALLY_BREAKING
 reference_tests:
   - expected_outcome: CONFIRMED_REGRESSION
     test:

@@ -14,7 +14,7 @@ changes:
       direction: response
       before: {name: price, type: number}
       after: {name: price, type: string}
-      message: the response's property type/format changed from 'number'/'' to 'string'/'' for status '200'
+      message: "the `price` response's property `type` changed from `number` to `string` for status `200`"
       tool_severity: ERR
       gold_label: BREAKING
 reference_tests:

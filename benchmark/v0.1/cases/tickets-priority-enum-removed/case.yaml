@@ -14,7 +14,7 @@ changes:
       direction: parameter
       before: {name: priority, enum: [low, medium, high]}
       after: {name: priority, enum: [low, high]}
-      message: removed the enum value 'medium' from the 'query' request parameter 'priority'
+      message: "removed the enum value `medium` from the `query` request parameter `priority`"
       tool_severity: ERR
       gold_label: BREAKING
 reference_tests:

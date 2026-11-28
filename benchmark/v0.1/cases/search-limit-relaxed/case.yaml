@@ -19,7 +19,7 @@ changes:
       direction: parameter
       before: {name: limit, maximum: 50}
       after: {name: limit, maximum: 100}
-      message: for the 'query' request parameter 'limit', the max was increased from '50.00' to '100.00'
+      message: "for the `query` request parameter `limit`, the max was increased from `50.00` to `100.00`"
       tool_severity: INFO
       gold_label: NON_BREAKING
 reference_tests:

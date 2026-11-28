@@ -16,7 +16,7 @@ changes:
       direction: response
       before: {status: "201"}
       after: null
-      message: removed the success response with the status '201'
+      message: "removed the success response with the status `201`"
       tool_severity: ERR
       gold_label: BREAKING
 reference_tests:

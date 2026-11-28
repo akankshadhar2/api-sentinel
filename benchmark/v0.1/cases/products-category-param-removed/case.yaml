@@ -16,7 +16,7 @@ changes:
       direction: parameter
       before: {name: category, in: query, required: false}
       after: null
-      message: deleted the 'query' request parameter 'category'
+      message: "deleted the `query` request parameter `category`"
       tool_severity: WARN
       gold_label: POTENTIALLY_BREAKING
 reference_tests:

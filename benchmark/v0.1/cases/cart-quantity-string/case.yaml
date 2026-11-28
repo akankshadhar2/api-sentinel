@@ -14,7 +14,7 @@ changes:
       direction: request
       before: {name: quantity, type: integer}
       after: {name: quantity, type: string}
-      message: the request property 'quantity' type/format changed from 'integer'/'' to 'string'/''
+      message: "the `quantity` request property `type` changed from `integer` to `string`"
       tool_severity: ERR
       gold_label: BREAKING
 reference_tests:

@@ -1,8 +1,10 @@
 """Command line for Workstream 2.
 
     python -m api_sentinel.test_generation export-specs        re-export benchmark specs from the apps
-    python -m api_sentinel.test_generation check-benchmark     specs fresh, reference tests validate and give
-                                                               their expected outcomes
+    python -m api_sentinel.test_generation check-benchmark     specs fresh, change records match the specs,
+                                                               reference tests validate and give their expected outcomes
+    python -m api_sentinel.test_generation export-records [--out data/synthetic/v0.1]
+                                                               benchmark as Workstream 1 analysis records (unlabeled)
     python -m api_sentinel.test_generation run CONFIG [--set k=v ...]
     python -m api_sentinel.test_generation show RUN_DIR [RUN_DIR ...]   metrics side by side
     python -m api_sentinel.test_generation demo CASE_ID [--config CONFIG] [--set k=v ...]
@@ -38,8 +40,12 @@ def _export(args) -> int:
 
 
 def _check(args) -> int:
+    from .crosscheck import cross_check
+
     cases = load_benchmark(args.benchmark)
     problems = list(check_specs(cases))
+    for case in cases:
+        problems.extend(f"record/spec mismatch: {p}" for p in cross_check(case))
     n = 0
     for case in cases:
         spec = case.load_spec("v1")
@@ -98,6 +104,22 @@ def _print_metrics(runs: dict[str, dict]) -> None:
 
 def _show(args) -> int:
     _print_metrics({Path(d).name: json.loads((Path(d) / "metrics.json").read_text()) for d in args.run_dirs})
+    return 0
+
+
+def _export_records(args) -> int:
+    """Export the benchmark as Workstream 1 analysis records (unlabeled) + provisional labels."""
+    from .impact_adapter import export_records
+    from .runner import benchmark_hash
+
+    root = project_root()
+    bench = Path(args.benchmark)
+    manifest = export_records(load_benchmark(bench), Path(args.out), root=root,
+                              benchmark_sha256=benchmark_hash(bench))
+    print(f"{manifest['n_records']} records written to {args.out}")
+    if manifest["manual_spec_lookup_required"]:
+        print("Workstream 1's resolver could not locate the element for:",
+              ", ".join(manifest["manual_spec_lookup_required"]))
     return 0
 
 
@@ -177,6 +199,9 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("show")
     s.add_argument("run_dirs", nargs="+")
     s.set_defaults(fn=_show)
+    e = sub.add_parser("export-records")
+    e.add_argument("--out", default="data/synthetic/v0.1")
+    e.set_defaults(fn=_export_records)
     i = sub.add_parser("impacts")
     i.add_argument("config", help="a test_generation config; its model section is used")
     i.add_argument("--out", required=True)

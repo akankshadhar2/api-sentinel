@@ -14,7 +14,7 @@ changes:
       direction: request
       before: null
       after: {name: bio, type: string, required: false, nullable: true}
-      message: added the new optional request property 'bio'
+      message: "added the new optional request property `bio`"
       tool_severity: INFO
       gold_label: NON_BREAKING
 reference_tests:

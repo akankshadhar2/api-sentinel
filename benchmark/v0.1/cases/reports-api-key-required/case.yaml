@@ -16,7 +16,7 @@ changes:
       direction: security
       before: null
       after: {APIKeyHeader: []}
-      message: endpoint scheme security 'APIKeyHeader' was added to the API
+      message: "the endpoint scheme security `APIKeyHeader` was added to the API"
       tool_severity: INFO
       gold_label: BREAKING
 reference_tests:

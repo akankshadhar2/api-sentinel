@@ -14,7 +14,7 @@ changes:
       direction: response
       before: {name: email, type: string, required: true}
       after: null
-      message: removed the required property 'email' from the response with the '200' status
+      message: "removed the required property `email` from the response with the `200` status"
       tool_severity: ERR
       gold_label: BREAKING
 reference_tests:

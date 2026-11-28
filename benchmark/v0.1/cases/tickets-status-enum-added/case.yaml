@@ -17,7 +17,7 @@ changes:
       direction: response
       before: {name: status, enum: [open, closed]}
       after: {name: status, enum: [open, closed, archived]}
-      message: added the new 'archived' enum value to the 'status' response property for the response status '200'
+      message: "added the new `archived` enum value to the `status` response property for the response status `200`"
       tool_severity: ERR
       gold_label: POTENTIALLY_BREAKING
 reference_tests:

@@ -14,7 +14,7 @@ changes:
       direction: request
       before: null
       after: {name: phone, type: string, required: true}
-      message: added the new required request property 'phone'
+      message: "added the new required request property `phone`"
       tool_severity: ERR
       gold_label: BREAKING
 reference_tests:

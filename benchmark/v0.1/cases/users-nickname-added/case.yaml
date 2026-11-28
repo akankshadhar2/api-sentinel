@@ -14,7 +14,7 @@ changes:
       direction: response
       before: null
       after: {name: nickname, type: string, required: false, nullable: true}
-      message: added the optional property 'nickname' to the response with the '200' status
+      message: "added the optional property `nickname` to the response with the `200` status"
       tool_severity: INFO
       gold_label: NON_BREAKING
 reference_tests:

@@ -14,7 +14,7 @@ changes:
       direction: parameter
       before: null
       after: {name: sort, in: query, required: false, enum: [asc, desc], default: asc}
-      message: added the new optional 'query' request parameter 'sort'
+      message: "added the new optional `query` request parameter `sort`"
       tool_severity: INFO
       gold_label: NON_BREAKING
 reference_tests:

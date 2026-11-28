@@ -14,9 +14,9 @@ changes:
       direction: response
       before: null
       after: {status: "404"}
-      message: added the non-success response with the status '404'
+      message: "added the non-success response with the status `404`"
       tool_severity: INFO
-      gold_label: NON_BREAKING
+      gold_label: POTENTIALLY_BREAKING
 reference_tests:
   - expected_outcome: COMPATIBLE
     test:

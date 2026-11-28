@@ -14,7 +14,7 @@ changes:
       direction: request
       before: {name: bio, maxLength: 200}
       after: {name: bio, maxLength: 50}
-      message: the 'bio' request property's maxLength was decreased from '200' to '50'
+      message: "the `bio` request property's maxLength was decreased to `50`"
       tool_severity: ERR
       gold_label: BREAKING
 reference_tests:

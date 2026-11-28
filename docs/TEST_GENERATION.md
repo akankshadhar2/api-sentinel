@@ -108,8 +108,22 @@ The change is shown through Workstream 1's allowlist (`PROMPT_FIELDS`). Gold lab
 never reach the prompt (tested).
 
 **Impact assessments for the benchmark** come from Workstream 1's own reasoner, unchanged.
-`impact_adapter.build_analysis_record` builds its analysis-record format (with spec evidence items) from a
-`ChangeRecord` plus the two spec files, reusing `analysis.records.evidence_items`/`missing_info`.
+
+## Interoperability with Workstream 1
+
+`impact_adapter.py` turns each benchmark change into a Workstream 1 analysis record using Workstream 1's own code.
+The change becomes a candidate plus one raw finding in oasdiff 1.39.0's message format,
+`dataset.evidence.resolve_record` resolves the evidence, and `analysis.records.build_record` builds the record. The
+same records feed the impact reasoner (`impacts` command) and are exported for Workstream 1
+(`export-records` → `data/synthetic/v0.1/`, unlabeled, `split_role: synthetic`; see its README).
+
+Direction mapping (shared `ChangeRecord` → analysis record, matching oasdiff's checks catalog):
+`request` → `request`, `parameter` → `request`, `response` → `response`, `security` / `global` → `null`.
+**Proposed for `docs/SCHEMAS.md`**, since the shared schema allows `parameter` but analysis records do not.
+
+Ground truth stays split. `gold_label` (contract-level compatibility) is owned and reviewed by Workstream 1; the
+benchmark's values are provisional. `seeded_regression` (observed V2 behavior, verified by the reference tests) is
+what Workstream 2's detection metrics use.
 
 ## Metrics (`evaluation.py`, per run)
 

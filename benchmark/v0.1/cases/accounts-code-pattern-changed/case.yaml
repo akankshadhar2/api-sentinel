@@ -16,7 +16,7 @@ changes:
       direction: request
       before: {name: code, pattern: "^[A-Z0-9]{3,10}$"}
       after: {name: code, pattern: "^[A-Z]{3}[0-9]{3}$"}
-      message: changed the pattern of the request property 'code' from '^[A-Z0-9]{3,10}$' to '^[A-Z]{3}[0-9]{3}$'
+      message: "changed the pattern of the request property `code` from `^[A-Z0-9]{3,10}$` to `^[A-Z]{3}[0-9]{3}$`"
       tool_severity: WARN
       gold_label: BREAKING
 reference_tests:

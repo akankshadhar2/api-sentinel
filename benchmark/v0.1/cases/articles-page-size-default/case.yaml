@@ -16,7 +16,7 @@ changes:
       direction: parameter
       before: {name: page_size, default: 20}
       after: {name: page_size, default: 10}
-      message: for the 'query' request parameter 'page_size', default value was changed from '20' to '10'
+      message: "for the `query` request parameter `page_size`, default value was changed from `20` to `10`"
       tool_severity: INFO
       gold_label: POTENTIALLY_BREAKING
 reference_tests:

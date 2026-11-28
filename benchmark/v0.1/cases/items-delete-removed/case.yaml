@@ -14,7 +14,7 @@ changes:
       direction: global
       before: {exists: true}
       after: null
-      message: api removed without deprecation
+      message: "API removed without deprecation"
       tool_severity: ERR
       gold_label: BREAKING
 reference_tests:

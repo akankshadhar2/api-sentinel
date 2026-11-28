@@ -16,9 +16,9 @@ changes:
       direction: request
       before: {name: nickname, type: string, required: false}
       after: null
-      message: removed the request property 'nickname'
+      message: "removed the request property `nickname`"
       tool_severity: WARN
-      gold_label: NON_BREAKING
+      gold_label: POTENTIALLY_BREAKING
 reference_tests:
   - expected_outcome: COMPATIBLE
     test:
