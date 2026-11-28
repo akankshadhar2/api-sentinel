@@ -24,10 +24,10 @@ Checked against the code and tests on `feature/akanksha-change-analysis`; `main`
 | Annotation sample (150 representative + 30 targeted), guidelines and gold pipeline | **Implemented; annotation not done** | `annotations/pilot_v0.1/`, `docs/ANNOTATION_GUIDELINES.md` |
 | Rule-based classifier (55 documented rules) | **Implemented** | `src/api_sentinel/analysis/rules.py`, `docs/CHANGE_ANALYSIS_RULES.md` |
 | oasdiff severity reference baseline | **Implemented** | `src/api_sentinel/analysis/baselines.py` |
-| LLM compatibility classifier and LLM impact reasoner (evidence-grounded, strictly validated JSON) | **Implemented.** Checked on 4 dev records with OpenAI `gpt-4.1-2025-04-14`; the impact prompt is frozen at `impact_reasoning/v2`. | `src/api_sentinel/analysis/predictors.py`, `llm_outputs.py`, `src/api_sentinel/prompts/` |
+| LLM compatibility classifier and LLM impact reasoner (evidence-grounded, strictly validated JSON) | **Implemented.** Checked on 30 dev records and 7 fixtures with OpenAI `gpt-4.1-2025-04-14`; the impact prompt is frozen at `impact_reasoning/v3` (amendment A2). | `src/api_sentinel/analysis/predictors.py`, `llm_outputs.py`, `src/api_sentinel/prompts/` |
 | Hybrid rules + LLM, no-evidence ablation | **Implemented**; not run against a live model yet | `analysis/predictors.py` |
 | Experiment runner: reproduce, rescore, compare, inspect; design-weighted evaluation | **Implemented** | `src/api_sentinel/experiments/` |
-| "Two specs in, report out" command | **Missing.** The pieces work together in code, but there is no CLI. | — |
+| "Two specs in, report out" command, with a hand-off for test generation | **Implemented** (`analyze`); checked with Workstream 2's code on 5 benchmark pairs | `src/api_sentinel/analysis/analyze.py` |
 | Regression-test generation and execution | **Missing** (Workstream 2) | — |
 | Retrieval memory and agent orchestration | **Missing** (Workstream 3) | — |
 | Interface / demo | **Missing** | — |
@@ -40,7 +40,7 @@ LLM providers: `openai`, `anthropic` and an offline `fake` provider for tests.
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env     # add OPENAI_API_KEY (or ANTHROPIC_API_KEY) only for live LLM runs
-python -m pytest -q      # 407 tests, fully offline, no API key needed
+python -m pytest -q      # 433 tests, fully offline, no API key needed (+4 opt-in live tests)
 ```
 
 Also required:
@@ -51,6 +51,13 @@ Also required:
 
 ```bash
 export PYTHONPATH=src
+
+# Analyze any two OpenAPI 3 specs (JSON or YAML): rules + oasdiff severity, offline and free
+python -m api_sentinel.analysis analyze old.yaml new.yaml --out results/_scratch/analyze/my-pair
+# ... plus the LLM impact reasoner (PAID: one request per contract change, capped by --max-llm-calls)
+python -m api_sentinel.analysis analyze old.yaml new.yaml --llm impact --provider openai --model gpt-4.1-2025-04-14 \
+    --prompt-version v3   # the frozen prompt (amendment A2) and the default; shown explicitly for clarity
+# Output: report.md, results.jsonl, and changes.jsonl / impacts.jsonl / handoff.json for test generation
 
 # Dataset integrity and annotation sample (offline)
 python -m api_sentinel.dataset verify
@@ -93,7 +100,7 @@ The `data/sample/v0.1/` dataset is **synthetic** smoke-test data; its numbers ar
 |---|---|
 | Change-analysis design and approaches | [docs/CHANGE_ANALYSIS.md](docs/CHANGE_ANALYSIS.md), [docs/CHANGE_ANALYSIS_RULES.md](docs/CHANGE_ANALYSIS_RULES.md) |
 | Research questions, metrics, leakage controls | [docs/EXPERIMENT_METHODOLOGY.md](docs/EXPERIMENT_METHODOLOGY.md) |
-| Frozen methodology and amendments (e.g. A1: impact prompt v2) | [docs/METHODOLOGY_FREEZE.md](docs/METHODOLOGY_FREEZE.md) |
+| Frozen methodology and amendments (A1: impact prompt v2; A2: impact prompt v3) | [docs/METHODOLOGY_FREEZE.md](docs/METHODOLOGY_FREEZE.md) |
 | Sampling and weighting | [docs/SAMPLING_METHODOLOGY.md](docs/SAMPLING_METHODOLOGY.md) |
 | Dataset pilot and evidence quality | [docs/PILOT_REPORT.md](docs/PILOT_REPORT.md), [docs/EVIDENCE_REVIEW.md](docs/EVIDENCE_REVIEW.md), [docs/SEMANTIC_CHANGE_AUDIT.md](docs/SEMANTIC_CHANGE_AUDIT.md) |
 | Annotation | [docs/ANNOTATION_GUIDELINES.md](docs/ANNOTATION_GUIDELINES.md) |

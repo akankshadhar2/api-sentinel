@@ -187,11 +187,16 @@ V1_RUN = "change-analysis-llm-impact-dev-openai-20261124T060608Z-2615a2da"
 V2_RUN = "change-analysis-llm-impact-dev-openai-20261124T061507Z-cb8dc7e4"
 
 
-def test_frozen_impact_prompt_is_v2_with_the_recorded_fingerprint():
+V3_FILE_SHA = "fbc41a19e3fe1f9523db891186f828e956caa21ff7ea9dc797dd43403c5ca81b"
+
+
+def test_frozen_impact_prompt_is_v3_and_v2_is_unchanged():
+    """A1 froze v2; A2 (2026-11-28) superseded it with v3. Both files keep their recorded fingerprints."""
     import yaml
-    assert load_prompt("impact_reasoning", "v2").sha256 == V2_FILE_SHA, "v2 must not change once frozen"
+    assert load_prompt("impact_reasoning", "v2").sha256 == V2_FILE_SHA, "v2 must not change once published"
+    assert load_prompt("impact_reasoning", "v3").sha256 == V3_FILE_SHA, "v3 must not change once frozen"
     cfg = yaml.safe_load((REPO_ROOT / "experiments" / "configs" / "change_analysis_llm_impact_eval.yaml").read_text())
-    assert cfg["prompt"] == {"template": "impact_reasoning", "version": "v2"}
+    assert cfg["prompt"] == {"template": "impact_reasoning", "version": "v3"}
     assert cfg["experiment"]["stage"] == "final_evaluation"
     # Classifier-based final configs keep the classifier v1 prompt.
     for name in ("change_analysis_llm_compat_eval.yaml", "change_analysis_hybrid_eval.yaml",
@@ -208,7 +213,8 @@ def test_v1_is_preserved_alongside_v2():
 def test_freeze_document_records_both_fingerprints_and_runs():
     doc = (REPO_ROOT / "docs" / "METHODOLOGY_FREEZE.md").read_text()
     for needle in (V1_FILE_SHA["impact_reasoning"], V2_FILE_SHA, V1_RUN, V2_RUN, "Outcome: CONFIRMED",
-                   "FROZEN impact prompt for final evaluation is `impact_reasoning/v2`"):
+                   "A1 (2026-11-24, §12) made `impact_reasoning/v2`",
+                   "FROZEN impact prompt for final evaluation is `impact_reasoning/v3`"):
         assert needle in doc, needle
 
 
