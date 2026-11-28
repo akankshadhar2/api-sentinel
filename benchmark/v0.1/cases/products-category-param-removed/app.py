@@ -18,7 +18,8 @@ PRODUCTS = [Product(id=1, name="Desk lamp", category="home"),
 
 
 def make_app(version: str) -> FastAPI:
-    app = FastAPI(title="Products API", version="1.0.0" if version == "v1" else "2.0.0")
+    app = FastAPI(title="Products API", version="1.0.0" if version == "v1" else "2.0.0",
+                  responses={422: {"description": "Validation Error"}})
 
     if version == "v1":
         @app.get("/products", response_model=list[Product], operation_id="listProducts")

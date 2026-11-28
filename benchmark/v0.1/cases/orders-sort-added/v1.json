@@ -49,6 +49,9 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error"
           }
         },
         "summary": "List Orders"

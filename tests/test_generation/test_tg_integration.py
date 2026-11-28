@@ -109,6 +109,17 @@ def test_generate_impacts_with_offline_reasoner(tmp_path):
     assert "failing_behaviors" in impacts["users-email-removed#c1"]
 
 
+def test_load_workstream_one_predictions(tmp_path):
+    path = tmp_path / "predictions.jsonl"
+    impact = {"failing_behaviors": ["A client reads a removed field."]}
+    rows = [
+        {"change_id": "c1", "details": {"structured_output": impact}, "error": None},
+        {"change_id": "c2", "details": None, "error": "model call failed"},
+    ]
+    path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+    assert load_impacts(str(path)) == {"c1": impact, "c2": None}
+
+
 # --------------------------------------------------------------------------- record/spec cross-check
 
 def test_all_records_match_their_specs():

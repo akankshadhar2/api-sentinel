@@ -100,7 +100,7 @@ the exact validator errors. Both raw first-attempt validity and validity after r
 | Setting | Effect |
 |---|---|
 | `generation.include_spec` | Resolved V1 and V2 definitions of the affected operation (`$ref`s inlined) |
-| `generation.include_impact` | Workstream 1's `impact_reasoning/v2` assessment for the change (`impact.source: file`) |
+| `generation.include_impact` | Workstream 1's `impact_reasoning/v2` assessment for the change (`impact.source: file`). Set `impact.path` to the exported impacts JSONL or the impact reasoner’s `predictions.jsonl` |
 | `generation.few_shot` | One worked example (`prompts/test_generation/examples/v1.json`) with an API and change type that are **not** in the benchmark |
 | `generation.max_attempts` | 1 = no repair; 2 = one validation-feedback repair |
 

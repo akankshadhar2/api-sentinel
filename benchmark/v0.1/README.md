@@ -95,8 +95,6 @@ oasdiff itself was not run on these specs. A real run would very likely differ i
 
 | Case | What oasdiff would likely add or report differently |
 |---|---|
-| `orders-sort-added` | An extra `response-non-success-status-added` (422): FastAPI documents 422 only once an operation has parameters |
-| `products-category-param-removed` | An extra `response-non-success-status-removed` (422), for the same reason in reverse |
 | `sessions-created-status-changed` | An extra `response-success-status-added` (200). Only the 201 removal is labeled |
 | `reports-api-key-required` | An extra `api-security-component-added` (the new `securitySchemes` entry) |
 | `users-phone-nullable`, `users-nickname-added`, `users-create-bio-added`, `users-create-nickname-removed` | FastAPI writes optional/nullable as OpenAPI 3.1 `anyOf: [T, null]`, not `nullable: true`; oasdiff may report `anyOf`/list-of-types rules instead of, or as well as, the labeled rule |
@@ -104,8 +102,7 @@ oasdiff itself was not run on these specs. A real run would very likely differ i
 | `search-limit-relaxed` | The exact number formatting in the message (`50.00`) is not verified |
 | `inventory-description-changed` | No oasdiff rule reports a description-only change (hence the custom rule id) |
 
-The first two could be removed by declaring the 422 response explicitly in both versions. That changes benchmark
-inputs, so it is a team decision.
+Both versions of `orders-sort-added` and `products-category-param-removed` explicitly document HTTP 422 to isolate the query parameter change.
 
 ## Known limitations
 

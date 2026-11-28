@@ -95,14 +95,21 @@ def benchmark_hash(root: Path) -> str:
     return h.hexdigest()
 
 
-def load_impacts(path: Optional[str]) -> dict[str, dict]:
+def load_impacts(path: Optional[str]) -> dict[str, Optional[dict]]:
     if not path:
         return {}
     out = {}
     for line in Path(path).read_text().splitlines():
         if line.strip():
             row = json.loads(line)
-            out[row["change_id"]] = row["impact"]
+            if "impact" in row:
+                impact = row["impact"]
+            else:
+                details = row["details"] or {}
+                impact = details.get("structured_output")
+                if impact is None and not row.get("error"):
+                    raise ValueError(f"Missing structured impact for {row['change_id']} in {path}")
+            out[row["change_id"]] = impact
     return out
 
 

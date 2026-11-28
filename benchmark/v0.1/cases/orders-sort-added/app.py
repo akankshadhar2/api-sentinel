@@ -20,7 +20,8 @@ class SortOrder(str, Enum):
 
 
 def make_app(version: str) -> FastAPI:
-    app = FastAPI(title="Orders API", version="1.0.0" if version == "v1" else "2.0.0")
+    app = FastAPI(title="Orders API", version="1.0.0" if version == "v1" else "2.0.0",
+                  responses={422: {"description": "Validation Error"}})
     rows = [Order(id=i, status=s, total=t) for i, s, t in ORDERS]
 
     if version == "v1":
