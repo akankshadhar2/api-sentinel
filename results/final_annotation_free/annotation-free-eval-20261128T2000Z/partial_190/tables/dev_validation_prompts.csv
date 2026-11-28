@@ -1,0 +1,9 @@
+amendment,prompt,run,records,n,valid,validity,labels,invalid_reasons
+A1,impact_reasoning/v1,change-analysis-llm-impact-dev-openai-20261124T060608Z-2615a2da,4 dev records,4,2,0.5,"{""POTENTIALLY_BREAKING"": 2}","{""$.direct_evidence[2]: cites no specification evidence (supplied: ['bas"": 1, ""$.direct_evidence[1]: cites no specification evidence (supplied: ['bas"": 1}"
+A1,impact_reasoning/v2,change-analysis-llm-impact-dev-openai-20261124T061507Z-cb8dc7e4,same 4 dev records,4,4,1.0,"{""POTENTIALLY_BREAKING"": 3, ""NON_BREAKING"": 1}",{}
+A2,impact_reasoning/v2,change-analysis-llm-impact-dev-openai-v2-20261128T011529Z-2a9bb40c,30 dev records,30,27,0.9,"{""POTENTIALLY_BREAKING"": 19, ""NON_BREAKING"": 8}","{""inconsistent: NON_BREAKING but a failing behavior is marked likely"": 2, ""$.failing_behaviors[0]: a failure claimed for all clients must rest on"": 1}"
+A2,impact_reasoning/v3,change-analysis-llm-impact-dev-openai-v3-20261128T011529Z-046d2c0e,30 dev records,30,29,0.967,"{""POTENTIALLY_BREAKING"": 17, ""NON_BREAKING"": 8, ""BREAKING"": 4}","{""inconsistent: NON_BREAKING but a failing behavior is marked likely"": 1}"
+A2 (C1),impact_reasoning/v2,req_0d85be9712354cc3b1aa8316289b3b2b,fixture endpoint-removed,1,0,0.0,,"[""$.failing_behaviors[0]: a failure claimed for all clients must rest on direct specification evidence, not inference""]"
+A2 (C1),impact_reasoning/v2,req_32547135dfdc4c638be13376e101ae62,fixture param-optional-to-required,1,0,0.0,,"[""$.failing_behaviors[0]: a failure claimed for all clients must rest on direct specification evidence, not inference""]"
+A2 (C1),impact_reasoning/v3,req_6db48e20c9c54cff849e637c5aa9d9ba,fixture endpoint-removed,1,1,1.0,,[]
+A2 (C1),impact_reasoning/v3,req_7d5fb48643ac4a94aa695efbd790643a,fixture param-optional-to-required,1,1,1.0,,[]

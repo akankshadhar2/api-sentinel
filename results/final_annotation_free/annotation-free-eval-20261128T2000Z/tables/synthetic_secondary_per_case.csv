@@ -1,0 +1,24 @@
+case,gold,pred_rules,pred_llm,pred_documented_severity,llm_error_kind,llm_confidence,n_failing_behaviors,fb_direct_affects_all,fb_inferred_depends,fb_unlikely,n_missing_context,n_assumptions,cat_rules_v1,cat_llm_impact_v3,cat_documented_oasdiff_level
+accounts-code-pattern-changed,BREAKING,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,,high,1,0,1,0,2,3,under-severe (B->PB),under-severe (B->PB),under-severe (B->PB)
+articles-page-size-default,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,NON_BREAKING,,high,1,0,1,0,3,2,correct,correct,under-severe (PB->NB)
+cart-quantity-string,BREAKING,BREAKING,BREAKING,BREAKING,,high,2,1,1,0,3,3,correct,correct,correct
+inventory-description-changed,NON_BREAKING,,NON_BREAKING,,,high,0,0,0,0,2,1,abstained,correct,abstained
+items-delete-removed,BREAKING,BREAKING,BREAKING,BREAKING,,high,1,1,0,0,2,2,correct,correct,correct
+orders-404-documented,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,NON_BREAKING,,high,1,0,1,0,3,2,correct,correct,under-severe (PB->NB)
+orders-id-uuid,BREAKING,BREAKING,POTENTIALLY_BREAKING,BREAKING,,high,1,0,1,0,3,2,correct,under-severe (B->PB),correct
+orders-sort-added,NON_BREAKING,NON_BREAKING,NON_BREAKING,NON_BREAKING,,high,0,0,0,0,1,2,correct,correct,correct
+orders-status-required,BREAKING,BREAKING,BREAKING,BREAKING,,high,2,2,0,0,2,2,correct,correct,correct
+products-category-param-removed,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,,high,1,0,1,0,3,3,correct,correct,correct
+products-price-string,BREAKING,BREAKING,POTENTIALLY_BREAKING,BREAKING,,high,1,0,1,0,3,2,correct,under-severe (B->PB),correct
+profiles-bio-maxlength,BREAKING,BREAKING,BREAKING,BREAKING,,high,1,1,0,0,2,2,correct,correct,correct
+reports-api-key-required,BREAKING,BREAKING,POTENTIALLY_BREAKING,NON_BREAKING,,high,1,0,1,0,1,1,correct,under-severe (B->PB),under-severe (B->NB)
+search-limit-relaxed,NON_BREAKING,NON_BREAKING,NON_BREAKING,NON_BREAKING,,high,0,0,0,0,2,2,correct,correct,correct
+sessions-created-status-changed,BREAKING,BREAKING,POTENTIALLY_BREAKING,BREAKING,,high,1,0,1,0,3,2,correct,under-severe (B->PB),correct
+tickets-priority-enum-removed,BREAKING,BREAKING,BREAKING,BREAKING,,high,1,1,0,0,3,2,correct,correct,correct
+tickets-status-enum-added,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,BREAKING,,high,1,0,1,0,2,2,correct,correct,over-severe (PB->B)
+users-create-bio-added,NON_BREAKING,NON_BREAKING,NON_BREAKING,NON_BREAKING,,high,0,0,0,0,2,2,correct,correct,correct
+users-create-nickname-removed,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,,high,1,0,1,0,3,2,correct,correct,correct
+users-create-phone-required,BREAKING,BREAKING,BREAKING,BREAKING,,high,1,1,0,0,1,1,correct,correct,correct
+users-email-removed,BREAKING,BREAKING,POTENTIALLY_BREAKING,BREAKING,,high,1,0,1,0,1,1,correct,under-severe (B->PB),correct
+users-nickname-added,NON_BREAKING,NON_BREAKING,POTENTIALLY_BREAKING,NON_BREAKING,,high,1,0,1,0,2,2,correct,over-severe (NB->PB),correct
+users-phone-nullable,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,BREAKING,,high,1,0,1,0,2,2,correct,correct,over-severe (PB->B)

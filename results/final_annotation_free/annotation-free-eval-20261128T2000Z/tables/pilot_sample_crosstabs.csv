@@ -1,0 +1,10 @@
+row_method,col_method,row_label,col_B,col_PB,col_NB
+rules,llm,BREAKING,12,6,0
+rules,llm,POTENTIALLY_BREAKING,0,62,0
+rules,llm,NON_BREAKING,0,47,76
+severity,llm,BREAKING,12,39,0
+severity,llm,POTENTIALLY_BREAKING,0,10,0
+severity,llm,NON_BREAKING,0,66,76
+rules,severity,BREAKING,19,0,0
+rules,severity,POTENTIALLY_BREAKING,33,10,19
+rules,severity,NON_BREAKING,0,0,129

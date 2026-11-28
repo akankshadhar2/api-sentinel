@@ -1,0 +1,10 @@
+method,gold,pred_B,pred_PB,pred_NB,pred___ABSTAIN__
+rules_v1,BREAKING,11,1,0,0
+rules_v1,POTENTIALLY_BREAKING,0,6,0,0
+rules_v1,NON_BREAKING,0,0,4,1
+llm_impact_v3,BREAKING,6,6,0,0
+llm_impact_v3,POTENTIALLY_BREAKING,0,6,0,0
+llm_impact_v3,NON_BREAKING,0,1,4,0
+documented_oasdiff_level,BREAKING,10,1,1,0
+documented_oasdiff_level,POTENTIALLY_BREAKING,2,2,2,0
+documented_oasdiff_level,NON_BREAKING,0,0,4,1

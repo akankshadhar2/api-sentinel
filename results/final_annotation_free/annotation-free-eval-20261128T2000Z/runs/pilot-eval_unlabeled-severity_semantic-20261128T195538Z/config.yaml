@@ -1,0 +1,9 @@
+experiment:
+  seed: 13
+method:
+  type: oasdiff_severity_semantic
+  raw_findings_root: data/real/pilot/v0.1
+  labels:
+  - BREAKING
+  - POTENTIALLY_BREAKING
+  - NON_BREAKING

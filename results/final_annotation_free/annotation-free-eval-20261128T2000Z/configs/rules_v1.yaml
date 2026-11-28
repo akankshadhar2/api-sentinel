@@ -1,0 +1,3 @@
+# Frozen structured_rules (rules-v1, 55 rules, SHA-256 86380e00...cd923f)
+experiment: {seed: 13}
+method: {type: structured_rules}

@@ -1,0 +1,34 @@
+case_id: users-nickname-added
+title: Optional response property added
+description: GET /users/{user_id} returns a new optional `nickname` property. Clients ignore unknown properties (A2).
+changes:
+  - seeded_regression: false
+    record:
+      change_id: users-nickname-added#c1
+      pair_id: users-nickname-added
+      source: oasdiff
+      rule_id: response-optional-property-added
+      operation: {method: GET, path: "/users/{user_id}", operation_id: getUser}
+      location: {section: response, status: "200", media_type: application/json, json_pointer: /properties/nickname}
+      change_type: optional_property_added
+      direction: response
+      before: null
+      after: {name: nickname, type: string, required: false, nullable: true}
+      message: "added the optional property `nickname` to the response with the `200` status"
+      tool_severity: INFO
+      gold_label: NON_BREAKING
+reference_tests:
+  - expected_outcome: COMPATIBLE
+    test:
+      test_id: ref-users-nickname-added-1
+      change_id: users-nickname-added#c1
+      category: compatibility
+      title: Existing fields keep their shape
+      rationale: A V1 client reads id, name and email; the added property must not disturb them.
+      request: {method: GET, path: "/users/{user_id}", path_params: {user_id: 1}}
+      assertions:
+        - {kind: status_equals, value: 200}
+        - {kind: field_type, pointer: /id, type: integer}
+        - {kind: field_type, pointer: /name, type: string}
+        - {kind: field_type, pointer: /email, type: string}
+      predicted_v2: {outcome: pass, explanation: only an optional property was added}

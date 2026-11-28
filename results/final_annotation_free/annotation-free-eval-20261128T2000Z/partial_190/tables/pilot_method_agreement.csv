@@ -1,0 +1,13 @@
+methods,subset,n_both_labeled,agreement,weighted_agreement,cohen_kappa
+rules vs severity,all_210,210,0.752,,0.533
+rules vs severity,representative_150,150,0.8,0.656,0.57
+rules vs severity,targeted_30,30,0.467,,0.314
+rules vs severity,dev_30,30,0.8,,0.643
+rules vs llm,all_210,184,0.755,,0.591
+rules vs llm,representative_150,125,0.792,0.779,0.639
+rules vs llm,targeted_30,30,0.667,,0.312
+rules vs llm,dev_30,29,0.69,,0.531
+severity vs llm,all_210,184,0.484,,0.27
+severity vs llm,representative_150,125,0.568,0.412,0.322
+severity vs llm,targeted_30,30,0.133,,0.076
+severity vs llm,dev_30,29,0.483,,0.302

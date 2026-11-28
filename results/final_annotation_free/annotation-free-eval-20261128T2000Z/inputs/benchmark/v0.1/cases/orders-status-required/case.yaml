@@ -1,0 +1,44 @@
+case_id: orders-status-required
+title: Optional query parameter became required
+description: GET /orders now requires the `status` query parameter; V1 clients that omit it get 422.
+changes:
+  - seeded_regression: true
+    record:
+      change_id: orders-status-required#c1
+      pair_id: orders-status-required
+      source: oasdiff
+      rule_id: request-parameter-became-required
+      operation: {method: GET, path: /orders, operation_id: listOrders}
+      location: {section: parameter, parameter_in: query, parameter_name: status}
+      change_type: parameter_became_required
+      direction: parameter
+      before: {name: status, in: query, required: false}
+      after: {name: status, in: query, required: true}
+      message: "the `query` request parameter `status` became required"
+      tool_severity: ERR
+      gold_label: BREAKING
+reference_tests:
+  - expected_outcome: CONFIRMED_REGRESSION
+    test:
+      test_id: ref-orders-status-required-1
+      change_id: orders-status-required#c1
+      category: compatibility
+      title: Listing orders without a status filter
+      rationale: V1 clients may omit the optional status filter.
+      request: {method: GET, path: /orders}
+      assertions:
+        - {kind: status_equals, value: 200}
+        - {kind: field_present, pointer: /0/id}
+      predicted_v2: {outcome: fail, failing_assertions: [0, 1], explanation: status is now required}
+  - expected_outcome: COMPATIBLE
+    test:
+      test_id: ref-orders-status-required-2
+      change_id: orders-status-required#c1
+      category: positive
+      title: Listing orders with a status filter
+      rationale: Clients that already send status are unaffected.
+      request: {method: GET, path: /orders, query_params: {status: open}}
+      assertions:
+        - {kind: status_equals, value: 200}
+        - {kind: field_equals, pointer: /0/status, value: open}
+      predicted_v2: {outcome: pass, explanation: request already conforms to V2}

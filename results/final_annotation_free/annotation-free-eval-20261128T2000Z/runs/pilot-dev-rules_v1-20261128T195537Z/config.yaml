@@ -1,0 +1,8 @@
+experiment:
+  seed: 13
+method:
+  type: structured_rules
+  labels:
+  - BREAKING
+  - POTENTIALLY_BREAKING
+  - NON_BREAKING
