@@ -13,8 +13,8 @@ Branch `feature/agent-memory` · Code: `src/api_sentinel/agent/`, `src/api_senti
 ## Abstract
 
 LLM-generated regression tests are useful only when they execute correctly against the baseline service, and a
-model that writes each test from scratch repeats the same mistakes from change to change. We extend API Sentinel's
-test-generation pipeline with an agent that (i) retrieves execution-verified tests of similar past API changes from a
+model that writes each test from scratch repeats the same mistakes from change to change. This work extends API
+Sentinel's test-generation pipeline with an agent that (i) retrieves execution-verified tests of similar past API changes from a
 SQLite memory and (ii) returns the observed behavior of the *baseline* (V1) service to the model in one bounded
 repair round, without revealing anything about V2. On the 23-pair benchmark with a local open-weight model
 (Qwen2.5-14B, temperature 0), execution feedback raised seeded-regression recall from 0.438 to 0.625 and the share
@@ -304,71 +304,58 @@ when the run was resumed. The final, resumed run took 2 h 57 min of wall-clock t
 
 ## 6. Discussion
 
-**Execution feedback helps, and it does most of the work.** Feedback improved recall, coverage and inconclusive rate
-both with and without memory. The round-2 tests are also better than the round-1 tests (raw conclusive share 0.417 →
-0.528, invalid 39 → 27, inconclusive 21 → 15).
+**Execution feedback.** Feedback improved recall, coverage and the inconclusive rate both with and without memory,
+and most of the overall gain comes from it. The second-round tests are better than the first-round tests in their own
+right: the conclusive share rose from 0.417 to 0.528, invalid tests fell from 39 to 27 and inconclusive tests from 21
+to 15. The change `tickets-priority-enum-removed`, in which V2 drops the enum value `medium`, shows the mechanism. In
+round 1 the model wrote `GET /tickets?priority=medium` but supplied the parameter as the bare text `medium` rather
+than the JSON string `"medium"`. The validator rejected the test and Workstream 2's single repair attempt did not fix
+it. The feedback round listed the validator error, the model corrected the request, and the test then held on V1 and
+failed on V2 (`status 200 in V1, 422 in V2`). No condition without feedback detected this regression.
 
-An example from `tickets-priority-enum-removed`, where V2 drops the enum value `medium`:
+**Memory without feedback.** Memory alone lowered recall from 0.438 to 0.312. Retrieval quality does not explain
+this: family-level precision@1 is 0.895 (§5.1) and 17 of 23 changes received at least one hit. The cause lies in how
+the retrieved examples are presented. Workstream 2's output schema expects parameter values as JSON text
+(`value_json`), whereas memory examples are rendered in the executed-test format, in which the values are already
+decoded (`"path_params": {"user_id": 1}`). The model imitated the examples and emitted unencoded or mixed values.
+Parameter-encoding errors in round 1, counted over both validator attempts, rose from 33 in `baseline` to 62 in
+`memory`, and in 10 cases the value contained the literal text `value_json: …`. Invalid tests rose from 39 to 43 and
+confirmed regressions fell from 12 to 7. The combination of memory and feedback recovers because the feedback round
+reports exactly these validator errors, while the examples still steer the model towards the right kind of test:
+compatibility-test coverage reaches 0.826, the highest of the four conditions. Rendering the retrieved examples in the
+wire format that the model must produce is a one-function change in `agent/context.py`. The mismatch was found after
+the run, and the fix is left as future work rather than tuned on the same 23 cases.
 
-- **Round 1.** The model wrote `GET /tickets?priority=medium` but gave the parameter as the bare text `medium`
-  instead of the JSON string `"medium"`. The validator rejected the test, and Workstream 2's single repair attempt did
-  not fix it.
-- **Feedback round.** The agent listed the validator error, and the model rewrote the request correctly.
-- **Result.** The test held on V1 and failed on V2 (`status 200 in V1, 422 in V2`). It confirmed a regression that
-  no round without feedback found.
+**False alarms.** Each non-baseline condition reports one false positive, on `users-nickname-added`, where V2 adds an
+optional response field. Such an addition is compatible, but the offending test marks the absence of the field as a
+contract assertion (`{"kind": "field_absent", "pointer": "/nickname", "contract": true}`). The assertion holds on V1
+and fails on V2, so Workstream 2's judge reports `CONFIRMED_REGRESSION`. Because the test is correct about V1,
+feedback restricted to V1 cannot catch it. A judge rule stating that an added optional field cannot violate the
+contract would prevent it, as might passing Workstream 1's impact label to the generator (`generation.include_impact`,
+enabled in the end-to-end configuration).
 
-**Memory alone hurts, for an identifiable reason.** Retrieval quality is not the problem: family precision@1 is
-0.895 (§5.1), and 17 of 23 changes received hits. The failure is in how the examples are *shown*:
+**Failures shared by all conditions.** For `orders-id-uuid` (an integer path parameter changed to a UUID), the
+conditions without memory requested order ids (1, 2 and −1) that do not exist in the V1 service's data. They received
+an undocumented 404, so every test was inconclusive, and seeing the 404 in the feedback round did not lead the model to
+an existing id. With memory, every test for this change was invalid because of the encoding problem described above.
+For `products-category-param-removed`, the baseline prompt caused the model to generate until the 1,800 s timeout on
+both attempts, so `baseline` and `feedback` have no tests for it. The memory prompts were answered, but no test
+confirmed the regression.
 
-- **The mismatch.** Workstream 2's output schema requires parameter values as JSON text (`value_json`). Memory
-  examples are rendered in the executed-test format, where values are already decoded (`"path_params":
-  {"user_id": 1}`).
-- **What the model did.** It imitated the examples and emitted unencoded or mixed values. Parameter-encoding
-  validation errors in round 1 (both validator attempts) rose from 33 in `baseline` to 62 in `memory`. In 10 of them
-  the value even contained the literal text `value_json: …`.
-- **The effect.** Invalid tests rose from 39 to 43, and confirmed regressions fell from 12 to 7.
-- **Why memory + feedback still wins.** Feedback reports exactly these validator errors, so the feedback round
-  repairs the encoding. The examples still steer the model towards the right *kind* of test: compatibility-test
-  coverage is 0.826, the highest of all conditions.
-- **The remedy.** Render retrieved examples in the wire format the model must produce. This is a one-function change
-  in `agent/context.py`. It was identified after the run and is left as the first item of future work rather than
-  tuned on the same 23 cases.
-
-**False alarms.** Every non-baseline condition reports one false positive, on `users-nickname-added`. V2 adds an
-optional response field, which is compatible. The offending test asserts, as a *contract* assertion, that the field is
-absent: `{"kind": "field_absent", "pointer": "/nickname", "contract": true}`. It holds on V1 and fails on V2, so
-Workstream 2's judge labels it `CONFIRMED_REGRESSION`. The test is wrong about the contract, because an optional
-addition is not a break. It is right about V1, though, so V1-only feedback cannot catch it by design. Preventing it
-needs either a judge rule that an added optional field cannot violate the contract, or Workstream 1's impact label
-in the prompt (`generation.include_impact`), which the end-to-end configuration enables.
-
-**Failures common to all conditions.**
-
-- **`orders-id-uuid`** (integer → UUID path parameter). Without memory, every test requested order ids (1, 2, −1)
-  that do not exist in the V1 service's data and received an undocumented 404. The tests were inconclusive, and
-  feedback showing the 404 did not lead the model to an existing id. With memory, every test was invalid because of
-  the encoding problem above.
-- **`products-category-param-removed`.** On the baseline prompt the model generated until the 1,800 s timeout, twice
-  (once per retry), so `baseline` and `feedback` have no tests for it. With memory the prompt differed and the model
-  answered, but no test confirmed the regression.
-
-**Answer to the research question.** On this benchmark and model:
-
-- *Execution feedback* improves LLM-based test generation on every coverage and validity metric of the final suite
-  and on regression recall. The price is one false alarm and about twice the LLM calls.
-- *Retrieval memory* helps only when combined with feedback. On its own it lowers recall because of the
-  example-format mismatch described above.
-- The combination is the best configuration (F1 0.786 vs 0.609, coverage 0.870 vs 0.652).
-
-With 23 paired cases none of these differences is statistically significant, so the results show a direction, not
-proof.
+**Answer to the research question.** On this benchmark and model, execution feedback improves LLM-based test
+generation on regression recall and on every coverage and validity measure of the final suite, at the cost of one
+false alarm and roughly twice the number of LLM calls. Retrieval memory helps only in combination with feedback; on
+its own it reduces recall because of the example-format mismatch. Memory with feedback is the best configuration
+(F1 0.786 against 0.609, coverage 0.870 against 0.652). With 23 paired cases none of these differences is
+statistically significant, so the results indicate a direction rather than establish one.
 
 ## 7. Threats to validity
 
 - **Scale.** 23 pairs with mostly one change type each give few same-type neighbors and low statistical power.
 - **Model.** One open-weight 14 B model at 4-bit quantization, run once at temperature 0. A stronger model (for
-example `gpt-4.1`, configured but not run) makes fewer format errors, which would shrink both the harm from memory
-and the room for feedback to help. Replaying the recorded run reproduces the same metrics in all four conditions.
+  example `gpt-4.1`, configured but not run) would likely make fewer format errors, which would reduce both the harm
+  from memory and the room for feedback to help. Replaying the recorded run reproduces the same metrics in all four
+  conditions.
 - **Order dependence.** Online memory stores verified tests as the run proceeds, in benchmark order, so the memory
   conditions depend on case order. `memory.online: false` removes this.
 - **Unrecorded failures.** Two calls timed out and produced no tests, both on `products-category-param-removed` (in
@@ -414,19 +401,19 @@ python -m api_sentinel.agent report results/agent/agent-ollama-qwen14b-benchmark
 
 ## 9. Conclusion
 
-We added a retrieval memory and an execution-feedback loop to an LLM-based API regression-testing pipeline. Both run
-inside an agent that calls the existing validation and execution tools under a fixed policy and leaves the other
-workstreams' code and prompts untouched.
+This work added a retrieval memory and an execution-feedback loop to an LLM-based API regression-testing pipeline.
+Both run inside an agent that calls the existing validation and execution tools under a fixed policy, without changes
+to the code or prompts of the other workstreams.
 
-Feeding back only the baseline service's observed behavior was enough for the model to repair many of its mistakes.
-Recall rose from 0.438 to 0.625, and to 0.688 together with memory, and coverage rose from 0.652 to 0.870. Memory by
-itself did not help. The analysis shows why: the examples were shown in a different format from the one the model
-must write, which is a concrete and cheap thing to fix. The effects point in a consistent direction but are not
-statistically significant on 23 cases.
+Returning only the observed behavior of the baseline service was enough for the model to repair many of its own
+mistakes. Recall rose from 0.438 to 0.625 with feedback and to 0.688 with feedback and memory together, and coverage
+rose from 0.652 to 0.870. Memory on its own did not help, because the examples were shown in a different format from
+the one the model has to write, a problem that is concrete and cheap to fix. The effects are consistent in direction
+but not statistically significant on 23 cases.
 
 Natural next steps are memory examples in the wire format, a larger benchmark, a stronger model, and a judge rule
-against "field must be absent" contract assertions. Every result in this document is backed by a run directory and a
-cassette that replays it exactly.
+against contract assertions that require a field to be absent. Every result reported here is backed by a run
+directory and a cassette that replays it exactly.
 
 ## References
 
