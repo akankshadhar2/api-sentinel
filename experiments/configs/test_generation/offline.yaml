@@ -1,0 +1,29 @@
+# Pipeline check with the deterministic offline fake client. Free, no API key. Its tests are NOT meaningful
+# (the fake output is schema-shaped noise, so nearly every test is INVALID_TEST); use it only to check the plumbing.
+#   python -m api_sentinel.test_generation run experiments/configs/test_generation/offline.yaml
+experiment:
+  name: testgen-offline
+  description: Offline plumbing check (fake LLM).
+  seed: 0
+
+benchmark:
+  path: benchmark/v0.1
+
+method:
+  type: llm
+
+model:
+  provider: fake
+  name: fake-testgen
+  effort: null
+  fallbacks: null
+
+generation:
+  prompt_version: v1
+  include_spec: true
+  include_impact: false
+  few_shot: false
+  max_attempts: 2
+
+output:
+  results_dir: results/_scratch/test_generation

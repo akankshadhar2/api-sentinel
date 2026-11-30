@@ -1,0 +1,44 @@
+# LLM regression-test generation on the controlled benchmark with OpenAI gpt-4.1 (team model, same snapshot as the
+# Workstream 1 impact runs). PAID: one request per change, plus one repair request when validation fails.
+# Requires OPENAI_API_KEY in .env.
+#
+# Default condition = "spec": change + resolved V1/V2 operation definitions, with one validation-feedback repair.
+# The other conditions are this file plus overrides; see scripts/experiments/run_test_generation.sh.
+#   python -m api_sentinel.test_generation run experiments/configs/test_generation/gpt41.yaml
+#   python -m api_sentinel.test_generation run experiments/configs/test_generation/gpt41.yaml \
+#       --set experiment.name=testgen-gpt41-minimal --set generation.include_spec=false
+experiment:
+  name: testgen-gpt41-spec
+  description: gpt-4.1, prompt test_generation/v1, change + spec slice, 1 repair attempt.
+  seed: 13
+
+benchmark:
+  path: benchmark/v0.1
+
+method:
+  type: llm
+
+model:
+  provider: openai
+  name: gpt-4.1-2025-04-14
+  max_tokens: 8192
+  effort: null          # gpt-4.1 has no reasoning_effort
+  temperature: 0        # as deterministic as the API allows
+  fallbacks: null
+  max_retries: 2
+  timeout_s: 180
+
+generation:
+  prompt_version: v1
+  include_spec: true
+  include_impact: false
+  few_shot: false
+  min_tests: 3
+  max_tests: 6
+  max_attempts: 2
+
+impact:
+  source: none
+
+output:
+  results_dir: results/test_generation
