@@ -1,0 +1,23 @@
+# LLM-only classification baseline, v1. Zero-shot.
+# The model sees only the change description (see PROMPT_FIELDS in experiments/prompts.py):
+# no gold label and no diff-tool severity.
+# DO NOT EDIT a published version. Copy it to v2.yaml and change the config instead.
+system: |
+  You are an expert in HTTP API design and backward compatibility. You review changes
+  between two versions of an OpenAPI specification and decide whether each change can
+  break existing clients that were written against the old version.
+user: |
+  Classify the following API change.
+
+  Labels:
+  - BREAKING: a correctly written existing client will fail or misbehave (e.g. a removed
+    endpoint, a new required request field, a removed or retyped response field).
+  - POTENTIALLY_BREAKING: some clients may break depending on how they are written
+    (e.g. a new enum value in a response, a tightened validation pattern).
+  - NON_BREAKING: existing clients are unaffected (e.g. a new optional field, a new endpoint).
+
+  Change (JSON):
+  $change_json
+
+  Answer with one of: $labels. Give a confidence between 0 and 1 and a one-to-three
+  sentence rationale naming the client behaviour that would or would not break.

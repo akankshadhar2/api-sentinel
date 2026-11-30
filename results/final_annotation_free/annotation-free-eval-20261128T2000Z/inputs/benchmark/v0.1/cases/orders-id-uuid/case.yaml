@@ -1,0 +1,31 @@
+case_id: orders-id-uuid
+title: Path parameter type changed
+description: GET /orders/{order_id} expects a UUID; V1 clients passing integer ids get 422.
+changes:
+  - seeded_regression: true
+    record:
+      change_id: orders-id-uuid#c1
+      pair_id: orders-id-uuid
+      source: oasdiff
+      rule_id: request-parameter-type-changed
+      operation: {method: GET, path: "/orders/{order_id}", operation_id: getOrder}
+      location: {section: parameter, parameter_in: path, parameter_name: order_id}
+      change_type: parameter_type_changed
+      direction: parameter
+      before: {name: order_id, in: path, type: integer}
+      after: {name: order_id, in: path, type: string, format: uuid}
+      message: "for the `path` request parameter `order_id`, the type/format was changed from `integer`/`` to `string`/`uuid`"
+      tool_severity: ERR
+      gold_label: BREAKING
+reference_tests:
+  - expected_outcome: CONFIRMED_REGRESSION
+    test:
+      test_id: ref-orders-id-uuid-1
+      change_id: orders-id-uuid#c1
+      category: compatibility
+      title: Fetching an order by integer id
+      rationale: V1 ids are integers.
+      request: {method: GET, path: "/orders/{order_id}", path_params: {order_id: 42}}
+      assertions:
+        - {kind: status_equals, value: 200}
+      predicted_v2: {outcome: fail, failing_assertions: [0], explanation: integer is not a UUID}

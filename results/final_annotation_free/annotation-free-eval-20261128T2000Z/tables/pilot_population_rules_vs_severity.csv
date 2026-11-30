@@ -1,0 +1,4 @@
+rules,severity_B,severity_PB,severity_NB
+B,165,1,0
+PB,774,88,119
+NB,0,0,1171

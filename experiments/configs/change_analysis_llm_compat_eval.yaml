@@ -1,0 +1,48 @@
+# PREPARED, NOT RUNNABLE YET: evaluation of llm_compatibility against HUMAN gold labels on the API-balanced representative set.
+# Create the split first (after annotation + adjudication): python -m api_sentinel.analysis build-gold
+# Targeted set (UNWEIGHTED, reported separately): --set dataset.split=eval_targeted
+#   --set dataset.path=data/analysis/pilot_v0.1/gold/eval_targeted.jsonl --set evaluation.weights=null
+# Reports UNWEIGHTED metrics (the API-balanced sample) AND design-weighted pool estimates (evaluation.weights).
+# Final stage: refuses to run unless the git tree is clean (methodology frozen and committed).
+# Run all approaches on both sets with: bash scripts/experiments/run_final_eval.sh
+experiment:
+  name: change-analysis-llm-compat-eval
+  description: llm_compatibility vs human gold (representative set).
+  seed: 13
+  stage: final_evaluation
+
+dataset:
+  name: real-pilot
+  version: v0.1
+  split: eval_representative
+  path: data/analysis/pilot_v0.1/gold/eval_representative.jsonl
+  labeled: true
+
+method:
+  type: llm_compatibility
+  labels: [BREAKING, POTENTIALLY_BREAKING, NON_BREAKING]
+  positive_label: BREAKING
+
+model:
+  provider: anthropic
+  name: claude-opus-5-5
+  max_tokens: 8192
+  effort: medium
+  temperature: null
+  fallbacks: default
+
+prompt:
+  template: compatibility_classification
+  version: v1
+
+evaluation:
+  bootstrap_samples: 1000
+  confidence: 0.95
+  weights:
+    field: design_weight
+    stratum_field: variance_stratum
+    population_field: variance_stratum_N
+    sample_field: variance_stratum_n
+
+output:
+  results_dir: results/change_analysis_final

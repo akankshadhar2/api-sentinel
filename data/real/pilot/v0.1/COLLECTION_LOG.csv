@@ -1,0 +1,25 @@
+api_identity,vendor,pair_id,base_ref,base_commit,revision_ref,revision_commit,status,reason,n_raw_findings,n_semantic_changes,detail
+stripe-api,stripe,stripe-api--2026-09--2026-10,2026-09,969d8c308ea65b6dbdef4b6b4a71904027a010b8,2026-10,51610f5f061c9723730582a7638b8cc0e646640d,included,included,78534,521,
+stripe-api,stripe,stripe-api--2026-08--2026-09,2026-08,19be337d65af244fed355eaeb144de6dbeea82f1,2026-09,969d8c308ea65b6dbdef4b6b4a71904027a010b8,included,included,77142,1043,
+github-rest-2026-03-10,github,github-rest-2026-03-10--2026-09--2026-10,2026-09,f0e38355a9a7a29178d21651d1b389ba33fd55a2,2026-10,e85aa3d17265bc8a2dd9c1e5357705ee206e9d71,included,included,155,80,
+github-rest-2026-03-10,github,github-rest-2026-03-10--2026-08--2026-09,2026-08,92dc700c26e51bdb084f990f9c56a1815e5ec58a,2026-09,f0e38355a9a7a29178d21651d1b389ba33fd55a2,included,included,241,116,
+twilio-api-v2010,twilio,twilio-api-v2010--2.11.0--2.11.1,2.11.0,6891362428239e2b29339718ffb7bd9fb86ff9cb,2.11.1,090e1654f5ca1f6a01b6a117fbec5f75c44f44d7,excluded,identical_bytes,,,same git object at both revisions
+twilio-api-v2010,twilio,twilio-api-v2010--2.10.0--2.11.0,2.10.0,d9775142962ea67d5f3d50c5021a23ae6d330c5b,2.11.0,6891362428239e2b29339718ffb7bd9fb86ff9cb,included,included,4,1,
+twilio-api-v2010,twilio,twilio-api-v2010--2.9.0--2.10.0,2.9.0,157fb094bd08957183278242d7622c8560b7a4c4,2.10.0,d9775142962ea67d5f3d50c5021a23ae6d330c5b,excluded,identical_bytes,,,same git object at both revisions
+twilio-api-v2010,twilio,twilio-api-v2010--2.8.3--2.9.0,2.8.3,218b7821602a93ae63e83e20ab5e8637e870250f,2.9.0,157fb094bd08957183278242d7622c8560b7a4c4,excluded,no_findings,,,spec changed but oasdiff reports no API change (documentation only)
+twilio-api-v2010,twilio,twilio-api-v2010--2.8.2--2.8.3,2.8.2,5aa7f31977ce5812f7b7bc1f46a38555ebaa2888,2.8.3,218b7821602a93ae63e83e20ab5e8637e870250f,excluded,no_findings,,,spec changed but oasdiff reports no API change (documentation only)
+twilio-api-v2010,twilio,twilio-api-v2010--2.8.1--2.8.2,2.8.1,ef1d81e7b6e49e602530601e913eedc21aedd6da,2.8.2,5aa7f31977ce5812f7b7bc1f46a38555ebaa2888,included,included,1,1,
+twilio-api-v2010,twilio,twilio-api-v2010--2.8.0--2.8.1,2.8.0,7599372d1ccb7492831d72881bc187e5064e59ed,2.8.1,ef1d81e7b6e49e602530601e913eedc21aedd6da,excluded,identical_bytes,,,same git object at both revisions
+twilio-api-v2010,twilio,twilio-api-v2010--2.7.1--2.8.0,2.7.1,b02705eb7dbf63e0925375779730a4fc93c3b0b4,2.8.0,7599372d1ccb7492831d72881bc187e5064e59ed,excluded,identical_bytes,,,same git object at both revisions
+twilio-api-v2010,twilio,twilio-api-v2010--2.7.0--2.7.1,2.7.0,591755b562834daae097da2371e821f349c5f489,2.7.1,b02705eb7dbf63e0925375779730a4fc93c3b0b4,excluded,identical_bytes,,,same git object at both revisions
+twilio-api-v2010,twilio,twilio-api-v2010--2.6.9--2.7.0,2.6.9,69b05aba3d7681c85945069bdd6815a2c55c2044,2.7.0,591755b562834daae097da2371e821f349c5f489,included,included,11,11,
+digitalocean-api-v2,digitalocean,digitalocean-api-v2--2026-09--2026-10,2026-09,569464c1b5844f9f28ee982e5620e49f6a7887d8,2026-10,112b3762423ee6e853d7b0e9c1777fe89f493e21,included,included,286,207,
+digitalocean-api-v2,digitalocean,digitalocean-api-v2--2026-08--2026-09,2026-08,a000023e3b90b13f4124bbcdeb80996f1c3f58a3,2026-09,569464c1b5844f9f28ee982e5620e49f6a7887d8,included,included,616,549,
+xero-accounting,xero,xero-accounting--20.0.1--20.1.0,20.0.1,7e495a3dc4abb96fcabf2b421ae0fe46efcacbe9,20.1.0,cad38324682120cf646043331583cd1e146e7d63,included,included,7,4,
+xero-accounting,xero,xero-accounting--20.0.0--20.0.1,20.0.0,c651a21a1b663293dfa2ba817aee65c501198d9c,20.0.1,7e495a3dc4abb96fcabf2b421ae0fe46efcacbe9,excluded,metadata_only,,,only api-version-changed
+xero-accounting,xero,xero-accounting--19.1.0--20.0.0,19.1.0,fd9d44b04bf4934a7509b8e7ece51a9e0e462e4f,20.0.0,c651a21a1b663293dfa2ba817aee65c501198d9c,included,included,50,2,
+xero-accounting,xero,xero-accounting--19.0.0--19.1.0,19.0.0,448060d7829cae23166a2e443be48c2f2422280f,19.1.0,fd9d44b04bf4934a7509b8e7ece51a9e0e462e4f,excluded,metadata_only,,,only api-version-changed
+xero-accounting,xero,xero-accounting--18.0.0--19.0.0,18.0.0,b88556e41cc282d85da2e8d4467596e7206e61c1,19.0.0,448060d7829cae23166a2e443be48c2f2422280f,included,included,289,13,
+netlify-api,netlify,netlify-api--v2.63.0--v2.63.1,v2.63.0,04786d95e2cc4235e922b5345e68d5897be0f3e3,v2.63.1,e79124a60a1fb6bb4ae4c5b68fef4b11ff6fbc44,included,included,3,3,
+netlify-api,netlify,netlify-api--v2.62.0--v2.63.0,v2.62.0,3e0e36ba4f3c8c657b47589a98c0ca0755f471f9,v2.63.0,04786d95e2cc4235e922b5345e68d5897be0f3e3,included,included,10,9,
+netlify-api,netlify,netlify-api--v2.61.0--v2.62.0,v2.61.0,3928aef61aa4cc0322087c59720ac2d055ad066e,v2.62.0,3e0e36ba4f3c8c657b47589a98c0ca0755f471f9,included,included,4,4,

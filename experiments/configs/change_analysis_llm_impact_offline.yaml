@@ -1,0 +1,29 @@
+# Offline smoke test of the LLM impact reasoner: deterministic fake provider, no key, no cost.
+# Its outputs are schema-valid but NOT meaningful results.
+experiment:
+  name: change-analysis-llm-impact-offline
+  description: Pipeline check of llm_impact with the fake provider on the dev subset.
+  seed: 13
+
+dataset:
+  name: real-pilot
+  version: v0.1
+  split: dev
+  path: data/analysis/pilot_v0.1/dev.jsonl
+  labeled: false
+
+method:
+  type: llm_impact
+
+model:
+  provider: fake
+  name: offline
+  temperature: null
+  fallbacks: null
+
+prompt:
+  template: impact_reasoning
+  version: v3   # frozen final impact prompt (METHODOLOGY_FREEZE.md amendment A2); v1 = original, v2 = superseded (A1)
+
+output:
+  results_dir: results/_scratch

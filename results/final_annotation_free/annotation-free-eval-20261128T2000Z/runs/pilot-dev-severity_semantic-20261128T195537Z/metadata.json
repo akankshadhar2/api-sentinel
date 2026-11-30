@@ -1,0 +1,68 @@
+{
+  "run_id": "pilot-dev-severity_semantic-20261128T195537Z",
+  "status": "completed",
+  "started_at": "2026-11-28T19:55:37.636Z",
+  "finished_at": "2026-11-28T19:55:38.123Z",
+  "elapsed_s": 0.0,
+  "records_file": "data/analysis/pilot_v0.1/dev.jsonl",
+  "records_sha256": "e21aa32c770792506e1d6420608f8ba041fcb2ce0c953de2f89930c8ec9a1df0",
+  "n_records": 30,
+  "limit": null,
+  "seed": 13,
+  "method": {
+    "type": "oasdiff_severity_semantic",
+    "version": "oasdiff-severity-semantic-1",
+    "mapping": {
+      "ERR": "BREAKING",
+      "WARN": "POTENTIALLY_BREAKING",
+      "INFO": "NON_BREAKING"
+    },
+    "aggregation": "max_level",
+    "raw_findings_root": "/Users/akankshadhar2/Projects/api-sentinel/data/real/pilot/v0.1",
+    "raw_index_sha256": {
+      "digitalocean-api-v2--2026-08--2026-09.index.jsonl.gz": "2fc4ef971bdc49e35f25e7becebc890aa7abf831c09ab7d4535bda569aef8129",
+      "digitalocean-api-v2--2026-09--2026-10.index.jsonl.gz": "2177eac927ade5da58acbadf1c820d26d8b3919cd520e4744386cca14894779d",
+      "github-rest-2026-03-10--2026-08--2026-09.index.jsonl.gz": "9fdee47ad5ea6e989ae10c69ee018438866c3a01d2e1db02da6d6bf1993f2712",
+      "github-rest-2026-03-10--2026-09--2026-10.index.jsonl.gz": "224403fab06ff485ba58681f5eadb03d73e79119021e6558d61b5faca3d89ec8",
+      "netlify-api--v2.61.0--v2.62.0.index.jsonl.gz": "c1aeb51c23c744b78eae31db6128a317fb9ef868f93b7a4b86c3f81865b53795",
+      "netlify-api--v2.62.0--v2.63.0.index.jsonl.gz": "d33cae4f96cf496934d3aa3330f1774657388910c1489082e4f8854b1aa0beb5",
+      "netlify-api--v2.63.0--v2.63.1.index.jsonl.gz": "95f7f8dcae79e7075bc2f935f6f781811e22b9b72dbc0b751cfd0b7a24b214ac",
+      "stripe-api--2026-08--2026-09.index.jsonl.gz": "23f884aaa6c6b9fde263cf3e458d573ab2561d645f4fc0d679a59e4edfef7b66",
+      "stripe-api--2026-09--2026-10.index.jsonl.gz": "11e342693fe52037f8f654cd0038728863d7ce86f3042e9038946d4b431b954b",
+      "twilio-api-v2010--2.10.0--2.11.0.index.jsonl.gz": "944f6d0c0dec369eab71a0abff6c396613aa27def38e5bc805c7c34ecaf23397",
+      "twilio-api-v2010--2.6.9--2.7.0.index.jsonl.gz": "c80aaa86349e19b5dd0847ec019febf375e867f06c88e87101c40607a44e2a99",
+      "twilio-api-v2010--2.8.1--2.8.2.index.jsonl.gz": "7b8651688c87271dea04978b7e60e5f4d3ae2f470850e2e0654905354dfda747",
+      "xero-accounting--18.0.0--19.0.0.index.jsonl.gz": "fc3ea50a335bcfd4ab74db4c724f3a8cd38078ce90f8a5c6096713c0fdf798c3",
+      "xero-accounting--19.1.0--20.0.0.index.jsonl.gz": "9e7d8d119f883978d877966fa150e6cb4a14971313709d42b8eff42f0d9482e6",
+      "xero-accounting--20.0.1--20.1.0.index.jsonl.gz": "07da78b0988a415a4383aaea2567586df83109dad83dd06b53cc46b0698b2bfc"
+    },
+    "note": "heuristic mapping of the diff tool's severity; never ground truth"
+  },
+  "prompt": null,
+  "model_requested": null,
+  "models_answered": [],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  },
+  "n_predicted": 30,
+  "error_kinds": {},
+  "git": {
+    "commit": "13319e15c7341765a454a3a8247dbdd061116b68",
+    "branch": "feature/akanksha-change-analysis",
+    "dirty": false,
+    "dirty_files": [],
+    "available": true
+  },
+  "environment": {
+    "python": "3.13.7",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "packages": {
+      "api-sentinel": "0.1.0",
+      "anthropic": "2.10.0",
+      "openai": "3.58.0",
+      "pyyaml": "6.0.3"
+    }
+  },
+  "note": "Run by code/run_predictor.py (annotation-free evaluation); no gold labels, no metrics here."
+}

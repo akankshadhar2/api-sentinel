@@ -1,0 +1,50 @@
+case_id: profiles-bio-maxlength
+title: Request property max length decreased
+description: PUT /profiles/{profile_id} limits `bio` to 50 characters instead of 200.
+changes:
+  - seeded_regression: true
+    record:
+      change_id: profiles-bio-maxlength#c1
+      pair_id: profiles-bio-maxlength
+      source: oasdiff
+      rule_id: request-property-max-length-decreased
+      operation: {method: PUT, path: "/profiles/{profile_id}", operation_id: updateProfile}
+      location: {section: requestBody, media_type: application/json, json_pointer: /properties/bio}
+      change_type: max_length_decreased
+      direction: request
+      before: {name: bio, maxLength: 200}
+      after: {name: bio, maxLength: 50}
+      message: "the `bio` request property's maxLength was decreased to `50`"
+      tool_severity: ERR
+      gold_label: BREAKING
+reference_tests:
+  - expected_outcome: CONFIRMED_REGRESSION
+    test:
+      test_id: ref-profiles-bio-maxlength-1
+      change_id: profiles-bio-maxlength#c1
+      category: boundary
+      title: A 120-character bio (valid in V1)
+      rationale: Lengths 51..200 were valid in V1.
+      request:
+        method: PUT
+        path: "/profiles/{profile_id}"
+        path_params: {profile_id: 7}
+        body: {bio: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+      assertions:
+        - {kind: status_equals, value: 200}
+      predicted_v2: {outcome: fail, failing_assertions: [0], explanation: bio limit is now 50}
+  - expected_outcome: COMPATIBLE
+    test:
+      test_id: ref-profiles-bio-maxlength-2
+      change_id: profiles-bio-maxlength#c1
+      category: boundary
+      title: A 50-character bio
+      rationale: Short bios stay valid in both versions.
+      request:
+        method: PUT
+        path: "/profiles/{profile_id}"
+        path_params: {profile_id: 7}
+        body: {bio: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+      assertions:
+        - {kind: status_equals, value: 200}
+      predicted_v2: {outcome: pass, explanation: within both limits}

@@ -1,0 +1,75 @@
+{
+  "candidate_files_uncompressed_sha256": {
+    "candidate_changes/digitalocean-api-v2--2026-08--2026-09.jsonl.gz": "178eb25274289b7f873864f77991deb442742c7fb56ff01821724e47c6406df4",
+    "candidate_changes/digitalocean-api-v2--2026-09--2026-10.jsonl.gz": "e72f9e7c89157fe335940740d63c6a8457e5c1598fa4ed99867c488506d8c1d8",
+    "candidate_changes/github-rest-2026-03-10--2026-08--2026-09.jsonl.gz": "e8faee473656376fa14d4faf69f8202c20384e34f18ccf8c2e2c3f98ebc11715",
+    "candidate_changes/github-rest-2026-03-10--2026-09--2026-10.jsonl.gz": "18194fcdf250bda5e30698fb6d08e253e5100606e4c61b8685766e24c02c3754",
+    "candidate_changes/netlify-api--v2.61.0--v2.62.0.jsonl.gz": "1b8275fb66cb28ed5ebcbbe0106ab8f750ccd2f2f4e0fc1e75d6d76ff31c151e",
+    "candidate_changes/netlify-api--v2.62.0--v2.63.0.jsonl.gz": "ad7f777912e1c1df771f1b7f4ce176c014af83d1297dced99a366c07926fd340",
+    "candidate_changes/netlify-api--v2.63.0--v2.63.1.jsonl.gz": "1b77550726acbdfed48bc9b3187a99641895dca3ae8f5a2df96889f278a74a2a",
+    "candidate_changes/stripe-api--2026-08--2026-09.jsonl.gz": "e8982d39ccc63b64fc26e8ce3dbb48947f78f48f0e3eb77cc5d9657e341195d1",
+    "candidate_changes/stripe-api--2026-09--2026-10.jsonl.gz": "90f01f2c7049ab848992ce498216cf7c0f7535abcd117c914f142706f4c7139d",
+    "candidate_changes/twilio-api-v2010--2.10.0--2.11.0.jsonl.gz": "53b9c530b2883bcd8d648b00ad9812e12263b9378be05db96760e91f53ca0c14",
+    "candidate_changes/twilio-api-v2010--2.6.9--2.7.0.jsonl.gz": "0831c39e1e6f86aaa12e49fbbc57bf77e7c5531d76de2beb9c72e6d084259cdb",
+    "candidate_changes/twilio-api-v2010--2.8.1--2.8.2.jsonl.gz": "6f94335721cd4217b799ea3f3491d0c21f57e5784a5b4339a65d1f2c4e3366ac",
+    "candidate_changes/xero-accounting--18.0.0--19.0.0.jsonl.gz": "fe9f066f68225dd2ff6989a833c0d0fadad98b413a74baa486850aff037b76f3",
+    "candidate_changes/xero-accounting--19.1.0--20.0.0.jsonl.gz": "ade5013e7739bc06df6f63d33319e22ae5e46487d1d7998b28e37f6ee2ff829f",
+    "candidate_changes/xero-accounting--20.0.1--20.1.0.jsonl.gz": "301bb57a2a910515e84e9cca850d9b163b7079202c6c1414873a98b414335497"
+  },
+  "evidence_version": "pilot-evidence-0.1",
+  "identical_before_after_investigation": {
+    "bare_ref": {
+      "definitions_differ": 19,
+      "definitions_unchanged": 0,
+      "n": 19,
+      "successfully_resolved": 19,
+      "unresolved_or_ambiguous": 0
+    },
+    "change_visible_at_location": {
+      "False": 2,
+      "True": 106
+    },
+    "excluded_records": 0,
+    "n_records": 108,
+    "other_identical_values": {
+      "by_value_kind": {
+        "full_value": 8,
+        "truncated_value": 81
+      },
+      "by_value_kind_and_definitions": {
+        "full_value/unchanged": 8,
+        "truncated_value/differ": 81
+      },
+      "definitions": {
+        "differ": 81,
+        "unchanged": 8
+      },
+      "n": 89
+    },
+    "outcome": {
+      "extraction_incomplete": 100,
+      "needs_manual_investigation": 2,
+      "values_genuinely_unchanged": 6
+    }
+  },
+  "manual_verification_done": false,
+  "selected_record_resolution": {
+    "by_sample_set": {
+      "calibration": 10,
+      "representative": 150,
+      "targeted": 30
+    },
+    "change_visible_at_location": {
+      "True": 190
+    },
+    "manual_lookup_reasons": {},
+    "manual_spec_lookup_required": {},
+    "n_records": 190,
+    "side_status": {
+      "not_found/present": 98,
+      "present/not_found": 18,
+      "present/present": 74
+    }
+  },
+  "spec_files_verified_against_provenance": true
+}

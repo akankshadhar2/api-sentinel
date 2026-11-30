@@ -1,0 +1,16 @@
+{
+  "handoff_version": "handoff-0.1",
+  "pair_id": "products-category-param-removed",
+  "paths_relative_to": "this file's directory",
+  "base_spec": "specs/base.json",
+  "revision_spec": "specs/revision.json",
+  "changes": "changes.jsonl",
+  "change_schema": "api_sentinel.schemas.ChangeRecord 0.1-draft",
+  "impacts": "impacts.jsonl",
+  "impact_schema": "impact_reasoning/v3 structured output (impact-output-1)",
+  "n_changes": 1,
+  "notes": [
+    "one ChangeRecord per affected operation; attributes.analysis_change_id links records that come from the same semantic change",
+    "attributes.classification holds predictions (rules / LLM / oasdiff severity), never gold labels"
+  ]
+}

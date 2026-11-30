@@ -1,0 +1,994 @@
+{
+ "scope": "EVALUATION_SCOPE.md",
+ "labels": [
+  "BREAKING",
+  "POTENTIALLY_BREAKING",
+  "NON_BREAKING"
+ ],
+ "synthetic_primary": {
+  "run": "synthetic-e2e-analyze-v3-20261128T195708Z",
+  "n_cases": 23,
+  "gold_distribution": {
+   "BREAKING": 12,
+   "POTENTIALLY_BREAKING": 6,
+   "NON_BREAKING": 5
+  },
+  "methods": {
+   "rules_v1": {
+    "n": 23,
+    "n_abstained": 1,
+    "accuracy": 0.9130434782608695,
+    "macro": {
+     "precision": 0.9523809523809524,
+     "recall": 0.9444444444444445,
+     "f1": 0.9440559440559441
+    },
+    "per_class": {
+     "BREAKING": {
+      "precision": 1.0,
+      "recall": 0.8333333333333334,
+      "f1": 0.9090909090909091,
+      "support": 12
+     },
+     "POTENTIALLY_BREAKING": {
+      "precision": 0.8571428571428571,
+      "recall": 1.0,
+      "f1": 0.923076923076923,
+      "support": 6
+     },
+     "NON_BREAKING": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 5
+     }
+    },
+    "binary": {
+     "positive_label": "BREAKING",
+     "precision": 1.0,
+     "recall": 0.8333333333333334,
+     "f1": 0.9090909090909091,
+     "tp": 10,
+     "fp": 0,
+     "fn": 2
+    },
+    "confusion_matrix": {
+     "rows_gold": [
+      "BREAKING",
+      "POTENTIALLY_BREAKING",
+      "NON_BREAKING"
+     ],
+     "cols_predicted": [
+      "BREAKING",
+      "POTENTIALLY_BREAKING",
+      "NON_BREAKING",
+      "__ABSTAIN__"
+     ],
+     "matrix": [
+      [
+       10,
+       1,
+       0,
+       1
+      ],
+      [
+       0,
+       6,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       5,
+       0
+      ]
+     ]
+    },
+    "coverage": 0.957,
+    "bootstrap": {
+     "accuracy_ci95": [
+      0.783,
+      1.0
+     ],
+     "macro_f1_ci95": [
+      0.837,
+      1.0
+     ],
+     "resamples": 1000,
+     "seed": 13
+    }
+   },
+   "oasdiff_severity": {
+    "n": 23,
+    "n_abstained": 0,
+    "accuracy": 0.782608695652174,
+    "macro": {
+     "precision": 0.7423687423687424,
+     "recall": 0.75,
+     "f1": 0.7192592592592592
+    },
+    "per_class": {
+     "BREAKING": {
+      "precision": 0.8461538461538461,
+      "recall": 0.9166666666666666,
+      "f1": 0.8799999999999999,
+      "support": 12
+     },
+     "POTENTIALLY_BREAKING": {
+      "precision": 0.6666666666666666,
+      "recall": 0.3333333333333333,
+      "f1": 0.4444444444444444,
+      "support": 6
+     },
+     "NON_BREAKING": {
+      "precision": 0.7142857142857143,
+      "recall": 1.0,
+      "f1": 0.8333333333333333,
+      "support": 5
+     }
+    },
+    "binary": {
+     "positive_label": "BREAKING",
+     "precision": 0.8461538461538461,
+     "recall": 0.9166666666666666,
+     "f1": 0.8799999999999999,
+     "tp": 11,
+     "fp": 2,
+     "fn": 1
+    },
+    "confusion_matrix": {
+     "rows_gold": [
+      "BREAKING",
+      "POTENTIALLY_BREAKING",
+      "NON_BREAKING"
+     ],
+     "cols_predicted": [
+      "BREAKING",
+      "POTENTIALLY_BREAKING",
+      "NON_BREAKING",
+      "__ABSTAIN__"
+     ],
+     "matrix": [
+      [
+       11,
+       1,
+       0,
+       0
+      ],
+      [
+       2,
+       2,
+       2,
+       0
+      ],
+      [
+       0,
+       0,
+       5,
+       0
+      ]
+     ]
+    },
+    "coverage": 1.0,
+    "bootstrap": {
+     "accuracy_ci95": [
+      0.609,
+      0.957
+     ],
+     "macro_f1_ci95": [
+      0.511,
+      0.903
+     ],
+     "resamples": 1000,
+     "seed": 13
+    }
+   },
+   "llm_impact_v3": {
+    "n": 23,
+    "n_abstained": 1,
+    "accuracy": 0.782608695652174,
+    "macro": {
+     "precision": 0.8666666666666667,
+     "recall": 0.8222222222222223,
+     "f1": 0.812962962962963
+    },
+    "per_class": {
+     "BREAKING": {
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "f1": 0.8,
+      "support": 12
+     },
+     "POTENTIALLY_BREAKING": {
+      "precision": 0.6,
+      "recall": 1.0,
+      "f1": 0.7499999999999999,
+      "support": 6
+     },
+     "NON_BREAKING": {
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.888888888888889,
+      "support": 5
+     }
+    },
+    "binary": {
+     "positive_label": "BREAKING",
+     "precision": 1.0,
+     "recall": 0.6666666666666666,
+     "f1": 0.8,
+     "tp": 8,
+     "fp": 0,
+     "fn": 4
+    },
+    "confusion_matrix": {
+     "rows_gold": [
+      "BREAKING",
+      "POTENTIALLY_BREAKING",
+      "NON_BREAKING"
+     ],
+     "cols_predicted": [
+      "BREAKING",
+      "POTENTIALLY_BREAKING",
+      "NON_BREAKING",
+      "__ABSTAIN__"
+     ],
+     "matrix": [
+      [
+       8,
+       3,
+       0,
+       1
+      ],
+      [
+       0,
+       6,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       4,
+       0
+      ]
+     ]
+    },
+    "coverage": 0.957,
+    "bootstrap": {
+     "accuracy_ci95": [
+      0.609,
+      0.957
+     ],
+     "macro_f1_ci95": [
+      0.603,
+      0.949
+     ],
+     "resamples": 1000,
+     "seed": 13
+    }
+   },
+   "llm_v3_with_rules_fallback": {
+    "n": 23,
+    "n_abstained": 0,
+    "accuracy": 0.8260869565217391,
+    "macro": {
+     "precision": 0.8666666666666667,
+     "recall": 0.85,
+     "f1": 0.832010582010582
+    },
+    "per_class": {
+     "BREAKING": {
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.8571428571428571,
+      "support": 12
+     },
+     "POTENTIALLY_BREAKING": {
+      "precision": 0.6,
+      "recall": 1.0,
+      "f1": 0.7499999999999999,
+      "support": 6
+     },
+     "NON_BREAKING": {
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.888888888888889,
+      "support": 5
+     }
+    },
+    "binary": {
+     "positive_label": "BREAKING",
+     "precision": 1.0,
+     "recall": 0.75,
+     "f1": 0.8571428571428571,
+     "tp": 9,
+     "fp": 0,
+     "fn": 3
+    },
+    "confusion_matrix": {
+     "rows_gold": [
+      "BREAKING",
+      "POTENTIALLY_BREAKING",
+      "NON_BREAKING"
+     ],
+     "cols_predicted": [
+      "BREAKING",
+      "POTENTIALLY_BREAKING",
+      "NON_BREAKING",
+      "__ABSTAIN__"
+     ],
+     "matrix": [
+      [
+       9,
+       3,
+       0,
+       0
+      ],
+      [
+       0,
+       6,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       4,
+       0
+      ]
+     ]
+    },
+    "coverage": 1.0,
+    "bootstrap": {
+     "accuracy_ci95": [
+      0.652,
+      0.957
+     ],
+     "macro_f1_ci95": [
+      0.624,
+      0.963
+     ],
+     "resamples": 1000,
+     "seed": 13
+    }
+   }
+  },
+  "mcnemar": [
+   {
+    "method_a": "rules_v1",
+    "method_b": "oasdiff_severity",
+    "a_right_b_wrong": 4,
+    "a_wrong_b_right": 1,
+    "exact_mcnemar_p": 0.375,
+    "n": 23,
+    "note": "exploratory, n=23, no multiplicity correction"
+   },
+   {
+    "method_a": "rules_v1",
+    "method_b": "llm_impact_v3",
+    "a_right_b_wrong": 5,
+    "a_wrong_b_right": 2,
+    "exact_mcnemar_p": 0.4531,
+    "n": 23,
+    "note": "exploratory, n=23, no multiplicity correction"
+   },
+   {
+    "method_a": "oasdiff_severity",
+    "method_b": "llm_impact_v3",
+    "a_right_b_wrong": 5,
+    "a_wrong_b_right": 5,
+    "exact_mcnemar_p": 1.0,
+    "n": 23,
+    "note": "exploratory, n=23, no multiplicity correction"
+   }
+  ]
+ },
+ "synthetic_secondary": {
+  "n_cases": 23,
+  "methods": {
+   "rules_v1": {
+    "n": 23,
+    "n_abstained": 1,
+    "accuracy": 0.9130434782608695,
+    "macro": {
+     "precision": 0.9523809523809524,
+     "recall": 0.9055555555555556,
+     "f1": 0.9228291836987489
+    },
+    "per_class": {
+     "BREAKING": {
+      "precision": 1.0,
+      "recall": 0.9166666666666666,
+      "f1": 0.9565217391304348,
+      "support": 12
+     },
+     "POTENTIALLY_BREAKING": {
+      "precision": 0.8571428571428571,
+      "recall": 1.0,
+      "f1": 0.923076923076923,
+      "support": 6
+     },
+     "NON_BREAKING": {
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.888888888888889,
+      "support": 5
+     }
+    },
+    "binary": {
+     "positive_label": "BREAKING",
+     "precision": 1.0,
+     "recall": 0.9166666666666666,
+     "f1": 0.9565217391304348,
+     "tp": 11,
+     "fp": 0,
+     "fn": 1
+    },
+    "confusion_matrix": {
+     "rows_gold": [
+      "BREAKING",
+      "POTENTIALLY_BREAKING",
+      "NON_BREAKING"
+     ],
+     "cols_predicted": [
+      "BREAKING",
+      "POTENTIALLY_BREAKING",
+      "NON_BREAKING",
+      "__ABSTAIN__"
+     ],
+     "matrix": [
+      [
+       11,
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       6,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       4,
+       1
+      ]
+     ]
+    },
+    "coverage": 0.957,
+    "bootstrap": {
+     "accuracy_ci95": [
+      0.783,
+      1.0
+     ],
+     "macro_f1_ci95": [
+      0.779,
+      1.0
+     ],
+     "resamples": 1000,
+     "seed": 13
+    }
+   },
+   "llm_impact_v3": {
+    "n": 23,
+    "n_abstained": 0,
+    "accuracy": 0.6956521739130435,
+    "macro": {
+     "precision": 0.8205128205128206,
+     "recall": 0.7666666666666666,
+     "f1": 0.7290448343079922
+    },
+    "per_class": {
+     "BREAKING": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666,
+      "support": 12
+     },
+     "POTENTIALLY_BREAKING": {
+      "precision": 0.46153846153846156,
+      "recall": 1.0,
+      "f1": 0.631578947368421,
+      "support": 6
+     },
+     "NON_BREAKING": {
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.888888888888889,
+      "support": 5
+     }
+    },
+    "binary": {
+     "positive_label": "BREAKING",
+     "precision": 1.0,
+     "recall": 0.5,
+     "f1": 0.6666666666666666,
+     "tp": 6,
+     "fp": 0,
+     "fn": 6
+    },
+    "confusion_matrix": {
+     "rows_gold": [
+      "BREAKING",
+      "POTENTIALLY_BREAKING",
+      "NON_BREAKING"
+     ],
+     "cols_predicted": [
+      "BREAKING",
+      "POTENTIALLY_BREAKING",
+      "NON_BREAKING",
+      "__ABSTAIN__"
+     ],
+     "matrix": [
+      [
+       6,
+       6,
+       0,
+       0
+      ],
+      [
+       0,
+       6,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       4,
+       0
+      ]
+     ]
+    },
+    "coverage": 1.0,
+    "bootstrap": {
+     "accuracy_ci95": [
+      0.522,
+      0.87
+     ],
+     "macro_f1_ci95": [
+      0.516,
+      0.874
+     ],
+     "resamples": 1000,
+     "seed": 13
+    }
+   },
+   "documented_oasdiff_level": {
+    "n": 23,
+    "n_abstained": 1,
+    "accuracy": 0.6956521739130435,
+    "macro": {
+     "precision": 0.6904761904761904,
+     "recall": 0.6555555555555556,
+     "f1": 0.6481481481481481
+    },
+    "per_class": {
+     "BREAKING": {
+      "precision": 0.8333333333333334,
+      "recall": 0.8333333333333334,
+      "f1": 0.8333333333333334,
+      "support": 12
+     },
+     "POTENTIALLY_BREAKING": {
+      "precision": 0.6666666666666666,
+      "recall": 0.3333333333333333,
+      "f1": 0.4444444444444444,
+      "support": 6
+     },
+     "NON_BREAKING": {
+      "precision": 0.5714285714285714,
+      "recall": 0.8,
+      "f1": 0.6666666666666666,
+      "support": 5
+     }
+    },
+    "binary": {
+     "positive_label": "BREAKING",
+     "precision": 0.8333333333333334,
+     "recall": 0.8333333333333334,
+     "f1": 0.8333333333333334,
+     "tp": 10,
+     "fp": 2,
+     "fn": 2
+    },
+    "confusion_matrix": {
+     "rows_gold": [
+      "BREAKING",
+      "POTENTIALLY_BREAKING",
+      "NON_BREAKING"
+     ],
+     "cols_predicted": [
+      "BREAKING",
+      "POTENTIALLY_BREAKING",
+      "NON_BREAKING",
+      "__ABSTAIN__"
+     ],
+     "matrix": [
+      [
+       10,
+       1,
+       1,
+       0
+      ],
+      [
+       2,
+       2,
+       2,
+       0
+      ],
+      [
+       0,
+       0,
+       4,
+       1
+      ]
+     ]
+    },
+    "coverage": 0.957,
+    "bootstrap": {
+     "accuracy_ci95": [
+      0.522,
+      0.87
+     ],
+     "macro_f1_ci95": [
+      0.422,
+      0.841
+     ],
+     "resamples": 1000,
+     "seed": 13
+    }
+   }
+  },
+  "mcnemar": [
+   {
+    "method_a": "rules_v1",
+    "method_b": "llm_impact_v3",
+    "a_right_b_wrong": 6,
+    "a_wrong_b_right": 1,
+    "exact_mcnemar_p": 0.125,
+    "n": 23,
+    "note": "exploratory, n=23, no multiplicity correction"
+   },
+   {
+    "method_a": "rules_v1",
+    "method_b": "documented_oasdiff_level",
+    "a_right_b_wrong": 5,
+    "a_wrong_b_right": 0,
+    "exact_mcnemar_p": 0.0625,
+    "n": 23,
+    "note": "exploratory, n=23, no multiplicity correction"
+   },
+   {
+    "method_a": "llm_impact_v3",
+    "method_b": "documented_oasdiff_level",
+    "a_right_b_wrong": 5,
+    "a_wrong_b_right": 5,
+    "exact_mcnemar_p": 1.0,
+    "n": 23,
+    "note": "exploratory, n=23, no multiplicity correction"
+   }
+  ]
+ },
+ "dev_validation": [
+  {
+   "amendment": "A1",
+   "prompt": "impact_reasoning/v1",
+   "run": "change-analysis-llm-impact-dev-openai-20261124T060608Z-2615a2da",
+   "records": "4 dev records",
+   "n": 4,
+   "valid": 2,
+   "validity": 0.5,
+   "labels": "{\"POTENTIALLY_BREAKING\": 2}",
+   "invalid_reasons": "{\"$.direct_evidence[2]: cites no specification evidence (supplied: ['bas\": 1, \"$.direct_evidence[1]: cites no specification evidence (supplied: ['bas\": 1}"
+  },
+  {
+   "amendment": "A1",
+   "prompt": "impact_reasoning/v2",
+   "run": "change-analysis-llm-impact-dev-openai-20261124T061507Z-cb8dc7e4",
+   "records": "same 4 dev records",
+   "n": 4,
+   "valid": 4,
+   "validity": 1.0,
+   "labels": "{\"POTENTIALLY_BREAKING\": 3, \"NON_BREAKING\": 1}",
+   "invalid_reasons": "{}"
+  },
+  {
+   "amendment": "A2",
+   "prompt": "impact_reasoning/v2",
+   "run": "change-analysis-llm-impact-dev-openai-v2-20261128T011529Z-2a9bb40c",
+   "records": "30 dev records",
+   "n": 30,
+   "valid": 27,
+   "validity": 0.9,
+   "labels": "{\"POTENTIALLY_BREAKING\": 19, \"NON_BREAKING\": 8}",
+   "invalid_reasons": "{\"inconsistent: NON_BREAKING but a failing behavior is marked likely\": 2, \"$.failing_behaviors[0]: a failure claimed for all clients must rest on\": 1}"
+  },
+  {
+   "amendment": "A2",
+   "prompt": "impact_reasoning/v3",
+   "run": "change-analysis-llm-impact-dev-openai-v3-20261128T011529Z-046d2c0e",
+   "records": "30 dev records",
+   "n": 30,
+   "valid": 29,
+   "validity": 0.967,
+   "labels": "{\"POTENTIALLY_BREAKING\": 17, \"NON_BREAKING\": 8, \"BREAKING\": 4}",
+   "invalid_reasons": "{\"inconsistent: NON_BREAKING but a failing behavior is marked likely\": 1}"
+  },
+  {
+   "amendment": "A2 (C1)",
+   "prompt": "impact_reasoning/v2",
+   "run": "req_0d85be9712354cc3b1aa8316289b3b2b",
+   "records": "fixture endpoint-removed",
+   "n": 1,
+   "valid": 0,
+   "validity": 0.0,
+   "labels": "",
+   "invalid_reasons": "[\"$.failing_behaviors[0]: a failure claimed for all clients must rest on direct specification evidence, not inference\"]"
+  },
+  {
+   "amendment": "A2 (C1)",
+   "prompt": "impact_reasoning/v2",
+   "run": "req_32547135dfdc4c638be13376e101ae62",
+   "records": "fixture param-optional-to-required",
+   "n": 1,
+   "valid": 0,
+   "validity": 0.0,
+   "labels": "",
+   "invalid_reasons": "[\"$.failing_behaviors[0]: a failure claimed for all clients must rest on direct specification evidence, not inference\"]"
+  },
+  {
+   "amendment": "A2 (C1)",
+   "prompt": "impact_reasoning/v3",
+   "run": "req_6db48e20c9c54cff849e637c5aa9d9ba",
+   "records": "fixture endpoint-removed",
+   "n": 1,
+   "valid": 1,
+   "validity": 1.0,
+   "labels": "",
+   "invalid_reasons": "[]"
+  },
+  {
+   "amendment": "A2 (C1)",
+   "prompt": "impact_reasoning/v3",
+   "run": "req_7d5fb48643ac4a94aa695efbd790643a",
+   "records": "fixture param-optional-to-required",
+   "n": 1,
+   "valid": 1,
+   "validity": 1.0,
+   "labels": "",
+   "invalid_reasons": "[]"
+  }
+ ],
+ "llm_reliability": [
+  {
+   "source": "synthetic primary (per detected change)",
+   "n_calls": 27,
+   "accepted": 25,
+   "rejected": 2,
+   "refused": 0,
+   "error": 0,
+   "fallback_to_rules": 2,
+   "not_run_no_api_credits": 0
+  },
+  {
+   "source": "synthetic secondary (records)",
+   "n_calls": 23,
+   "accepted": 23,
+   "rejected": 0,
+   "refused": 0,
+   "error": 0,
+   "fallback_to_rules": "n/a",
+   "not_run_no_api_credits": 0
+  },
+  {
+   "source": "pilot sample (30 dev + 180 sampled)",
+   "n_calls": 190,
+   "accepted": 184,
+   "rejected": 6,
+   "refused": 0,
+   "error": 0,
+   "fallback_to_rules": "n/a (runner semantics: no fallback)",
+   "not_run_no_api_credits": 20
+  }
+ ],
+ "pilot_descriptive": {
+  "n_pairs": 15,
+  "n_apis": 6,
+  "n_contract_changes": 2318,
+  "population_rules_distribution": {
+   "PB": 981,
+   "NB": 1171,
+   "B": 166
+  },
+  "population_severity_distribution": {
+   "NB": 1290,
+   "B": 939,
+   "PB": 89
+  },
+  "population_rules_severity_agreement": 0.614,
+  "population_rules_severity_kappa": 0.427,
+  "representative_weighted_share": {
+   "rules": {
+    "NB": 0.511,
+    "PB": 0.382,
+    "B": 0.107
+   },
+   "severity": {
+    "NB": 0.557,
+    "PB": 0.038,
+    "B": 0.405
+   },
+   "llm_accepted_only": {
+    "PB": 0.63,
+    "NB": 0.311,
+    "B": 0.06
+   },
+   "note": "Hajek ratio estimates over the 150 representative records (weights sum to 2,318); LLM shares condition on accepted outputs. Descriptive, not accuracy."
+  },
+  "sample_unweighted": {
+   "dev": {
+    "n": 30,
+    "rules": {
+     "PB": 0.267,
+     "NB": 0.567,
+     "B": 0.167
+    },
+    "severity": {
+     "NB": 0.667,
+     "B": 0.267,
+     "PB": 0.067
+    },
+    "llm": {
+     "PB": 0.586,
+     "NB": 0.276,
+     "B": 0.138
+    }
+   },
+   "representative": {
+    "n": 150,
+    "rules": {
+     "NB": 0.667,
+     "PB": 0.253,
+     "B": 0.08
+    },
+    "severity": {
+     "NB": 0.76,
+     "PB": 0.053,
+     "B": 0.187
+    },
+    "llm": {
+     "PB": 0.496,
+     "NB": 0.44,
+     "B": 0.064
+    }
+   },
+   "targeted": {
+    "n": 30,
+    "rules": {
+     "PB": 0.533,
+     "NB": 0.4,
+     "B": 0.067
+    },
+    "severity": {
+     "B": 0.533,
+     "NB": 0.467
+    },
+    "llm": {
+     "PB": 0.867,
+     "NB": 0.133
+    }
+   }
+  },
+  "agreement": [
+   {
+    "methods": "rules vs severity",
+    "subset": "all_210",
+    "n_both_labeled": 210,
+    "agreement": 0.752,
+    "weighted_agreement": "",
+    "cohen_kappa": 0.533
+   },
+   {
+    "methods": "rules vs severity",
+    "subset": "representative_150",
+    "n_both_labeled": 150,
+    "agreement": 0.8,
+    "weighted_agreement": 0.656,
+    "cohen_kappa": 0.57
+   },
+   {
+    "methods": "rules vs severity",
+    "subset": "targeted_30",
+    "n_both_labeled": 30,
+    "agreement": 0.467,
+    "weighted_agreement": "",
+    "cohen_kappa": 0.314
+   },
+   {
+    "methods": "rules vs severity",
+    "subset": "dev_30",
+    "n_both_labeled": 30,
+    "agreement": 0.8,
+    "weighted_agreement": "",
+    "cohen_kappa": 0.643
+   },
+   {
+    "methods": "rules vs llm",
+    "subset": "all_210",
+    "n_both_labeled": 184,
+    "agreement": 0.755,
+    "weighted_agreement": "",
+    "cohen_kappa": 0.591
+   },
+   {
+    "methods": "rules vs llm",
+    "subset": "representative_150",
+    "n_both_labeled": 125,
+    "agreement": 0.792,
+    "weighted_agreement": 0.779,
+    "cohen_kappa": 0.639
+   },
+   {
+    "methods": "rules vs llm",
+    "subset": "targeted_30",
+    "n_both_labeled": 30,
+    "agreement": 0.667,
+    "weighted_agreement": "",
+    "cohen_kappa": 0.312
+   },
+   {
+    "methods": "rules vs llm",
+    "subset": "dev_30",
+    "n_both_labeled": 29,
+    "agreement": 0.69,
+    "weighted_agreement": "",
+    "cohen_kappa": 0.531
+   },
+   {
+    "methods": "severity vs llm",
+    "subset": "all_210",
+    "n_both_labeled": 184,
+    "agreement": 0.484,
+    "weighted_agreement": "",
+    "cohen_kappa": 0.27
+   },
+   {
+    "methods": "severity vs llm",
+    "subset": "representative_150",
+    "n_both_labeled": 125,
+    "agreement": 0.568,
+    "weighted_agreement": 0.412,
+    "cohen_kappa": 0.322
+   },
+   {
+    "methods": "severity vs llm",
+    "subset": "targeted_30",
+    "n_both_labeled": 30,
+    "agreement": 0.133,
+    "weighted_agreement": "",
+    "cohen_kappa": 0.076
+   },
+   {
+    "methods": "severity vs llm",
+    "subset": "dev_30",
+    "n_both_labeled": 29,
+    "agreement": 0.483,
+    "weighted_agreement": "",
+    "cohen_kappa": 0.302
+   }
+  ]
+ },
+ "pilot_disagreement_categories": {
+  "all_agree": 89,
+  "disagree:rules=NB/severity=NB/llm=PB": 39,
+  "disagree:rules=PB/severity=B/llm=PB": 33,
+  "llm_not_accepted": 26,
+  "disagree:rules=PB/severity=NB/llm=PB": 17,
+  "disagree:rules=B/severity=B/llm=PB": 6
+ }
+}

@@ -1,0 +1,55 @@
+{
+  "run_id": "pilot-population-rules-severity-20261128T195912Z",
+  "started_at": "2026-11-28T19:59:12.519Z",
+  "finished_at": "2026-11-28T19:59:16.578Z",
+  "n_pairs": 15,
+  "n_contract_changes": 2318,
+  "candidate_files_sha256": {
+    "digitalocean-api-v2--2026-08--2026-09": "bb5155bb0c8b11807b5436a30e940c9ed0ad4e190233e49bf0e6b3387d3198df",
+    "digitalocean-api-v2--2026-09--2026-10": "38a229942fa6dab765a1979b8fdc8dcd9f196f368d45b0abc272bf7f8f71b34a",
+    "github-rest-2026-03-10--2026-08--2026-09": "0be6152596fd507093e4b31c57257bc11effc83c3f7fab28d137861b8dccc68a",
+    "github-rest-2026-03-10--2026-09--2026-10": "36bd30f0a643d69f25f43d9cdb564dd7022330a90889349aff4aa05c01f38b0e",
+    "netlify-api--v2.61.0--v2.62.0": "f8f87f14e93fe33f4c31667e0c94fc4995baf1e6e17c3e237d67ee67e37c25d1",
+    "netlify-api--v2.62.0--v2.63.0": "862243c4da7e0782b7db064b7da6b86e3715195873e6d0e32fdd6b2368a2b44d",
+    "netlify-api--v2.63.0--v2.63.1": "19db0e40e60ac46d1be181980337e1dd72ee4298fc56298d453dffcd0c410314",
+    "stripe-api--2026-08--2026-09": "1ff385854e17efa6df1158283e947a65b7599e8670a69695aa17da87deb2ad45",
+    "stripe-api--2026-09--2026-10": "8ddd816c5072082d4b329cc5443963fc95275b9b0440138a0e2e0ac06c396ea1",
+    "twilio-api-v2010--2.10.0--2.11.0": "3d06906b5f383c31630ffbc4462c558121736efbd58e62989206db343aa40b84",
+    "twilio-api-v2010--2.6.9--2.7.0": "63c1ad98f6b7bf2ff36cc86f475be98199ec997e803c50d314e1c8dd793a9e61",
+    "twilio-api-v2010--2.8.1--2.8.2": "ce11472d46ee1bd3ea9ca718b8b84227745277cb7ac8f874960597367da36ba5",
+    "xero-accounting--18.0.0--19.0.0": "65b1ad370de44ea5b97a1d65609e6e2b1c4b5309851ba9a1adff851c7477e77a",
+    "xero-accounting--19.1.0--20.0.0": "e1f5116c9dc4be62054cf26dc03a6a7bdc42cc0485b377c9333571b071485e20",
+    "xero-accounting--20.0.1--20.1.0": "8a0a4bdf3ccaec2c6ae8592a12b071897daca580bb6c57277916603983012135"
+  },
+  "rules": {
+    "version": "rules-v1",
+    "sha256": "86380e000e465abd11f4326e1d6af999778b6716b18019faa64a8ccf63cd923f"
+  },
+  "severity": {
+    "mapping": {
+      "ERR": "BREAKING",
+      "WARN": "POTENTIALLY_BREAKING",
+      "INFO": "NON_BREAKING"
+    },
+    "aggregation": "max_level over the change's raw findings"
+  },
+  "rules_labels": {
+    "POTENTIALLY_BREAKING": 981,
+    "NON_BREAKING": 1171,
+    "BREAKING": 166
+  },
+  "severity_labels": {
+    "NON_BREAKING": 1290,
+    "BREAKING": 939,
+    "POTENTIALLY_BREAKING": 89
+  },
+  "evidence_errors": 0,
+  "git": {
+    "commit": "13319e15c7341765a454a3a8247dbdd061116b68",
+    "branch": "feature/akanksha-change-analysis",
+    "dirty": false,
+    "dirty_files": [],
+    "available": true
+  },
+  "note": "Descriptive only; no gold labels exist for the pilot."
+}

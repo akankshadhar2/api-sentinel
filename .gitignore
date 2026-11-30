@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# Environments and secrets: never commit these
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
+
+# Course handouts (not ours to redistribute)
+COMSE6998_*.pdf
+
+# Experiment results ARE committed (graded deliverable). Only scratch runs are ignored.
+results/_scratch/
+
+# Real-dataset spec cache: large vendor specs are NOT committed. They are re-fetched at pinned commit
+# SHAs and verified against the SHA-256 checksums in each provenance manifest.
+data/real/**/specs/

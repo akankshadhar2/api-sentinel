@@ -1,0 +1,340 @@
+{
+  "experiment_id": "change-analysis-llm-impact-dev-openai-20261124T060608Z-2615a2da",
+  "name": "change-analysis-llm-impact-dev-openai",
+  "description": "LLM impact reasoner (prompt impact_reasoning/v1, OpenAI) on dev records.",
+  "status": "completed",
+  "reproduced_from": null,
+  "config_sha256": "2615a2daaf7a85743b65e3837162b160eafb310af236ea87ee4e132bcab4c8c8",
+  "seed": 13,
+  "dataset": {
+    "name": "real-pilot",
+    "version": "v0.1",
+    "split": "dev",
+    "path": "data/analysis/pilot_v0.1/dev.jsonl",
+    "sha256": "e21aa32c770792506e1d6420608f8ba041fcb2ce0c953de2f89930c8ec9a1df0",
+    "num_examples": 4,
+    "total_examples_in_split": 30
+  },
+  "method": {
+    "type": "llm_impact",
+    "output_schema_version": "impact-output-1",
+    "evidence_mode": "full",
+    "output_schema_example": {
+      "type": "object",
+      "properties": {
+        "what_changed": {
+          "type": "object",
+          "properties": {
+            "statement": {
+              "type": "string"
+            },
+            "evidence_references": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "<evidence ids of each record>"
+                ]
+              }
+            }
+          },
+          "required": [
+            "statement",
+            "evidence_references"
+          ],
+          "additionalProperties": false
+        },
+        "affected_clients": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "client_profile": {
+                "type": "string"
+              },
+              "evidence_basis": {
+                "type": "string",
+                "enum": [
+                  "direct_specification_evidence",
+                  "inferred_client_impact"
+                ]
+              }
+            },
+            "required": [
+              "client_profile",
+              "evidence_basis"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "failing_behaviors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "previously_valid_behavior": {
+                "type": "string"
+              },
+              "failure_mode": {
+                "type": "string"
+              },
+              "why": {
+                "type": "string"
+              },
+              "evidence_basis": {
+                "type": "string",
+                "enum": [
+                  "direct_specification_evidence",
+                  "inferred_client_impact"
+                ]
+              },
+              "likelihood": {
+                "type": "string",
+                "enum": [
+                  "affects_all_clients_using_it",
+                  "depends_on_client_behavior",
+                  "unlikely"
+                ]
+              },
+              "evidence_references": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "<evidence ids of each record>"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "previously_valid_behavior",
+              "failure_mode",
+              "why",
+              "evidence_basis",
+              "likelihood",
+              "evidence_references"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "direct_evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "statement": {
+                "type": "string"
+              },
+              "evidence_references": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "<evidence ids of each record>"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "statement",
+              "evidence_references"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "inferred_impact": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "statement": {
+                "type": "string"
+              },
+              "assumptions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "evidence_references": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "<evidence ids of each record>"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "statement",
+              "assumptions",
+              "evidence_references"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "missing_context": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "compatibility_assessment": {
+          "type": "string",
+          "enum": [
+            "BREAKING",
+            "POTENTIALLY_BREAKING",
+            "NON_BREAKING"
+          ]
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "required": [
+        "what_changed",
+        "affected_clients",
+        "failing_behaviors",
+        "direct_evidence",
+        "inferred_impact",
+        "assumptions",
+        "missing_context",
+        "compatibility_assessment",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "input_fields": "analysis.records.LLM_INPUT_FIELDS (no gold, dispositions, severity or rule IDs)"
+  },
+  "model": {
+    "provider": "openai",
+    "requested_model": "gpt-4.1",
+    "response_models": [
+      "gpt-4.1-2025-04-14"
+    ],
+    "settings": {
+      "max_tokens": 8192,
+      "effort": null,
+      "temperature": null,
+      "fallbacks": null,
+      "max_retries": 2,
+      "timeout_s": 180
+    }
+  },
+  "prompt": {
+    "template": "impact_reasoning",
+    "version": "v1",
+    "path": "src/api_sentinel/prompts/impact_reasoning/v1.yaml",
+    "sha256": "5f07b5f0b9bb3407e3f3aad49e418e01acda8aa73402aa23f6f2b47431b2084f",
+    "system": "You are an expert in HTTP API design and backward compatibility. You explain the client impact of one change\nbetween two versions of an OpenAPI specification. You separate what the specification evidence directly shows\nfrom what you infer about clients, and you never present an inference as a fact.\n",
+    "user": "Analyze the client impact of the API change below. Answer these questions:\n1. What changed? (\"what_changed\", citing specification evidence)\n2. Which existing clients may be affected? (\"affected_clients\": describe client profiles, e.g. \"clients that\n   deserialize status into a closed enum\"; mark each as direct_specification_evidence or inferred_client_impact)\n3. What previously valid client behavior could fail? (\"failing_behaviors\")\n4. Why would the failure occur? (\"failing_behaviors[].why\")\n5. What evidence supports the conclusion? (\"direct_evidence\": statements that the cited evidence shows directly)\n6. What assumptions or missing context affect the conclusion? (\"inferred_impact\" with its assumptions,\n   \"assumptions\", \"missing_context\")\n\n## Rules\n- Use ONLY the evidence in the change JSON. Do not invent client behavior, usage data, server behavior or\n  specification content. List what you would need but do not have in \"missing_context\".\n- Direct evidence = what the cited base/revision/difference items show. Inferred impact = anything about clients.\n  Every inferred impact must state its assumptions.\n- \"likelihood\" of a failing behavior:\n  affects_all_clients_using_it  only when every base-conforming client using that element fails, shown by direct\n                                specification evidence (e.g. a new required request property);\n  depends_on_client_behavior    when only clients written in a particular way fail (e.g. exhaustive enum switch);\n  unlikely                      when no base-conforming client should fail.\n  Do NOT assume a potentially breaking change breaks every client.\n- \"compatibility_assessment\" ($labels) must agree with the failing behaviors: BREAKING needs at least one behavior\n  that affects all clients using the element; POTENTIALLY_BREAKING must not claim that; NON_BREAKING allows only\n  \"unlikely\" failing behaviors (or none).\n- Standard assumptions you may use and must name: A1 clients send only what the base spec defines; A2 they ignore\n  unknown response properties; A3 they do not assume optional response properties are present; A4 they may use\n  closed enums and exhaustive response-code handling.\n- Every \"evidence_references\" list may contain only these IDs: $evidence_ids. Cite at least one specification\n  item (base.*, revision.*, difference) for what changed and for each direct-evidence statement when any is\n  present. \"change.description\" is the diff tool's wording, not specification text.\n- Return only the JSON object required by the output schema.\n\n## Change (JSON)\n$change_json\n"
+  },
+  "git": {
+    "commit": "675a0c5c09ed4e8d5262cb3a9be4a3246c827599",
+    "branch": "feature/akanksha-change-analysis",
+    "dirty": true,
+    "dirty_files": [
+      ".env.example",
+      "docs/CHANGE_ANALYSIS.md",
+      "docs/CHANGE_ANALYSIS_RULES.md",
+      "docs/SAMPLING_METHODOLOGY.md",
+      "docs/reproducibility.md",
+      "experiments/configs/change_analysis_llm_compat_eval.yaml",
+      "experiments/configs/change_analysis_llm_impact_eval.yaml",
+      "experiments/configs/change_analysis_rules_eval.yaml",
+      "pyproject.toml",
+      "requirements.txt",
+      "src/api_sentinel/analysis/cli.py",
+      "src/api_sentinel/analysis/evaluation.py",
+      "src/api_sentinel/analysis/predictors.py",
+      "src/api_sentinel/analysis/rules.py",
+      "src/api_sentinel/experiments/cli.py",
+      "src/api_sentinel/experiments/config.py",
+      "src/api_sentinel/experiments/llm.py",
+      "src/api_sentinel/experiments/metrics.py",
+      "src/api_sentinel/experiments/predictors.py",
+      "src/api_sentinel/experiments/provenance.py",
+      "src/api_sentinel/experiments/runner.py",
+      "tests/test_change_analysis.py",
+      "docs/EXPERIMENT_METHODOLOGY.md",
+      "docs/METHODOLOGY_FREEZE.md",
+      "docs/RESEARCH_QUALITY_AUDIT.md",
+      "experiments/configs/change_analysis_ablation_eval.yaml",
+      "experiments/configs/change_analysis_ablation_offline.yaml",
+      "experiments/configs/change_analysis_hybrid_eval.yaml",
+      "experiments/configs/change_analysis_hybrid_offline.yaml",
+      "experiments/configs/change_analysis_llm_ablation_dev_openai.yaml",
+      "experiments/configs/change_analysis_llm_compat_dev_openai.yaml",
+      "experiments/configs/change_analysis_llm_hybrid_dev_openai.yaml",
+      "experiments/configs/change_analysis_llm_impact_dev_openai.yaml",
+      "experiments/configs/change_analysis_severity_dev.yaml",
+      "experiments/configs/change_analysis_severity_eval.yaml",
+      "experiments/primary_comparisons.yaml",
+      "scripts/experiments/",
+      "src/api_sentinel/analysis/baselines.py",
+      "src/api_sentinel/experiments/compare.py",
+      "src/api_sentinel/experiments/inspect_run.py",
+      "src/api_sentinel/experiments/survey.py",
+      "tests/test_evaluation_pipeline.py",
+      "tests/test_openai_provider.py",
+      "tests/test_survey_statistics.py"
+    ],
+    "available": true
+  },
+  "environment": {
+    "python": "3.13.7",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "packages": {
+      "api-sentinel": "0.1.0",
+      "anthropic": "2.10.0",
+      "openai": "3.58.0",
+      "pyyaml": "6.0.3"
+    }
+  },
+  "timing": {
+    "started_at": "2026-11-24T06:06:08.060Z",
+    "completed_at": "2026-11-24T06:06:25.287Z",
+    "duration_s": 17.226962
+  },
+  "usage": {
+    "n_examples": 4,
+    "n_model_calls": 4,
+    "n_errors": 2,
+    "n_fallbacks": 0,
+    "response_models": [
+      "gpt-4.1-2025-04-14"
+    ],
+    "tokens": {
+      "input": 8684,
+      "output": 1942,
+      "cache_read_input": 0,
+      "cache_creation_input": null
+    },
+    "latency_s": {
+      "total": 17.20125608239323,
+      "mean": 4.300314020598307,
+      "p50": 3.892770166043192,
+      "p95": 4.923334124963731,
+      "max": 4.923334124963731,
+      "note": "per-example wall-clock time of predict(), including SDK retries"
+    }
+  },
+  "metrics": {
+    "n": 4,
+    "n_abstained": 2
+  },
+  "error": null,
+  "termination": null
+}

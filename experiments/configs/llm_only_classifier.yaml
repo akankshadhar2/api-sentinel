@@ -1,0 +1,35 @@
+# LLM-only baseline: Claude labels each change from its description alone.
+# Requires ANTHROPIC_API_KEY in .env. This makes paid API calls: one request per example.
+experiment:
+  name: llm-only-classifier
+  description: Zero-shot classification of normalized change records (prompt classify_breaking/v1).
+  seed: 13
+  max_consecutive_errors: 5   # stop after this many API failures / invalid responses in a row
+
+dataset:
+  name: sample
+  version: v0.1
+  split: test
+
+method:
+  type: llm_classifier
+  labels: [BREAKING, POTENTIALLY_BREAKING, NON_BREAKING]
+  positive_label: BREAKING
+
+model:
+  provider: anthropic
+  name: claude-opus-5-5
+  max_tokens: 4096
+  effort: medium        # low | medium | high | xhigh | max; varying this is an ablation
+  temperature: null     # not accepted by current Claude models; recorded for completeness
+  fallbacks: default    # server-side refusal fallback; set to null to forbid any other model
+  max_retries: 2
+  timeout_s: 120
+
+prompt:
+  template: classify_breaking
+  version: v1
+
+evaluation:
+  bootstrap_samples: 1000
+  confidence: 0.95

@@ -1,0 +1,202 @@
+{
+  "experiment_id": "change-analysis-llm-compat-dev-openai-20261124T060520Z-147bc3a9",
+  "name": "change-analysis-llm-compat-dev-openai",
+  "description": "LLM-only compatibility classifier (prompt compatibility_classification/v1, OpenAI) on dev records.",
+  "status": "completed",
+  "reproduced_from": null,
+  "config_sha256": "147bc3a9b3deaad4f293af153560d9eb1bedb0d82d0b58e4466066e2c126ca3c",
+  "seed": 13,
+  "dataset": {
+    "name": "real-pilot",
+    "version": "v0.1",
+    "split": "dev",
+    "path": "data/analysis/pilot_v0.1/dev.jsonl",
+    "sha256": "e21aa32c770792506e1d6420608f8ba041fcb2ce0c953de2f89930c8ec9a1df0",
+    "num_examples": 4,
+    "total_examples_in_split": 30
+  },
+  "method": {
+    "type": "llm_compatibility",
+    "output_schema_version": "compatibility-output-1",
+    "evidence_mode": "full",
+    "output_schema_example": {
+      "type": "object",
+      "properties": {
+        "prediction": {
+          "type": "string",
+          "enum": [
+            "BREAKING",
+            "POTENTIALLY_BREAKING",
+            "NON_BREAKING"
+          ]
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "evidence_references": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "<evidence ids of each record>"
+            ]
+          }
+        },
+        "affected_client_behavior": {
+          "type": "string"
+        },
+        "potential_failure_mode": {
+          "type": "string"
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "uncertainty": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "required": [
+        "prediction",
+        "rationale",
+        "evidence_references",
+        "affected_client_behavior",
+        "potential_failure_mode",
+        "assumptions",
+        "uncertainty",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "input_fields": "analysis.records.LLM_INPUT_FIELDS (no gold, dispositions, severity or rule IDs)"
+  },
+  "model": {
+    "provider": "openai",
+    "requested_model": "gpt-4.1",
+    "response_models": [
+      "gpt-4.1-2025-04-14"
+    ],
+    "settings": {
+      "max_tokens": 8192,
+      "effort": null,
+      "temperature": null,
+      "fallbacks": null,
+      "max_retries": 2,
+      "timeout_s": 180
+    }
+  },
+  "prompt": {
+    "template": "compatibility_classification",
+    "version": "v1",
+    "path": "src/api_sentinel/prompts/compatibility_classification/v1.yaml",
+    "sha256": "7346fd67b37399000c5bd45cc06e40b6149c3ca9922df16e96323ff80f6cd192",
+    "system": "You are an expert in HTTP API design and backward compatibility. You judge whether one change between two\nversions of an OpenAPI specification can break existing clients that were written correctly against the OLD\n(base) version. You reason only from the evidence you are given and you say clearly what you do not know.\n",
+    "user": "Classify the API change below.\n\n## Labels (choose exactly one: $labels)\n- BREAKING: some client that follows the base contract WILL fail or violate the revised contract, with no\n  assumption beyond the standard ones below. Examples: endpoint removed; new required request parameter or\n  property; request enum value removed; request constraint tightened; incompatible type change; a response\n  property the base contract REQUIRED removed; security requirement or scope added.\n- POTENTIALLY_BREAKING: failure depends on how a client is written or used, and the specification does not\n  settle it. Examples: new RESPONSE enum value; new response status code; response property became optional or\n  nullable; optional response property removed; allOf/anyOf/oneOf restructuring whose effect depends on the\n  deserializer.\n- NON_BREAKING: every base-conforming client keeps working under the standard assumptions. Examples: new\n  endpoint; new optional request parameter or property; new response property; request constraint relaxed;\n  request enum value added.\n\nTo separate BREAKING from POTENTIALLY_BREAKING ask: is there a concrete request or response, valid under the\nbase spec, that the revision rejects or that a base-conforming client must mishandle WITHOUT assuming a specific\nclient implementation? If yes: BREAKING. If failure needs a particular (even common) client behavior such as an\nexhaustive switch or strict deserialization: POTENTIALLY_BREAKING. Direction matters: the same edit can differ\nbetween a request and a response.\n\n## Standard client assumptions (state any other assumption you rely on)\nA1 the client sends only what the base spec defines; A2 it ignores unknown response properties; A3 it does not\nassume an optional response property is present; A4 it MAY use closed enums and exhaustive handling of response\ncodes and enum values.\n\n## Rules\n- Use ONLY the evidence in the change JSON. Do not invent client behavior, usage data, server behavior or\n  specification content that is not shown. If something you need is missing (see \"missing\" and evidence items\n  with status not_found / not_located / ambiguous), say so in \"uncertainty\" and lower \"confidence\".\n- \"evidence_references\" must list the IDs of the evidence items that support your answer, chosen only from:\n  $evidence_ids. Cite at least one specification item (base.*, revision.*, difference) when any is present.\n  \"change.description\" is the diff tool's wording, not specification text.\n- \"affected_client_behavior\": the concrete client behavior that is (or is not) affected. \"potential_failure_mode\":\n  what would go wrong, or \"none\". \"assumptions\": every assumption you used (e.g. \"A4\"). \"uncertainty\": what is\n  unknown and how it could change the label.\n- Return only the JSON object required by the output schema.\n\n## Change (JSON)\n$change_json\n"
+  },
+  "git": {
+    "commit": "675a0c5c09ed4e8d5262cb3a9be4a3246c827599",
+    "branch": "feature/akanksha-change-analysis",
+    "dirty": true,
+    "dirty_files": [
+      ".env.example",
+      "docs/CHANGE_ANALYSIS.md",
+      "docs/CHANGE_ANALYSIS_RULES.md",
+      "docs/SAMPLING_METHODOLOGY.md",
+      "docs/reproducibility.md",
+      "experiments/configs/change_analysis_llm_compat_eval.yaml",
+      "experiments/configs/change_analysis_llm_impact_eval.yaml",
+      "experiments/configs/change_analysis_rules_eval.yaml",
+      "pyproject.toml",
+      "requirements.txt",
+      "src/api_sentinel/analysis/cli.py",
+      "src/api_sentinel/analysis/evaluation.py",
+      "src/api_sentinel/analysis/predictors.py",
+      "src/api_sentinel/analysis/rules.py",
+      "src/api_sentinel/experiments/cli.py",
+      "src/api_sentinel/experiments/config.py",
+      "src/api_sentinel/experiments/llm.py",
+      "src/api_sentinel/experiments/metrics.py",
+      "src/api_sentinel/experiments/predictors.py",
+      "src/api_sentinel/experiments/provenance.py",
+      "src/api_sentinel/experiments/runner.py",
+      "tests/test_change_analysis.py",
+      "docs/EXPERIMENT_METHODOLOGY.md",
+      "docs/METHODOLOGY_FREEZE.md",
+      "docs/RESEARCH_QUALITY_AUDIT.md",
+      "experiments/configs/change_analysis_ablation_eval.yaml",
+      "experiments/configs/change_analysis_ablation_offline.yaml",
+      "experiments/configs/change_analysis_hybrid_eval.yaml",
+      "experiments/configs/change_analysis_hybrid_offline.yaml",
+      "experiments/configs/change_analysis_llm_ablation_dev_openai.yaml",
+      "experiments/configs/change_analysis_llm_compat_dev_openai.yaml",
+      "experiments/configs/change_analysis_llm_hybrid_dev_openai.yaml",
+      "experiments/configs/change_analysis_llm_impact_dev_openai.yaml",
+      "experiments/configs/change_analysis_severity_dev.yaml",
+      "experiments/configs/change_analysis_severity_eval.yaml",
+      "experiments/primary_comparisons.yaml",
+      "scripts/experiments/",
+      "src/api_sentinel/analysis/baselines.py",
+      "src/api_sentinel/experiments/compare.py",
+      "src/api_sentinel/experiments/inspect_run.py",
+      "src/api_sentinel/experiments/survey.py",
+      "tests/test_evaluation_pipeline.py",
+      "tests/test_openai_provider.py",
+      "tests/test_survey_statistics.py"
+    ],
+    "available": true
+  },
+  "environment": {
+    "python": "3.13.7",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "packages": {
+      "api-sentinel": "0.1.0",
+      "anthropic": "2.10.0",
+      "openai": "3.58.0",
+      "pyyaml": "6.0.3"
+    }
+  },
+  "timing": {
+    "started_at": "2026-11-24T06:05:20.819Z",
+    "completed_at": "2026-11-24T06:05:31.205Z",
+    "duration_s": 10.385741
+  },
+  "usage": {
+    "n_examples": 4,
+    "n_model_calls": 4,
+    "n_errors": 0,
+    "n_fallbacks": 0,
+    "response_models": [
+      "gpt-4.1-2025-04-14"
+    ],
+    "tokens": {
+      "input": 7715,
+      "output": 921,
+      "cache_read_input": 0,
+      "cache_creation_input": null
+    },
+    "latency_s": {
+      "total": 10.36134070949629,
+      "mean": 2.5903351773740724,
+      "p50": 2.495766583364457,
+      "p95": 3.269116791896522,
+      "max": 3.269116791896522,
+      "note": "per-example wall-clock time of predict(), including SDK retries"
+    }
+  },
+  "metrics": {
+    "n": 4,
+    "n_abstained": 0
+  },
+  "error": null,
+  "termination": null
+}

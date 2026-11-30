@@ -1,0 +1,32 @@
+case_id: users-create-phone-required
+title: Required request property added
+description: POST /users now requires `phone` in the request body; V1 request bodies are rejected with 422.
+changes:
+  - seeded_regression: true
+    record:
+      change_id: users-create-phone-required#c1
+      pair_id: users-create-phone-required
+      source: oasdiff
+      rule_id: new-required-request-property
+      operation: {method: POST, path: /users, operation_id: createUser}
+      location: {section: requestBody, media_type: application/json, json_pointer: /properties/phone}
+      change_type: required_property_added
+      direction: request
+      before: null
+      after: {name: phone, type: string, required: true}
+      message: "added the new required request property `phone`"
+      tool_severity: ERR
+      gold_label: BREAKING
+reference_tests:
+  - expected_outcome: CONFIRMED_REGRESSION
+    test:
+      test_id: ref-users-create-phone-required-1
+      change_id: users-create-phone-required#c1
+      category: compatibility
+      title: Creating a user with a V1 body
+      rationale: V1 clients send only name and email.
+      request: {method: POST, path: /users, body: {name: Carol, email: carol@example.com}}
+      assertions:
+        - {kind: status_equals, value: 201}
+        - {kind: field_type, pointer: /id, type: integer}
+      predicted_v2: {outcome: fail, failing_assertions: [0, 1], explanation: phone now required}

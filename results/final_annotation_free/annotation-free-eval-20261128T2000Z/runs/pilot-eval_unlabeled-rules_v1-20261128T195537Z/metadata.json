@@ -1,0 +1,47 @@
+{
+  "run_id": "pilot-eval_unlabeled-rules_v1-20261128T195537Z",
+  "status": "completed",
+  "started_at": "2026-11-28T19:55:37.419Z",
+  "finished_at": "2026-11-28T19:55:37.432Z",
+  "elapsed_s": 0.0,
+  "records_file": "data/analysis/pilot_v0.1/eval_unlabeled.jsonl",
+  "records_sha256": "863ab51ba97b8776638d36c7558b062159102c0649e782ffb43361c866da8dad",
+  "n_records": 180,
+  "limit": null,
+  "seed": 13,
+  "method": {
+    "type": "structured_rules",
+    "ruleset_version": "rules-v1",
+    "ruleset_sha256": "86380e000e465abd11f4326e1d6af999778b6716b18019faa64a8ccf63cd923f",
+    "n_rules": 55,
+    "uses_oasdiff_severity": false,
+    "rules_doc": "docs/CHANGE_ANALYSIS_RULES.md"
+  },
+  "prompt": null,
+  "model_requested": null,
+  "models_answered": [],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  },
+  "n_predicted": 180,
+  "error_kinds": {},
+  "git": {
+    "commit": "13319e15c7341765a454a3a8247dbdd061116b68",
+    "branch": "feature/akanksha-change-analysis",
+    "dirty": false,
+    "dirty_files": [],
+    "available": true
+  },
+  "environment": {
+    "python": "3.13.7",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "packages": {
+      "api-sentinel": "0.1.0",
+      "anthropic": "2.10.0",
+      "openai": "3.58.0",
+      "pyyaml": "6.0.3"
+    }
+  },
+  "note": "Run by code/run_predictor.py (annotation-free evaluation); no gold labels, no metrics here."
+}

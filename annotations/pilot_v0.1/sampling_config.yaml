@@ -1,0 +1,49 @@
+# Annotation sampler + semantic-change audit configuration for real-pilot v0.1.
+# Same dataset files + this config + this seed => identical output files (see sampling_manifest.json).
+#   PYTHONPATH=src python -m api_sentinel.dataset sample --root data/real/pilot/v0.1
+#   PYTHONPATH=src python -m api_sentinel.dataset audit  --root data/real/pilot/v0.1
+seed: 20261120
+
+representative:
+  n: 150
+  design_note: >-
+    API-BALANCED stratified sample (not self-weighting; unweighted results are not population-representative,
+    design-weighted estimates refer to the 2,318-record pool). Equal allocation per API identity, capped at the identity's size, with the excess redistributed
+    equally (water-filling). Within an identity: allocation to pairs proportional to size, minimum 1
+    per pair. Within a pair: explicit strata = oasdiff severity (hidden from annotators), proportional
+    with minimum 1 per non-empty stratum. Implicit stratification by change type, then direction and
+    rule, via a fractional-interval systematic sample with a seeded random start. Inclusion probability
+    = n_h/N_h; design weight = N_h/n_h.
+
+targeted:
+  n: 30
+  # Priority order. Drawn only from records NOT in the representative sample; round-robin across
+  # identities and, within an identity, across pairs (seeded order).
+  categories:
+    - {name: owner_disagrees_with_oasdiff_shared_schema, review_reason: owner_disagrees_with_oasdiff_shared_schema, quota: 1}
+    - {name: ambiguous_resolution, review_reason: ambiguous_resolution, quota: 6}
+    - {name: location_not_resolved_in_specs, review_reason: location_not_resolved_in_specs, quota: 6}
+    - {name: change_type_not_inferable, review_reason: change_type_not_inferable, quota: 6}
+    - {name: possible_shared_fanout_unverified, review_reason: possible_shared_fanout_unverified, quota: 6}
+    - {name: large_shared_fanout, min_affected_operations: 50, quota: 5}
+  # Used only if the categories above cannot fill n.
+  fallback: {name: other_flagged, needs_manual_review: true}
+
+calibration:
+  n: 10        # practice rows for both annotators, from records NOT in the 180; never gold, excluded from kappa
+
+double_annotation:
+  n: 30
+  from_representative_per_api: 4   # 6 identities x 4 = 24
+  from_targeted: 6                 # round-robin over targeted categories
+  annotators: [annotator_A, annotator_B]   # placeholders; map to real people outside the data files
+
+audit:
+  output_dir: data/real/pilot/v0.1/audit
+  fanout_bins: [[2, 5], [6, 20], [21, 100], [101, 1000000]]
+  per_fanout_bin: 3
+  per_review_reason: 3
+  multi_raw_grouped: 6
+  not_grouped: 8
+  ambiguous_before_after: 8
+  ordinary_random: 10

@@ -1,0 +1,28 @@
+# Same pipeline as llm_only_classifier.yaml, but with the deterministic offline `fake`
+# provider: no API key, no cost, no network. Use it to check that the pipeline works end to end.
+# Its labels are effectively random and are NOT a result.
+experiment:
+  name: llm-only-classifier-offline
+  description: Pipeline smoke test with the fake LLM provider.
+  seed: 13
+
+dataset:
+  name: sample
+  version: v0.1
+  split: test
+
+method:
+  type: llm_classifier
+
+model:
+  provider: fake
+  name: offline
+  temperature: null
+  fallbacks: null
+
+prompt:
+  template: classify_breaking
+  version: v1
+
+output:
+  results_dir: results/_scratch

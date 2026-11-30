@@ -1,0 +1,99 @@
+{
+  "experiment_id": "change-analysis-rules-dev-20261124T052140Z-ab17b4d4",
+  "name": "change-analysis-rules-dev",
+  "description": "Structured rule baseline on 30 dev records (10 calibration + 20 outside the annotation sample).",
+  "status": "completed",
+  "reproduced_from": null,
+  "config_sha256": "ab17b4d4e66cb146ea113be1cb6a217346307012c20e9c46f6fe3735d99b0216",
+  "seed": 13,
+  "dataset": {
+    "name": "real-pilot",
+    "version": "v0.1",
+    "split": "dev",
+    "path": "data/analysis/pilot_v0.1/dev.jsonl",
+    "sha256": "e21aa32c770792506e1d6420608f8ba041fcb2ce0c953de2f89930c8ec9a1df0",
+    "num_examples": 30,
+    "total_examples_in_split": 30
+  },
+  "method": {
+    "type": "structured_rules",
+    "ruleset_version": "rules-v1",
+    "ruleset_sha256": "86380e000e465abd11f4326e1d6af999778b6716b18019faa64a8ccf63cd923f",
+    "n_rules": 55,
+    "uses_oasdiff_severity": false,
+    "rules_doc": "docs/CHANGE_ANALYSIS_RULES.md"
+  },
+  "model": null,
+  "prompt": null,
+  "git": {
+    "commit": "675a0c5c09ed4e8d5262cb3a9be4a3246c827599",
+    "branch": "feature/akanksha-change-analysis",
+    "dirty": true,
+    "dirty_files": [
+      "experiments/configs/change_analysis_llm_compat_eval.yaml",
+      "experiments/configs/change_analysis_llm_impact_eval.yaml",
+      "experiments/configs/change_analysis_rules_eval.yaml",
+      "src/api_sentinel/analysis/cli.py",
+      "src/api_sentinel/analysis/evaluation.py",
+      "src/api_sentinel/analysis/predictors.py",
+      "src/api_sentinel/experiments/cli.py",
+      "src/api_sentinel/experiments/config.py",
+      "src/api_sentinel/experiments/metrics.py",
+      "src/api_sentinel/experiments/predictors.py",
+      "src/api_sentinel/experiments/runner.py",
+      "tests/test_change_analysis.py",
+      "experiments/configs/change_analysis_ablation_eval.yaml",
+      "experiments/configs/change_analysis_ablation_offline.yaml",
+      "experiments/configs/change_analysis_hybrid_eval.yaml",
+      "experiments/configs/change_analysis_hybrid_offline.yaml",
+      "experiments/configs/change_analysis_severity_dev.yaml",
+      "experiments/configs/change_analysis_severity_eval.yaml",
+      "scripts/experiments/",
+      "src/api_sentinel/analysis/baselines.py",
+      "src/api_sentinel/experiments/compare.py",
+      "tests/test_evaluation_pipeline.py"
+    ],
+    "available": true
+  },
+  "environment": {
+    "python": "3.13.7",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "packages": {
+      "api-sentinel": "0.1.0",
+      "anthropic": "2.10.0",
+      "pyyaml": "6.0.3"
+    }
+  },
+  "timing": {
+    "started_at": "2026-11-24T05:21:40.048Z",
+    "completed_at": "2026-11-24T05:21:40.074Z",
+    "duration_s": 0.026037
+  },
+  "usage": {
+    "n_examples": 30,
+    "n_model_calls": 0,
+    "n_errors": 0,
+    "n_fallbacks": 0,
+    "response_models": [],
+    "tokens": {
+      "input": null,
+      "output": null,
+      "cache_read_input": null,
+      "cache_creation_input": null
+    },
+    "latency_s": {
+      "total": 0.0005896263755857944,
+      "mean": 1.965421251952648e-05,
+      "p50": 1.6916077584028244e-05,
+      "p95": 3.308383747935295e-05,
+      "max": 5.679205060005188e-05,
+      "note": "per-example wall-clock time of predict(), including SDK retries"
+    }
+  },
+  "metrics": {
+    "n": 30,
+    "n_abstained": 0
+  },
+  "error": null,
+  "termination": null
+}

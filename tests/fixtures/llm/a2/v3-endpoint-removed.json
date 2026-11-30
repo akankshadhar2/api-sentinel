@@ -1,0 +1,25 @@
+{
+ "_note": "Recorded LIVE output (not fabricated) from `analyze --llm impact`; used only to check the unchanged validator deterministically. See docs/METHODOLOGY_FREEZE.md amendment A2.",
+ "fixture": "endpoint-removed",
+ "prompt": "impact_reasoning/v3",
+ "prompt_sha256": "fbc41a19e3fe1f9523db891186f828e956caa21ff7ea9dc797dd43403c5ca81b",
+ "model": "gpt-4.1-2025-04-14",
+ "request_id": "req_6db48e20c9c54cff849e637c5aa9d9ba",
+ "status": "accepted",
+ "validation_errors": [],
+ "evidence_ids": [
+  "change.description",
+  "operations.affected",
+  "base.element",
+  "revision.element",
+  "difference",
+  "base.operation"
+ ],
+ "spec_evidence_ids": [
+  "base.element",
+  "revision.element",
+  "difference",
+  "base.operation"
+ ],
+ "raw_output": "{\"what_changed\":{\"statement\":\"The GET /pets/{petId} operation was present in the base specification and has been entirely removed in the revision, with no sign of deprecation or replacement.\",\"evidence_references\":[\"base.element\",\"revision.element\",\"difference\",\"base.operation\"]},\"affected_clients\":[{\"client_profile\":\"Clients that invoke GET /pets/{petId} expecting it to be supported, according to the base specification.\",\"evidence_basis\":\"direct_specification_evidence\"}],\"failing_behaviors\":[{\"previously_valid_behavior\":\"Making a GET request to /pets/{petId} to retrieve pet information.\",\"failure_mode\":\"Request is no longer supported by the contract: operation is not defined.\",\"why\":\"The operation is absent from the revised specification, so any such request is no longer conforming, per the API contract.\",\"evidence_basis\":\"direct_specification_evidence\",\"likelihood\":\"affects_all_clients_using_it\",\"evidence_references\":[\"base.element\",\"revision.element\",\"difference\",\"base.operation\"]}],\"direct_evidence\":[{\"statement\":\"The GET /pets/{petId} operation existed in the base specification and is entirely absent from the revision, indicating contract-level removal.\",\"evidence_references\":[\"base.element\",\"revision.element\",\"difference\",\"base.operation\"]}],\"inferred_impact\":[{\"statement\":\"Clients that rely on the GET /pets/{petId} operation for required workflows may have degraded or broken functionality if no alternative operation is provided by the API.\",\"assumptions\":[\"The operation was necessary for certain client workflows or user actions.\",\"Clients have no fallback or alternative path defined in the new specification.\"],\"evidence_references\":[\"base.element\",\"revision.element\",\"difference\"]},{\"statement\":\"How the removal manifests at runtime (e.g., 404 Not Found or other HTTP status codes) is unknown, as this is not established by the specification difference alone.\",\"assumptions\":[\"The actual server implementation matches the revised specification.\"],\"evidence_references\":[\"difference\",\"revision.element\"]}],\"assumptions\":[],\"missing_context\":[\"Actual server error codes or behaviors provided in response to requests for the removed path.\",\"Whether there is a replacement or alternative operation elsewhere in the API.\",\"Whether clients are notified by other means, e.g., out-of-band, about the removal.\"],\"compatibility_assessment\":\"BREAKING\",\"confidence\":\"high\"}"
+}

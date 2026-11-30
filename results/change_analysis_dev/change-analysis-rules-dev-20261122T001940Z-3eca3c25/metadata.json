@@ -1,0 +1,116 @@
+{
+  "experiment_id": "change-analysis-rules-dev-20261122T001940Z-3eca3c25",
+  "name": "change-analysis-rules-dev",
+  "description": "Structured rule baseline on 30 dev records (10 calibration + 20 outside the annotation sample).",
+  "status": "completed",
+  "reproduced_from": null,
+  "config_sha256": "3eca3c254cdaa8057e9f9fe3b748060ee1f34a6a366934a5e0629ca927786e93",
+  "seed": 13,
+  "dataset": {
+    "name": "real-pilot",
+    "version": "v0.1",
+    "split": "dev",
+    "path": "data/analysis/pilot_v0.1/dev.jsonl",
+    "sha256": "e21aa32c770792506e1d6420608f8ba041fcb2ce0c953de2f89930c8ec9a1df0",
+    "num_examples": 30,
+    "total_examples_in_split": 30
+  },
+  "method": {
+    "type": "structured_rules",
+    "ruleset_version": "rules-v1",
+    "ruleset_sha256": "86380e000e465abd11f4326e1d6af999778b6716b18019faa64a8ccf63cd923f",
+    "n_rules": 55,
+    "uses_oasdiff_severity": false,
+    "rules_doc": "docs/CHANGE_ANALYSIS_RULES.md"
+  },
+  "model": null,
+  "prompt": null,
+  "git": {
+    "commit": "5674fc95b18b5d0b77c4a7830b50d4d4545fbc5b",
+    "branch": "feature/akanksha-change-analysis",
+    "dirty": true,
+    "dirty_files": [
+      "gitignore",
+      "docs/OASDIFF.md",
+      "docs/SCHEMAS.md",
+      "src/api_sentinel/experiments/config.py",
+      "src/api_sentinel/experiments/dataset.py",
+      "src/api_sentinel/experiments/error_analysis.py",
+      "src/api_sentinel/experiments/llm.py",
+      "src/api_sentinel/experiments/metrics.py",
+      "src/api_sentinel/experiments/predictors.py",
+      "src/api_sentinel/experiments/prompts.py",
+      "src/api_sentinel/experiments/runner.py",
+      "annotations/",
+      "data/analysis/",
+      "data/real/",
+      "docs/ANNOTATION_GUIDELINES.md",
+      "docs/CHANGE_ANALYSIS_RULES.md",
+      "docs/DATASET_RESEARCH.md",
+      "docs/EVIDENCE_REVIEW.md",
+      "docs/PILOT_REPORT.md",
+      "docs/SAMPLING_METHODOLOGY.md",
+      "docs/SEMANTIC_CHANGE_AUDIT.md",
+      "experiments/configs/change_analysis_llm_compat_dev.yaml",
+      "experiments/configs/change_analysis_llm_compat_eval.yaml",
+      "experiments/configs/change_analysis_llm_compat_offline.yaml",
+      "experiments/configs/change_analysis_llm_impact_dev.yaml",
+      "experiments/configs/change_analysis_llm_impact_eval.yaml",
+      "experiments/configs/change_analysis_llm_impact_offline.yaml",
+      "experiments/configs/change_analysis_rules_dev.yaml",
+      "experiments/configs/change_analysis_rules_eval.yaml",
+      "scripts/",
+      "src/api_sentinel/analysis/",
+      "src/api_sentinel/dataset/",
+      "src/api_sentinel/prompts/compatibility_classification/",
+      "src/api_sentinel/prompts/impact_reasoning/",
+      "tests/test_change_analysis.py",
+      "tests/test_dataset_normalize.py",
+      "tests/test_dataset_pilot_data.py",
+      "tests/test_dataset_sampling.py",
+      "tests/test_dataset_store.py"
+    ],
+    "available": true
+  },
+  "environment": {
+    "python": "3.13.7",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "packages": {
+      "api-sentinel": "0.1.0",
+      "anthropic": "2.10.0",
+      "pyyaml": "6.0.3"
+    }
+  },
+  "timing": {
+    "started_at": "2026-11-22T00:19:40.865Z",
+    "completed_at": "2026-11-22T00:19:40.894Z",
+    "duration_s": 0.029507
+  },
+  "usage": {
+    "n_examples": 30,
+    "n_model_calls": 0,
+    "n_errors": 0,
+    "n_fallbacks": 0,
+    "response_models": [],
+    "tokens": {
+      "input": null,
+      "output": null,
+      "cache_read_input": null,
+      "cache_creation_input": null
+    },
+    "latency_s": {
+      "total": 0.0005493294447660446,
+      "mean": 1.8310981492201487e-05,
+      "p50": 1.6625039279460907e-05,
+      "p95": 3.00002284348011e-05,
+      "max": 5.4541975259780884e-05,
+      "note": "per-example wall-clock time of predict(), including SDK retries"
+    }
+  },
+  "metrics": {
+    "n": 30,
+    "n_abstained": 0
+  },
+  "error": null,
+  "termination": null
+}

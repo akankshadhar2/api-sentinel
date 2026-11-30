@@ -1,0 +1,1 @@
+Refused attempt kept for the record: the experiment runner rejects stage=final_evaluation without human gold.

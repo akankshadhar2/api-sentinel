@@ -1,0 +1,29 @@
+{
+ "_note": "Recorded LIVE output (not fabricated) from `analyze --llm impact`; used only to check the unchanged validator deterministically. See docs/METHODOLOGY_FREEZE.md amendment A2.",
+ "fixture": "param-optional-to-required",
+ "prompt": "impact_reasoning/v2",
+ "prompt_sha256": "ac91fb570218d4243ed98e79c4cbeadb4f12d0f87c65ed6bc853bb91c4c3d3a5",
+ "model": "gpt-4.1-2025-04-14",
+ "request_id": "req_32547135dfdc4c638be13376e101ae62",
+ "status": "rejected",
+ "validation_errors": [
+  "$.failing_behaviors[0]: a failure claimed for all clients must rest on direct specification evidence, not inference"
+ ],
+ "evidence_ids": [
+  "change.description",
+  "operations.affected",
+  "base.element",
+  "revision.element",
+  "difference",
+  "base.operation",
+  "revision.operation"
+ ],
+ "spec_evidence_ids": [
+  "base.element",
+  "revision.element",
+  "difference",
+  "base.operation",
+  "revision.operation"
+ ],
+ "raw_output": "{\"what_changed\":{\"statement\":\"The GET /pets operation's 'limit' query parameter changed from optional to required.\",\"evidence_references\":[\"base.element\",\"revision.element\",\"difference\",\"base.operation\",\"revision.operation\"]},\"affected_clients\":[{\"client_profile\":\"Clients that previously omitted the 'limit' query parameter in requests to GET /pets.\",\"evidence_basis\":\"inferred_client_impact\"}],\"failing_behaviors\":[{\"previously_valid_behavior\":\"Sending a GET /pets request without the 'limit' query parameter.\",\"failure_mode\":\"The server may now reject requests that lack the required 'limit' parameter (e.g., with a 400 error).\",\"why\":\"The parameter is now required in the specification, so omitting it is no longer compliant.\",\"evidence_basis\":\"inferred_client_impact\",\"likelihood\":\"affects_all_clients_using_it\",\"evidence_references\":[\"base.element\",\"revision.element\",\"difference\"]}],\"direct_evidence\":[{\"statement\":\"In the base specification, the 'limit' query parameter for GET /pets had 'required: false', but in the revision it became 'required: true'.\",\"evidence_references\":[\"base.element\",\"revision.element\",\"difference\"]},{\"statement\":\"The affected operation is GET /pets ('listPets').\",\"evidence_references\":[\"base.operation\",\"revision.operation\"]}],\"inferred_impact\":[{\"statement\":\"Clients that previously conformed by omitting the 'limit' parameter may experience new errors when making requests without it.\",\"assumptions\":[\"A1: Clients send only what the base spec defines.\",\"The server enforces the 'required' parameter per the new specification.\"],\"evidence_references\":[\"base.element\",\"revision.element\",\"difference\"]}],\"assumptions\":[\"A1: Clients send only parameters defined and required by the base specification.\",\"The server will enforce the newly required status of the 'limit' parameter.\"],\"missing_context\":[\"The server's actual behavior when 'limit' is omitted post-change (e.g., does it enforce required strictly, does it have defaults, or is it tolerant?)\",\"Whether the parameter order or indexing has other side effects that are not visible in the evidence.\"],\"compatibility_assessment\":\"BREAKING\",\"confidence\":\"high\"}"
+}

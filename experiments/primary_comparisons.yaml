@@ -1,0 +1,10 @@
+# PRE-DECLARED primary comparisons (frozen 2026-11-24, before any gold label exists). See docs/METHODOLOGY_FREEZE.md.
+# Endpoint: design-weighted accuracy difference on the representative set (weighted design-based t-test),
+# Holm-Bonferroni across this family. Everything else reported by `compare` is secondary or exploratory.
+# Approach keys: method.type, ":no_evidence" for evidence_mode=description_only, ":<threshold>" for the hybrid.
+# DO NOT EDIT after gold labels have been built; add a dated amendment to docs/METHODOLOGY_FREEZE.md instead.
+primary:
+  - {id: P1, rq: RQ2, a: structured_rules, b: oasdiff_severity_semantic}
+  - {id: P2, rq: RQ3, a: llm_compatibility, b: structured_rules}
+  - {id: P3, rq: RQ3, a: llm_compatibility, b: "llm_compatibility:no_evidence"}
+  - {id: P4, rq: RQ5, a: "hybrid_rules_llm:high", b: llm_compatibility}

@@ -1,0 +1,1 @@
+[{"id":"request-parameter-became-required","text":"the `query` request parameter `limit` became required","level":3,"operation":"GET","operationId":"listPets","path":"/pets","section":"paths","baseSource":{"file":"base.yaml","line":13,"column":9},"revisionSource":{"file":"revision.yaml","line":13,"column":9},"fingerprint":"2fbd48e29c81"}]
