@@ -1,0 +1,53 @@
+# Workstream 3 main experiment: memory and execution feedback on/off, gpt-4.1 (the team model and snapshot).
+# PAID (OpenAI): about 4 conditions x 26 changes x 1-4 generation calls. Requires OPENAI_API_KEY in .env.
+# Same generation settings as Workstream 2's "spec" condition (configs/test_generation/gpt41.yaml), so the
+# baseline condition here is Workstream 2's system as is.
+#
+# Every request/response is recorded to the cassette, so the whole run can be reproduced offline for free:
+#   python -m api_sentinel.agent run experiments/configs/agent/gpt41_benchmark.yaml
+#   python -m api_sentinel.agent run experiments/configs/agent/gpt41_benchmark.yaml \
+#       --set llm.record_cassette=null --set llm.replay_cassette=results/agent/cassettes/gpt41_benchmark.jsonl
+experiment:
+  name: agent-gpt41-benchmark
+  description: Memory (leave-one-pair-out) and V1 execution feedback, on/off, gpt-4.1, controlled benchmark.
+  seed: 13
+
+mode: benchmark
+benchmark:
+  path: benchmark/v0.1
+
+model:
+  provider: openai
+  name: gpt-4.1-2025-04-14
+  max_tokens: 8192
+  effort: null
+  temperature: 0
+  fallbacks: null
+  max_retries: 2
+  timeout_s: 180
+
+generation:
+  prompt_version: v1
+  include_spec: true
+  include_impact: false
+  few_shot: false
+  min_tests: 3
+  max_tests: 6
+  max_attempts: 2
+
+agent:
+  k: 3
+  min_score: 0.35
+  exclusion: pair
+  max_feedback_rounds: 1
+  max_tests: 6
+
+memory:
+  seed: benchmark-reference
+  online: true
+
+llm:
+  record_cassette: results/agent/cassettes/gpt41_benchmark.jsonl
+
+output:
+  results_dir: results/agent

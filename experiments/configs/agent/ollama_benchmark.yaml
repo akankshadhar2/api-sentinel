@@ -1,0 +1,51 @@
+# Workstream 3 main experiment on a FREE local model: memory and execution feedback on/off, Qwen2.5 14B via Ollama.
+# No API key and no cost. Ollama serves an OpenAI-compatible API, so the existing OpenAI client is used unchanged;
+# only the base URL points at the local server (set by scripts/experiments/run_agent_ollama.sh):
+#   OPENAI_BASE_URL=http://127.0.0.1:11434/v1  OPENAI_API_KEY=ollama   (any non-empty value; nothing leaves the machine)
+# Setup: see experiments/configs/agent/ollama/Modelfile.  Run:  bash scripts/experiments/run_agent_ollama.sh
+# Same generation settings as the gpt-4.1 config, so the two can be compared. The model is NOT the team's gpt-4.1:
+# absolute numbers are lower; the comparison of interest is between conditions on the same model.
+experiment:
+  name: agent-ollama-qwen14b-benchmark
+  description: Memory (leave-one-pair-out) and V1 execution feedback, on/off; local Qwen2.5 14B (Ollama), 16k context.
+  seed: 13
+
+mode: benchmark
+benchmark:
+  path: benchmark/v0.1
+
+model:
+  provider: openai          # OpenAI-compatible API served by Ollama on localhost
+  name: qwen2.5-14b-16k     # built from experiments/configs/agent/ollama/Modelfile
+  max_tokens: 4096
+  effort: null
+  temperature: 0
+  fallbacks: null
+  max_retries: 1
+  timeout_s: 1800        # a few prompts make the model write ~4k tokens; at laptop speed that can exceed 10 min
+
+generation:
+  prompt_version: v1
+  include_spec: true
+  include_impact: false
+  few_shot: false
+  min_tests: 3
+  max_tests: 6
+  max_attempts: 2
+
+agent:
+  k: 3
+  min_score: 0.35
+  exclusion: pair
+  max_feedback_rounds: 1
+  max_tests: 6
+
+memory:
+  seed: benchmark-reference
+  online: true
+
+llm:
+  record_cassette: results/agent/cassettes/ollama_qwen14b_benchmark.jsonl
+
+output:
+  results_dir: results/agent

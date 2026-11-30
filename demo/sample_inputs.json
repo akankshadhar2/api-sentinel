@@ -1,0 +1,17 @@
+{
+  "description": "Representative spec pairs for the API Sentinel demo. Each pair has V1/V2 OpenAPI specs and runnable V1/V2 mock services in benchmark/v0.1/cases/<pair>/, and a Workstream 1 hand-off (detected changes + impact assessment) in the final evaluation run. 'expect' is the benchmark's seeded ground truth for the V2 implementation, not something the demo reads.",
+  "samples": [
+    {"pair": "users-email-removed", "change": "required response property `email` removed from GET /users/{user_id}",
+     "expect": "seeded regression: a compatibility test should be CONFIRMED_REGRESSION"},
+    {"pair": "items-delete-removed", "change": "DELETE /items/{item_id} endpoint removed",
+     "expect": "seeded regression"},
+    {"pair": "orders-status-required", "change": "query parameter `status` became required",
+     "expect": "seeded regression"},
+    {"pair": "tickets-priority-enum-removed", "change": "enum value removed from a request property",
+     "expect": "seeded regression"},
+    {"pair": "users-nickname-added", "change": "optional response property `nickname` added",
+     "expect": "no regression: tests should be COMPATIBLE"},
+    {"pair": "search-limit-relaxed", "change": "maximum of query parameter `limit` raised",
+     "expect": "no regression"}
+  ]
+}

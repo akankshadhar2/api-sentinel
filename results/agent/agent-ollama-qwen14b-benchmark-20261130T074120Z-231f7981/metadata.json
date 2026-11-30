@@ -1,0 +1,157 @@
+{
+  "run_id": "agent-ollama-qwen14b-benchmark-20261130T074120Z-231f7981",
+  "agent_version": "agent-0.1",
+  "started_at": "2026-11-30T07:41:20.205Z",
+  "finished_at": "2026-11-30T10:38:28.553Z",
+  "config_sha256": "231f79816ac6bdd623b493847ae27bdfea4ae10d1a2b57535b293b2b4ea37f30",
+  "git": {
+    "commit": "ab156899b29c4265f7821e8898dfae258b42264b",
+    "branch": "feature/agent-memory",
+    "dirty": true,
+    "dirty_files": [
+      ".env.example",
+      "README.md",
+      "demo/app.py",
+      "demo/sample_inputs.json",
+      "docs/AGENT_MEMORY.md",
+      "experiments/configs/agent/gpt41_benchmark.yaml",
+      "experiments/configs/agent/gpt41_end_to_end.yaml",
+      "experiments/configs/agent/gpt41_impact_memory.yaml",
+      "experiments/configs/agent/offline.yaml",
+      "scripts/experiments/run_agent.sh",
+      "src/api_sentinel/agent/__init__.py",
+      "src/api_sentinel/agent/__main__.py",
+      "src/api_sentinel/agent/cli.py",
+      "src/api_sentinel/agent/clients.py",
+      "src/api_sentinel/agent/context.py",
+      "src/api_sentinel/agent/experiment.py",
+      "src/api_sentinel/agent/impact_memory.py",
+      "src/api_sentinel/agent/tasks.py",
+      "src/api_sentinel/agent/workflow.py",
+      "src/api_sentinel/memory/__init__.py",
+      "src/api_sentinel/memory/evaluation.py",
+      "src/api_sentinel/memory/features.py",
+      "src/api_sentinel/memory/retrieval.py",
+      "src/api_sentinel/memory/seed.py",
+      "src/api_sentinel/memory/store.py",
+      "tests/test_agent/test_ws3_agent.py",
+      "tests/test_agent/test_ws3_experiment.py",
+      "tests/test_agent/test_ws3_memory.py",
+      "tests/test_agent/ws3_helpers.py",
+      "README_WS3.md",
+      "experiments/configs/agent/ollama/",
+      "experiments/configs/agent/ollama_benchmark.yaml",
+      "scripts/experiments/run_agent_ollama.sh",
+      "src/api_sentinel/agent/report.py"
+    ],
+    "available": true
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "packages": {
+      "api-sentinel": "0.1.0",
+      "anthropic": "2.10.0",
+      "openai": "3.58.0",
+      "pyyaml": "6.0.3"
+    }
+  },
+  "benchmark": {
+    "path": "benchmark/v0.1",
+    "sha256": "14cffa562c39b859e273d1d3540bd843b2d7a00ffad0ea7a96f9839552af0a3d",
+    "n_cases": 23,
+    "n_tasks": 23
+  },
+  "prompt": {
+    "template": "test_generation/v1",
+    "sha256": "4cab2ab703b7a4737e77f850dd504160fd74f9fd05acb2c008d408dc4f8cda94"
+  },
+  "model": {
+    "provider": "openai",
+    "name": "qwen2.5-14b-16k",
+    "temperature": 0,
+    "max_tokens": 4096
+  },
+  "impacts": {
+    "source": "none",
+    "loaded": 0,
+    "sha256": null
+  },
+  "llm": {
+    "replayed": false,
+    "recorded_to": "results/agent/cassettes/ollama_qwen14b_benchmark.jsonl",
+    "replay_misses": null
+  },
+  "conditions": {
+    "baseline": {
+      "condition": {
+        "name": "baseline",
+        "memory": false,
+        "feedback": false
+      },
+      "memory": null
+    },
+    "feedback": {
+      "condition": {
+        "name": "feedback",
+        "memory": false,
+        "feedback": true
+      },
+      "memory": null
+    },
+    "memory": {
+      "condition": {
+        "name": "memory",
+        "memory": true,
+        "feedback": false
+      },
+      "memory": {
+        "seed": {
+          "changes": 23,
+          "tests_stored": 30,
+          "tests_skipped": 1
+        },
+        "final": {
+          "schema_version": "memory-0.1",
+          "changes": {
+            "agent-run": 23,
+            "benchmark-reference": 23
+          },
+          "tests": {
+            "BEHAVIOR_CHANGED": 3,
+            "COMPATIBLE": 40,
+            "CONFIRMED_REGRESSION": 23
+          },
+          "verified_tests": 66
+        }
+      }
+    },
+    "memory_feedback": {
+      "condition": {
+        "name": "memory_feedback",
+        "memory": true,
+        "feedback": true
+      },
+      "memory": {
+        "seed": {
+          "changes": 23,
+          "tests_stored": 30,
+          "tests_skipped": 1
+        },
+        "final": {
+          "schema_version": "memory-0.1",
+          "changes": {
+            "agent-run": 23,
+            "benchmark-reference": 23
+          },
+          "tests": {
+            "BEHAVIOR_CHANGED": 3,
+            "COMPATIBLE": 53,
+            "CONFIRMED_REGRESSION": 35
+          },
+          "verified_tests": 91
+        }
+      }
+    }
+  }
+}
