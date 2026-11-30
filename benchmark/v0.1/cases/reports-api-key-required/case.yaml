@@ -1,23 +1,27 @@
 case_id: reports-api-key-required
 title: Security requirement added
 description: >-
-  GET /reports now requires an X-API-Key header. oasdiff rates api-security-added as INFO, yet every V1 client
-  without a key is rejected with 401.
+  GET /reports now requires an X-API-Key header, so every V1 client without a key is rejected with 401. A real
+  oasdiff 1.39.0 run reports api-security-anonymous-access-removed (ERR), labeled here, plus an incidental
+  api-security-component-added (INFO) for the new securitySchemes entry.
 changes:
   - seeded_regression: true
+    notes: >-
+      change_type is `other` because Workstream 1's taxonomy has no mapping for api-security-anonymous-access-removed
+      (descriptively it is a security requirement added).
     record:
       change_id: reports-api-key-required#c1
       pair_id: reports-api-key-required
       source: oasdiff
-      rule_id: api-security-added
+      rule_id: api-security-anonymous-access-removed
       operation: {method: GET, path: /reports, operation_id: listReports}
       location: {section: security}
-      change_type: security_requirement_added
+      change_type: other
       direction: security
       before: null
       after: {APIKeyHeader: []}
-      message: "the endpoint scheme security `APIKeyHeader` was added to the API"
-      tool_severity: INFO
+      message: "the endpoint no longer allows anonymous access and now only accepts `APIKeyHeader`"
+      tool_severity: ERR
       gold_label: BREAKING
 reference_tests:
   - expected_outcome: CONFIRMED_REGRESSION

@@ -30,8 +30,8 @@ reference test stops producing its expected outcome.
 
 They differ on purpose. For example, `tickets-status-enum-added` is `POTENTIALLY_BREAKING` (only clients with a
 closed enum break), yet its V2 implementation does return an undocumented value, which a V1 schema-conformance
-check observes. The reverse also happens: oasdiff rates `api-security-added` as INFO, but every V1 request to
-`reports-api-key-required` fails with 401.
+check observes. The reverse also happens: `users-create-nickname-removed` is `POTENTIALLY_BREAKING` by contract, but
+its V2 implementation ignores the removed property, so no V1 request observably fails.
 
 ## Cases
 
@@ -51,10 +51,10 @@ check observes. The reverse also happens: oasdiff rates `api-security-added` as 
 | `products-category-param-removed` | Request parameter removed (silently ignored) | `GET /products` | `request-parameter-removed` | WARN | POTENTIALLY_BREAKING | yes |
 | `products-price-string` | Response property type changed | `GET /products/{product_id}` | `response-property-type-changed` | ERR | BREAKING | yes |
 | `profiles-bio-maxlength` | Request property max length decreased | `PUT /profiles/{profile_id}` | `request-property-max-length-decreased` | ERR | BREAKING | yes |
-| `reports-api-key-required` | Security requirement added | `GET /reports` | `api-security-added` | INFO | BREAKING | yes |
+| `reports-api-key-required` | Security requirement added | `GET /reports` | `api-security-anonymous-access-removed` | ERR | BREAKING | yes |
 | `search-limit-relaxed` | Request parameter maximum increased | `GET /search` | `request-parameter-max-increased` | INFO | NON_BREAKING | no |
 | `sessions-created-status-changed` | Success status code removed | `POST /sessions` | `response-success-status-removed` | ERR | BREAKING | yes |
-| `tickets-priority-enum-removed` | Request parameter enum value removed | `GET /tickets` | `request-parameter-enum-value-removed` | ERR | BREAKING | yes |
+| `tickets-priority-enum-removed` | Request parameter enum value removed | `GET /tickets` | `request-parameter-property-enum-value-removed` | ERR | BREAKING | yes |
 | `tickets-status-enum-added` | Response enum value added | `GET /tickets/{ticket_id}` | `response-property-enum-value-added` | ERR | POTENTIALLY_BREAKING | yes |
 | `users-create-bio-added` | Optional request property added | `POST /users` | `new-optional-request-property` | INFO | NON_BREAKING | no |
 | `users-create-nickname-removed` | Optional request property removed (ignored) | `POST /users` | `request-property-removed` | WARN | POTENTIALLY_BREAKING | no |
@@ -82,31 +82,41 @@ check observes. The reverse also happens: oasdiff rates `api-security-added` as 
    corrupt records on purpose to confirm that mismatches are caught.
 2. **Workstream 1's resolver** (`dataset/evidence.resolve_record`), using the record's message in oasdiff 1.39.0's
    exact format: it locates the element and confirms the reported change for 21 of 23 records. It cannot locate
-   `inventory-description-changed` (custom rule) or `reports-api-key-required` (`api-security-added` has no locator).
+   `inventory-description-changed` (custom rule) or `reports-api-key-required` (`api-security-anonymous-access-removed`
+   has no locator).
 3. **Workstream 1's rule classifier** runs on all 23 exported records (`data/synthetic/v0.1/`). It abstains only on
    the documentation-only case.
 
-Message formats come from oasdiff's own output in the real pilot data where available. The rest come from oasdiff
-v1.39.0's message templates (`checker/localizations_src/en/messages.yaml`).
+## Cross-check against a real oasdiff run
 
-## Cross-check against a real oasdiff run (not run yet)
+Workstream 1 ran its `analyze` pipeline (oasdiff 1.39.0, pinned) on all 23 spec pairs
+(`results/final_annotation_free/annotation-free-eval-20261128T2000Z/runs/synthetic-e2e-analyze-v3-20261128T195708Z/`
+on `feature/akanksha-change-analysis`). The records were then aligned with it:
 
-oasdiff itself was not run on these specs. A real run would very likely differ in these places:
+- **22 of 22 oasdiff-backed records match a real finding exactly:** same rule id, operation, severity and message
+  text. Corrections made after the run: `tickets-priority-enum-removed` is `request-parameter-property-enum-value-removed`
+  (the enum sits inside an `anyOf`); `reports-api-key-required` is `api-security-anonymous-access-removed` (**ERR**,
+  not `api-security-added`/INFO as first written); and the message text of `articles-page-size-default` (`20.00`)
+  and `orders-id-uuid`.
+- **`inventory-description-changed`:** oasdiff reports nothing (no rule for description-only changes), hence the
+  custom rule id.
+- **Incidental findings** (reported by oasdiff, not labeled here):
 
-| Case | What oasdiff would likely add or report differently |
+| Case | Extra oasdiff findings |
 |---|---|
-| `sessions-created-status-changed` | An extra `response-success-status-added` (200). Only the 201 removal is labeled |
-| `reports-api-key-required` | An extra `api-security-component-added` (the new `securitySchemes` entry) |
-| `users-phone-nullable`, `users-nickname-added`, `users-create-bio-added`, `users-create-nickname-removed` | FastAPI writes optional/nullable as OpenAPI 3.1 `anyOf: [T, null]`, not `nullable: true`; oasdiff may report `anyOf`/list-of-types rules instead of, or as well as, the labeled rule |
-| `orders-status-required` | The parameter schema also changes from `anyOf: [string, null]` to `string`, so possibly an extra type finding |
-| `search-limit-relaxed` | The exact number formatting in the message (`50.00`) is not verified |
-| `inventory-description-changed` | No oasdiff rule reports a description-only change (hence the custom rule id) |
+| `orders-status-required` | `request-parameter-list-of-types-narrowed`, `request-parameter-became-not-nullable` (the `anyOf: [string, null]` → `string` side of the same change) |
+| `users-phone-nullable` | `response-property-list-of-types-widened` (FastAPI writes nullable as 3.1 `anyOf: [T, null]`) |
+| `sessions-created-status-changed` | `response-success-status-added` (200) |
+| `reports-api-key-required` | `api-security-component-added` (the new `securitySchemes` entry) |
 
-Both versions of `orders-sort-added` and `products-category-param-removed` explicitly document HTTP 422 to isolate the query parameter change.
+Both versions of `orders-sort-added` and `products-category-param-removed` explicitly document HTTP 422, so the
+query-parameter change is the only finding.
 
 ## Known limitations
 
-- **Change records are hand-written** using real oasdiff 1.39.0 rule IDs, levels and message formats (see above).
+- **Change records are hand-written,** then aligned with a real oasdiff 1.39.0 run (see above).
 - **One labeled change per case.** Incidental findings (table above) are not labeled.
+- **Taxonomy gap (Workstream 1):** `api-security-anonymous-access-removed` has no `change_type` mapping, so
+  `reports-api-key-required` is `other`.
 - **`endpoint_added` changes have no case.** Tests describe V1 client behavior, so a V1 client cannot depend on an
   endpoint that didn't exist.

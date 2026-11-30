@@ -100,7 +100,7 @@ the exact validator errors. Both raw first-attempt validity and validity after r
 | Setting | Effect |
 |---|---|
 | `generation.include_spec` | Resolved V1 and V2 definitions of the affected operation (`$ref`s inlined) |
-| `generation.include_impact` | Workstream 1's `impact_reasoning/v2` assessment for the change (`impact.source: file`). Set `impact.path` to the exported impacts JSONL or the impact reasoner’s `predictions.jsonl` |
+| `generation.include_impact` | Workstream 1's impact assessment for the change (`impact.source: file`). `impact.path` accepts `{change_id, impact}` JSONL (from `import-handoff` or `impacts`) or the impact reasoner's `predictions.jsonl`. The experiment uses Workstream 1's own `analyze` run (`impact_reasoning/v3`), imported with `import-handoff` |
 | `generation.few_shot` | One worked example (`prompts/test_generation/examples/v1.json`) with an API and change type that are **not** in the benchmark |
 | `generation.max_attempts` | 1 = no repair; 2 = one validation-feedback repair |
 
@@ -116,6 +116,14 @@ The change becomes a candidate plus one raw finding in oasdiff 1.39.0's message 
 `dataset.evidence.resolve_record` resolves the evidence, and `analysis.records.build_record` builds the record. The
 same records feed the impact reasoner (`impacts` command) and are exported for Workstream 1
 (`export-records` → `data/synthetic/v0.1/`, unlabeled, `split_role: synthetic`; see its README).
+
+**Workstream 1 hand-offs** (`python -m api_sentinel.analysis analyze BASE REVISION`, output `handoff.json`,
+`changes.jsonl`, `impacts.jsonl`) use hash-based change ids. `import-handoff` (`handoff.py`) matches each of their
+ChangeRecords to a benchmark change of the same case by **rule id + operation**, re-keys the impact to the benchmark
+id, and writes a report: matched with impact, missing impact (rejected by Workstream 1's validator, with its error),
+unmatched benchmark changes, extra (incidental) findings, ambiguous matches and unknown pairs. On Workstream 1's run
+over the 23 cases (2026-11-28): 21 with an impact, `cart-quantity-string` rejected, `inventory-description-changed`
+unmatched (oasdiff reports nothing), 5 incidental findings.
 
 Direction mapping (shared `ChangeRecord` → analysis record, matching oasdiff's checks catalog):
 `request` → `request`, `parameter` → `request`, `response` → `response`, `security` / `global` → `null`.
@@ -161,6 +169,8 @@ $M show results/test_generation/<run_a> results/test_generation/<run_b>
 $M suite                                               # reference tests as a pytest regression suite
 $M suite --run results/test_generation/<run>           # a run's generated tests as a pytest suite
 $M export-specs                                        # after editing a benchmark app
+$M export-records                                      # after any benchmark change (data/synthetic/v0.1)
+$M import-handoff <WS1 analyze run dir> --out <impacts.jsonl>   # Workstream 1 impacts -> benchmark change ids
 ```
 
 Run directories: `config.yaml`, `metadata.json` (git commit and dirty state, package versions, prompt and example

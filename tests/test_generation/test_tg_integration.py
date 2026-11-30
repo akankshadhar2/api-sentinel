@@ -23,7 +23,7 @@ from api_sentinel.test_generation.impact_adapter import (
 from api_sentinel.test_generation.runner import load_impacts
 
 CASES = {c.case_id: c for c in load_benchmark(BENCHMARK)}
-# Workstream 1's resolver has no locator for these rules (custom rule id; api-security-added), on any data.
+# Workstream 1's resolver has no locator for these rules (custom rule id; api-security-anonymous-access-removed), on any data.
 NOT_LOCATABLE = {"inventory-description-changed#c1", "reports-api-key-required#c1"}
 
 
@@ -82,7 +82,9 @@ def test_rule_classifier_runs_on_every_record():
     clf = StructuredRuleClassifier({"method": {"labels": DEFAULT_LABELS}}, 0)
     preds = {r["change_id"]: clf.predict(r) for c in CASES.values() for r in case_records(c)}
     abstained = {cid for cid, p in preds.items() if p["predicted_label"] is None}
-    assert abstained == {"inventory-description-changed#c1"}  # no rule for documentation-only changes
+    # Workstream 1 rules-v1 has no rule for documentation-only changes, nor for oasdiff's
+    # api-security-anonymous-access-removed (ERR); it only knows api-security-added.
+    assert abstained == {"inventory-description-changed#c1", "reports-api-key-required#c1"}
     assert preds["tickets-priority-enum-removed#c1"]["predicted_label"] == "BREAKING"  # needs direction=request
     assert preds["users-email-removed#c1"]["predicted_label"] == "BREAKING"            # needs parent requiredness
 

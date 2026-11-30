@@ -7,14 +7,14 @@ changes:
       change_id: tickets-priority-enum-removed#c1
       pair_id: tickets-priority-enum-removed
       source: oasdiff
-      rule_id: request-parameter-enum-value-removed
+      rule_id: request-parameter-property-enum-value-removed
       operation: {method: GET, path: /tickets, operation_id: listTickets}
       location: {section: parameter, parameter_in: query, parameter_name: priority}
       change_type: enum_value_removed
       direction: parameter
       before: {name: priority, enum: [low, medium, high]}
       after: {name: priority, enum: [low, high]}
-      message: "removed the enum value `medium` from the `query` request parameter `priority`"
+      message: "removed the enum value `medium` from the property `anyOf[subschema #1: Priority]` of the `query` request parameter `priority`"
       tool_severity: ERR
       gold_label: BREAKING
 reference_tests:

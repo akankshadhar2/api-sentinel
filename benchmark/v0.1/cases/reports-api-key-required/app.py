@@ -1,4 +1,4 @@
-"""V2 requires an X-API-Key header on GET /reports (oasdiff rates this only INFO)."""
+"""V2 requires an X-API-Key header on GET /reports (oasdiff: api-security-anonymous-access-removed, ERR)."""
 
 from typing import Optional
 

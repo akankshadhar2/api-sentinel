@@ -8,6 +8,8 @@
     python -m api_sentinel.test_generation run CONFIG [--set k=v ...]
     python -m api_sentinel.test_generation show RUN_DIR [RUN_DIR ...]   metrics side by side
     python -m api_sentinel.test_generation demo CASE_ID [--config CONFIG] [--set k=v ...]
+    python -m api_sentinel.test_generation import-handoff WS1_RUN_DIR --out FILE.jsonl
+                                                               re-key Workstream 1 `analyze` hand-offs to benchmark ids
     python -m api_sentinel.test_generation impacts CONFIG --out FILE.jsonl   Workstream 1 impact reasoner on the
                                                                benchmark (input for the spec+impact condition)
     python -m api_sentinel.test_generation suite [--run RUN_DIR] [--cases a,b] [-- pytest args]
@@ -123,6 +125,24 @@ def _export_records(args) -> int:
     return 0
 
 
+def _import_handoff(args) -> int:
+    """Re-key Workstream 1 `analyze` hand-offs to benchmark change ids (input for the spec_impact condition)."""
+    from .handoff import import_handoffs, write_import
+
+    rows, report = import_handoffs(Path(args.source), load_benchmark(args.benchmark))
+    report_path = write_import(rows, report, Path(args.out))
+    c = report["counts"]
+    print(f"{report['handoffs']} hand-off(s): {c['matched_with_impact']} benchmark changes with an impact, "
+          f"{c['missing_impact']} matched without impact, {c['unmatched_benchmark']} unmatched, "
+          f"{c['extra_findings']} extra findings, {c['ambiguous']} ambiguous, {c['unknown_pairs']} unknown pairs")
+    for m in report["missing_impact"]:
+        print(f"  no impact: {m['change_id']} ({m['status']}): {str(m['error'])[:120]}")
+    for cid in report["unmatched_benchmark"]:
+        print(f"  unmatched: {cid}")
+    print(f"Impacts: {args.out}\nReport:  {report_path}")
+    return 0 if not (report["ambiguous"] or report["unknown_pairs"]) else 1
+
+
 def _impacts(args) -> int:
     """Run Workstream 1's impact reasoner on the benchmark (input for the spec+impact condition)."""
     from .impact_adapter import generate_impacts
@@ -202,6 +222,10 @@ def main(argv: list[str] | None = None) -> int:
     e = sub.add_parser("export-records")
     e.add_argument("--out", default="data/synthetic/v0.1")
     e.set_defaults(fn=_export_records)
+    h = sub.add_parser("import-handoff")
+    h.add_argument("source", help="a Workstream 1 analyze output dir, or a dir of them (one per case)")
+    h.add_argument("--out", required=True, help="impacts JSONL to write (impact.source: file)")
+    h.set_defaults(fn=_import_handoff)
     i = sub.add_parser("impacts")
     i.add_argument("config", help="a test_generation config; its model section is used")
     i.add_argument("--out", required=True)

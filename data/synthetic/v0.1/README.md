@@ -25,7 +25,9 @@ record. A test fails if this export is stale.
 - **Change type:** `other` → `null`, matching the taxonomy's behavior for unmapped rules.
 - **Evidence:** the resolver locates the element and confirms the change for 21 of 23 records. Two records have
   `element_not_located_in_either_spec`: `inventory-description-changed` (custom rule id) and
-  `reports-api-key-required` (`api-security-added` has no locator in `dataset/evidence.py`, for real data too).
+  `reports-api-key-required` (`api-security-anonymous-access-removed` has no locator in `dataset/evidence.py`, for real data too).
 
-oasdiff itself was not run on these specs. See `benchmark/v0.1/README.md`, "Cross-check against a real oasdiff
-run", for the findings oasdiff would likely add.
+The records were aligned with a real oasdiff 1.39.0 run by Workstream 1: all 22 oasdiff-backed records match a real
+finding exactly. See `benchmark/v0.1/README.md`, "Cross-check against a real oasdiff run", for details and the
+incidental findings oasdiff also reports. Workstream 1's rules-v1 abstains on two records: the documentation-only
+change and `api-security-anonymous-access-removed` (no rule for it yet).

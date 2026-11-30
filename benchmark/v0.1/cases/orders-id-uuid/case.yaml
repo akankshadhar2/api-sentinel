@@ -14,7 +14,7 @@ changes:
       direction: parameter
       before: {name: order_id, in: path, type: integer}
       after: {name: order_id, in: path, type: string, format: uuid}
-      message: "for the `path` request parameter `order_id`, the type/format was changed from `integer`/`` to `string`/`uuid`"
+      message: "for the `path` request parameter `order_id`, the `type/format` was changed from `integer` to `string/uuid`"
       tool_severity: ERR
       gold_label: BREAKING
 reference_tests:
