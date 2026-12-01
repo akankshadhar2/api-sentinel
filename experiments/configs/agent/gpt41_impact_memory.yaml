@@ -1,0 +1,33 @@
+# Workstream 1 impact classification (frozen impact_reasoning/v3, unchanged) with vs without retrieved precedents.
+# Leave-one-pair-out on the 23 benchmark pairs; labels are the benchmark's PROVISIONAL labels (secondary check).
+# PAID (OpenAI): 2 x 26 requests. Requires OPENAI_API_KEY in .env.
+#   python -m api_sentinel.agent impact-memory experiments/configs/agent/gpt41_impact_memory.yaml
+experiment:
+  name: agent-gpt41-impact-memory
+  description: impact_reasoning/v3 with and without k=3 reviewed precedents (other pairs only).
+  seed: 13
+
+benchmark:
+  path: benchmark/v0.1
+impact_prompt_version: v3
+
+model:
+  provider: openai
+  name: gpt-4.1-2025-04-14
+  max_tokens: 8192
+  effort: null
+  temperature: 0
+  fallbacks: null
+  max_retries: 2
+  timeout_s: 180
+
+agent:
+  k: 3
+  min_score: 0.35
+  exclusion: pair
+
+llm:
+  record_cassette: results/agent/cassettes/gpt41_impact_memory.jsonl
+
+output:
+  results_dir: results/agent

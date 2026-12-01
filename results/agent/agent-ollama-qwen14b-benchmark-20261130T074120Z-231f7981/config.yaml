@@ -1,0 +1,60 @@
+experiment:
+  name: agent-ollama-qwen14b-benchmark
+  description: Memory (leave-one-pair-out) and V1 execution feedback, on/off; local
+    Qwen2.5 14B (Ollama), 16k context.
+  seed: 13
+mode: benchmark
+benchmark:
+  path: benchmark/v0.1
+  cases: null
+handoff:
+  root: null
+  use_impacts: true
+model:
+  provider: openai
+  name: qwen2.5-14b-16k
+  max_tokens: 4096
+  effort: null
+  temperature: 0
+  fallbacks: null
+  max_retries: 1
+  timeout_s: 1800
+generation:
+  prompt_template: test_generation
+  prompt_version: v1
+  include_spec: true
+  include_impact: false
+  few_shot: false
+  min_tests: 3
+  max_tests: 6
+  max_attempts: 2
+impact:
+  source: none
+  path: null
+agent:
+  k: 3
+  min_score: 0.35
+  exclusion: pair
+  max_feedback_rounds: 1
+  max_tests: 6
+memory:
+  seed: benchmark-reference
+  online: true
+conditions:
+- name: baseline
+  memory: false
+  feedback: false
+- name: feedback
+  memory: false
+  feedback: true
+- name: memory
+  memory: true
+  feedback: false
+- name: memory_feedback
+  memory: true
+  feedback: true
+llm:
+  record_cassette: results/agent/cassettes/ollama_qwen14b_benchmark.jsonl
+  replay_cassette: null
+output:
+  results_dir: results/agent

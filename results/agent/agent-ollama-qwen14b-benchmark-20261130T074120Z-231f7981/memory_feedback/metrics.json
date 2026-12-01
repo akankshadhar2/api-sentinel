@@ -1,0 +1,79 @@
+{
+  "n_changes": 23,
+  "n_seeded_regressions": 16,
+  "validity": {
+    "tests_generated": 93,
+    "first_attempt_valid_rate": 0.2549,
+    "valid_rate": 0.7849,
+    "execution_error_rate": 0.0,
+    "inconclusive_rate": 0.1644,
+    "conclusive_rate": 0.6559
+  },
+  "outcomes": {
+    "INVALID_TEST": 20,
+    "EXECUTION_ERROR": 0,
+    "INCONCLUSIVE": 12,
+    "COMPATIBLE": 40,
+    "BEHAVIOR_CHANGED": 2,
+    "CONFIRMED_REGRESSION": 19
+  },
+  "coverage": {
+    "change_coverage": 0.8696,
+    "compatibility_test_coverage": 0.8261,
+    "mean_categories_per_change": 2.522,
+    "category_counts": {
+      "boundary": 10,
+      "compatibility": 20,
+      "edge_case": 11,
+      "negative": 15,
+      "positive": 19
+    }
+  },
+  "regression_detection": {
+    "tp": 11,
+    "fp": 1,
+    "fn": 5,
+    "tn": 6,
+    "recall": 0.6875,
+    "precision": 0.9167,
+    "f1": 0.7857,
+    "false_positive_rate": 0.1429,
+    "false_positive_tests": 1,
+    "missed_regressions": [
+      "orders-id-uuid#c1",
+      "products-category-param-removed#c1",
+      "profiles-bio-maxlength#c1",
+      "tickets-status-enum-added#c1",
+      "users-create-phone-required#c1"
+    ],
+    "false_alarms": [
+      "users-nickname-added#c1"
+    ]
+  },
+  "prediction": {
+    "v2_outcome_accuracy": 0.8197,
+    "n": 61
+  },
+  "cost": {
+    "llm_calls": 84,
+    "generation_errors": 0,
+    "input_tokens": 278205,
+    "output_tokens": 107592,
+    "generation_latency_ms_p50": 61963.8,
+    "generation_latency_ms_p95": 160129.7,
+    "execution_ms_total": 846.7
+  },
+  "agent": {
+    "tasks": 23,
+    "feedback_triggered_rate": 0.913,
+    "tests_recovered_by_feedback": 27,
+    "mean_rounds": 1.913,
+    "memory_hit_rate": 0.7391,
+    "mean_memory_hits": 2.0,
+    "mean_top_similarity": 0.5244,
+    "same_type_top_hit_rate": 0.0,
+    "mean_context_chars": 5048.2,
+    "verified_tests_stored": 61
+  },
+  "unit": "change"
+}

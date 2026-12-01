@@ -1,0 +1,81 @@
+{
+  "n_changes": 23,
+  "n_seeded_regressions": 16,
+  "validity": {
+    "tests_generated": 99,
+    "first_attempt_valid_rate": 0.2952,
+    "valid_rate": 0.6061,
+    "execution_error_rate": 0.0,
+    "inconclusive_rate": 0.35,
+    "conclusive_rate": 0.3939
+  },
+  "outcomes": {
+    "INVALID_TEST": 39,
+    "EXECUTION_ERROR": 0,
+    "INCONCLUSIVE": 21,
+    "COMPATIBLE": 25,
+    "BEHAVIOR_CHANGED": 3,
+    "CONFIRMED_REGRESSION": 11
+  },
+  "coverage": {
+    "change_coverage": 0.6522,
+    "compatibility_test_coverage": 0.3478,
+    "mean_categories_per_change": 1.609,
+    "category_counts": {
+      "boundary": 18,
+      "compatibility": 17,
+      "edge_case": 11,
+      "negative": 18,
+      "positive": 22
+    }
+  },
+  "regression_detection": {
+    "tp": 7,
+    "fp": 0,
+    "fn": 9,
+    "tn": 7,
+    "recall": 0.4375,
+    "precision": 1.0,
+    "f1": 0.6087,
+    "false_positive_rate": 0.0,
+    "false_positive_tests": 0,
+    "missed_regressions": [
+      "articles-page-size-default#c1",
+      "orders-id-uuid#c1",
+      "products-category-param-removed#c1",
+      "products-price-string#c1",
+      "tickets-priority-enum-removed#c1",
+      "tickets-status-enum-added#c1",
+      "users-create-phone-required#c1",
+      "users-email-removed#c1",
+      "users-phone-nullable#c1"
+    ],
+    "false_alarms": []
+  },
+  "prediction": {
+    "v2_outcome_accuracy": 0.8205,
+    "n": 39
+  },
+  "cost": {
+    "llm_calls": 42,
+    "generation_errors": 1,
+    "input_tokens": 110922,
+    "output_tokens": 62929,
+    "generation_latency_ms_p50": 0.8,
+    "generation_latency_ms_p95": 1.6,
+    "execution_ms_total": 602.9
+  },
+  "agent": {
+    "tasks": 23,
+    "feedback_triggered_rate": 0.0,
+    "tests_recovered_by_feedback": 0,
+    "mean_rounds": 1.0,
+    "memory_hit_rate": 0.0,
+    "mean_memory_hits": 0.0,
+    "mean_top_similarity": null,
+    "same_type_top_hit_rate": null,
+    "mean_context_chars": 0.0,
+    "verified_tests_stored": 0
+  },
+  "unit": "change"
+}

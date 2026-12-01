@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" font-family="sans-serif" font-size="12">
+<rect width="760" height="340" fill="white"/>
+<line x1="50" y1="280.0" x2="740" y2="280.0" stroke="#e1e0d9"/>
+<text x="44" y="284.0" text-anchor="end" fill="#52514e">0.0</text>
+<line x1="50" y1="230.0" x2="740" y2="230.0" stroke="#e1e0d9"/>
+<text x="44" y="234.0" text-anchor="end" fill="#52514e">0.2</text>
+<line x1="50" y1="180.0" x2="740" y2="180.0" stroke="#e1e0d9"/>
+<text x="44" y="184.0" text-anchor="end" fill="#52514e">0.4</text>
+<line x1="50" y1="130.0" x2="740" y2="130.0" stroke="#e1e0d9"/>
+<text x="44" y="134.0" text-anchor="end" fill="#52514e">0.6</text>
+<line x1="50" y1="80.0" x2="740" y2="80.0" stroke="#e1e0d9"/>
+<text x="44" y="84.0" text-anchor="end" fill="#52514e">0.8</text>
+<line x1="50" y1="30.0" x2="740" y2="30.0" stroke="#e1e0d9"/>
+<text x="44" y="34.0" text-anchor="end" fill="#52514e">1.0</text>
+<rect x="84.2" y="170.6" width="23.0" height="109.4" fill="#2a78d6"><title>baseline: 0.438</title></rect>
+<text x="95.8" y="167.6" text-anchor="middle" font-size="10" fill="#0b0b0b">0.44</text>
+<rect x="110.2" y="123.8" width="23.0" height="156.2" fill="#eb6834"><title>feedback: 0.625</title></rect>
+<text x="121.8" y="120.8" text-anchor="middle" font-size="10" fill="#0b0b0b">0.62</text>
+<rect x="136.2" y="201.9" width="23.0" height="78.1" fill="#1baf7a"><title>memory: 0.312</title></rect>
+<text x="147.8" y="198.9" text-anchor="middle" font-size="10" fill="#0b0b0b">0.31</text>
+<rect x="162.2" y="108.1" width="23.0" height="171.9" fill="#6250d6"><title>memory_feedback: 0.688</title></rect>
+<text x="173.8" y="105.1" text-anchor="middle" font-size="10" fill="#0b0b0b">0.69</text>
+<text x="136.2" y="298" text-anchor="middle" fill="#0b0b0b">Detection recall</text>
+<rect x="256.8" y="127.8" width="23.0" height="152.2" fill="#2a78d6"><title>baseline: 0.609</title></rect>
+<text x="268.2" y="124.8" text-anchor="middle" font-size="10" fill="#0b0b0b">0.61</text>
+<rect x="282.8" y="94.8" width="23.0" height="185.2" fill="#eb6834"><title>feedback: 0.741</title></rect>
+<text x="294.2" y="91.8" text-anchor="middle" font-size="10" fill="#0b0b0b">0.74</text>
+<rect x="308.8" y="166.4" width="23.0" height="113.6" fill="#1baf7a"><title>memory: 0.455</title></rect>
+<text x="320.2" y="163.4" text-anchor="middle" font-size="10" fill="#0b0b0b">0.45</text>
+<rect x="334.8" y="83.6" width="23.0" height="196.4" fill="#6250d6"><title>memory_feedback: 0.786</title></rect>
+<text x="346.2" y="80.6" text-anchor="middle" font-size="10" fill="#0b0b0b">0.79</text>
+<text x="308.8" y="298" text-anchor="middle" fill="#0b0b0b">Detection F1</text>
+<rect x="429.2" y="206.2" width="23.0" height="73.8" fill="#2a78d6"><title>baseline: 0.295</title></rect>
+<text x="440.8" y="203.2" text-anchor="middle" font-size="10" fill="#0b0b0b">0.30</text>
+<rect x="455.2" y="206.2" width="23.0" height="73.8" fill="#eb6834"><title>feedback: 0.295</title></rect>
+<text x="466.8" y="203.2" text-anchor="middle" font-size="10" fill="#0b0b0b">0.30</text>
+<rect x="481.2" y="209.6" width="23.0" height="70.4" fill="#1baf7a"><title>memory: 0.282</title></rect>
+<text x="492.8" y="206.6" text-anchor="middle" font-size="10" fill="#0b0b0b">0.28</text>
+<rect x="507.2" y="216.3" width="23.0" height="63.7" fill="#6250d6"><title>memory_feedback: 0.255</title></rect>
+<text x="518.8" y="213.3" text-anchor="middle" font-size="10" fill="#0b0b0b">0.25</text>
+<text x="481.2" y="298" text-anchor="middle" fill="#0b0b0b">First-answer validity</text>
+<rect x="601.8" y="116.9" width="23.0" height="163.1" fill="#2a78d6"><title>baseline: 0.652</title></rect>
+<text x="613.2" y="113.9" text-anchor="middle" font-size="10" fill="#0b0b0b">0.65</text>
+<rect x="627.8" y="84.4" width="23.0" height="195.6" fill="#eb6834"><title>feedback: 0.783</title></rect>
+<text x="639.2" y="81.4" text-anchor="middle" font-size="10" fill="#0b0b0b">0.78</text>
+<rect x="653.8" y="106.1" width="23.0" height="173.9" fill="#1baf7a"><title>memory: 0.696</title></rect>
+<text x="665.2" y="103.1" text-anchor="middle" font-size="10" fill="#0b0b0b">0.70</text>
+<rect x="679.8" y="62.6" width="23.0" height="217.4" fill="#6250d6"><title>memory_feedback: 0.870</title></rect>
+<text x="691.2" y="59.6" text-anchor="middle" font-size="10" fill="#0b0b0b">0.87</text>
+<text x="653.8" y="298" text-anchor="middle" fill="#0b0b0b">Coverage</text>
+<rect x="50" y="318" width="10" height="10" fill="#2a78d6"/>
+<text x="64" y="327" fill="#52514e">baseline</text>
+<rect x="136" y="318" width="10" height="10" fill="#eb6834"/>
+<text x="150" y="327" fill="#52514e">feedback</text>
+<rect x="222" y="318" width="10" height="10" fill="#1baf7a"/>
+<text x="236" y="327" fill="#52514e">memory</text>
+<rect x="294" y="318" width="10" height="10" fill="#6250d6"/>
+<text x="308" y="327" fill="#52514e">memory_feedback</text>
+</svg>

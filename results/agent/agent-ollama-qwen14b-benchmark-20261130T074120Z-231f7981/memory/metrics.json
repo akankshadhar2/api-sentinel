@@ -1,0 +1,85 @@
+{
+  "n_changes": 23,
+  "n_seeded_regressions": 16,
+  "validity": {
+    "tests_generated": 100,
+    "first_attempt_valid_rate": 0.2816,
+    "valid_rate": 0.57,
+    "execution_error_rate": 0.0,
+    "inconclusive_rate": 0.3684,
+    "conclusive_rate": 0.36
+  },
+  "outcomes": {
+    "INVALID_TEST": 43,
+    "EXECUTION_ERROR": 0,
+    "INCONCLUSIVE": 21,
+    "COMPATIBLE": 27,
+    "BEHAVIOR_CHANGED": 2,
+    "CONFIRMED_REGRESSION": 7
+  },
+  "coverage": {
+    "change_coverage": 0.6957,
+    "compatibility_test_coverage": 0.3913,
+    "mean_categories_per_change": 1.522,
+    "category_counts": {
+      "boundary": 11,
+      "compatibility": 19,
+      "edge_case": 9,
+      "negative": 18,
+      "positive": 18
+    }
+  },
+  "regression_detection": {
+    "tp": 5,
+    "fp": 1,
+    "fn": 11,
+    "tn": 6,
+    "recall": 0.3125,
+    "precision": 0.8333,
+    "f1": 0.4545,
+    "false_positive_rate": 0.1429,
+    "false_positive_tests": 1,
+    "missed_regressions": [
+      "articles-page-size-default#c1",
+      "cart-quantity-string#c1",
+      "orders-id-uuid#c1",
+      "orders-status-required#c1",
+      "products-category-param-removed#c1",
+      "profiles-bio-maxlength#c1",
+      "sessions-created-status-changed#c1",
+      "tickets-priority-enum-removed#c1",
+      "tickets-status-enum-added#c1",
+      "users-create-phone-required#c1",
+      "users-phone-nullable#c1"
+    ],
+    "false_alarms": [
+      "users-nickname-added#c1"
+    ]
+  },
+  "prediction": {
+    "v2_outcome_accuracy": 0.75,
+    "n": 36
+  },
+  "cost": {
+    "llm_calls": 44,
+    "generation_errors": 0,
+    "input_tokens": 135117,
+    "output_tokens": 58090,
+    "generation_latency_ms_p50": 70865.0,
+    "generation_latency_ms_p95": 86927.6,
+    "execution_ms_total": 671.3
+  },
+  "agent": {
+    "tasks": 23,
+    "feedback_triggered_rate": 0.0,
+    "tests_recovered_by_feedback": 0,
+    "mean_rounds": 1.0,
+    "memory_hit_rate": 0.7391,
+    "mean_memory_hits": 2.0,
+    "mean_top_similarity": 0.5244,
+    "same_type_top_hit_rate": 0.0,
+    "mean_context_chars": 1625.8,
+    "verified_tests_stored": 36
+  },
+  "unit": "change"
+}

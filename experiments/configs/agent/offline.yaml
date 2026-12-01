@@ -1,0 +1,39 @@
+# Plumbing check of the Workstream 3 agent with the deterministic fake LLM. FREE, no API key.
+# The fake LLM writes schema-valid but meaningless tests, so the numbers are NOT results; this config only checks
+# that every condition runs end to end (memory retrieval, feedback rounds, execution, metrics, comparison).
+#   python -m api_sentinel.agent run experiments/configs/agent/offline.yaml
+experiment:
+  name: agent-offline
+  description: Offline plumbing run (fake LLM). Not a result.
+  seed: 13
+
+mode: benchmark
+benchmark:
+  path: benchmark/v0.1
+
+model:
+  provider: fake
+  name: fake-test-generator
+
+generation:
+  prompt_version: v1
+  include_spec: true
+  include_impact: false
+  few_shot: false
+  min_tests: 3
+  max_tests: 6
+  max_attempts: 2
+
+agent:
+  k: 3
+  min_score: 0.35
+  exclusion: pair
+  max_feedback_rounds: 1
+  max_tests: 6
+
+memory:
+  seed: benchmark-reference
+  online: true
+
+output:
+  results_dir: results/_scratch/agent
