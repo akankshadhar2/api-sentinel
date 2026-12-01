@@ -54,6 +54,11 @@ prompt `impact_reasoning/v3`, rules-v1; all frozen, commit `13319e1`.
 No difference is statistically supported at n = 23 (exact McNemar, rules vs LLM p = 0.45). The LLM's main error
 pattern: response-side BREAKING changes rated POTENTIALLY_BREAKING.
 
+A secondary check on Workstream 2's hand-built per-change records was **rerun after a dataset correction** (commit
+`02b4beb`: 4 records fixed, labels unchanged; no tuning). Corrected: rules-v1 0.870 / 0.907 (coverage 0.913),
+LLM v3 0.783 / 0.791, documented oasdiff level 0.739 / 0.684. Rules vs LLM McNemar p = 0.727. Old and corrected
+numbers are both in the summary; part of the LLM's change is run-to-run variability.
+
 **Real API pilot** (6 APIs, 15 version pairs, 2,318 contract changes; **descriptive only, no gold labels**):
 - Rules and oasdiff severity on all 2,318 changes: agreement 0.614 (κ 0.43).
 - LLM v3 on the 210 sampled records: 203 accepted, 7 rejected by the validator, 0 refused or failed.

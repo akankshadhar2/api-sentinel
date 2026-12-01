@@ -285,18 +285,68 @@
    "run": "REUSED: change-analysis-llm-impact-dev-openai-v3-20261128T011529Z-046d2c0e",
    "path": "results/change_analysis_dev_openai/",
    "role": "LLM v3 outputs for the 30 dev pilot records"
+  },
+  {
+   "run": "synthetic-records-02b4beb-llm_impact_v3-20261201T005809Z",
+   "started_at": "2026-12-01T00:58:09.802Z",
+   "finished_at": "2026-12-01T00:59:30.531Z",
+   "records_file": "results/final_annotation_free/annotation-free-eval-20261128T2000Z/inputs_02b4beb/data/synthetic/v0.1/records.jsonl",
+   "records_sha256": "5a3fb5a7cfdd7b08d747eca8976292266e81436ee1ea531c49ded01fc4f6c3ba",
+   "n_records": 23,
+   "n_predicted": 23,
+   "error_kinds": {},
+   "prompt": {
+    "template": "impact_reasoning",
+    "version": "v3",
+    "sha256": "fbc41a19e3fe1f9523db891186f828e956caa21ff7ea9dc797dd43403c5ca81b"
+   },
+   "model_requested": "gpt-4.1-2025-04-14",
+   "models_answered": [
+    "gpt-4.1-2025-04-14"
+   ],
+   "tokens": {
+    "input": 55985,
+    "output": 12614
+   },
+   "seed": 13,
+   "git_commit": "b90b4a24d9d58dbbb8e54a84e9974dcf77dcbd27",
+   "git_dirty": false
+  },
+  {
+   "run": "synthetic-records-02b4beb-rules_v1-20261201T005809Z",
+   "started_at": "2026-12-01T00:58:09.557Z",
+   "finished_at": "2026-12-01T00:58:09.563Z",
+   "records_file": "results/final_annotation_free/annotation-free-eval-20261128T2000Z/inputs_02b4beb/data/synthetic/v0.1/records.jsonl",
+   "records_sha256": "5a3fb5a7cfdd7b08d747eca8976292266e81436ee1ea531c49ded01fc4f6c3ba",
+   "n_records": 23,
+   "n_predicted": 21,
+   "error_kinds": {
+    "rule_abstained": 2
+   },
+   "prompt": null,
+   "model_requested": null,
+   "models_answered": [],
+   "tokens": {
+    "input": 0,
+    "output": 0
+   },
+   "seed": 13,
+   "git_commit": "b90b4a24d9d58dbbb8e54a84e9974dcf77dcbd27",
+   "git_dirty": false
   }
  ],
  "files_sha256": {
   "EVALUATION_SCOPE.md": "d0bda7e202a23664f4e74192d7f95645b82ba47f7948495952ecced79f20c89a",
   "EXPERIMENT_AUDIT.md": "e97db241316cd02e195ad8e6c19d4ddeed7fbdfeaac12b349141b263480de523",
-  "FINAL_EXPERIMENT_SUMMARY.md": "8d5c89df6f16cb0a5126cf60cb09d22ef5b52a23930befe11525c27f7e3e0898",
-  "REPRODUCE.md": "b8f5f3f761ccdd0a32989b2fbdfda4feb7bfdd3350a0923b567e89349b044b49",
+  "FINAL_EXPERIMENT_SUMMARY.md": "26deb6dbb64e602f00d27af86f72efdd754b0984442c9198b902114873e5381e",
+  "REPRODUCE.md": "ab2fa757cc501409e5a5cd869f0712eb467615bffb123d0c9476eab34bff7015",
+  "code/__pycache__/evaluate.cpython-313.pyc": "849cac3d66f04677d4cb59b972337177765e931daaa4d3ae598f4d04c3331339",
   "code/case_studies.py": "c6868c167dced72192e701b32a784a031949f7500c7068e91df1a5e51c7dc5d4",
   "code/evaluate.py": "36e8a93ec9e666e0d781e828d96f49b05d002a70acf0ef3a509f7fffbeda37f4",
   "code/pilot_population.py": "87915484996c3d31091404eb7e4d5b81dcb14ea3e68abccd2a0039f69447a7b0",
   "code/plots.py": "c2007d170d59cc2a8fcaf3769bffd2705c8168077673cfb495172a1224aa4fad",
   "code/run_predictor.py": "d497835f23ffa47fabc0e97a5b042b1c253b1d7c66e77d1300e7c23b7352609c",
+  "code/secondary_rerun.py": "9375cf73d60a899a915196fb5aba4480fe1574a1441bfcdd27c5f4d823e50cd0",
   "configs/REFUSED_pilot_llm_impact_v3_heldout_unlabeled.txt": "90ad2c3f91b2b79d010f0bf092319c4425ab3072ac705eecb04035d6449a82f4",
   "configs/llm_impact_v3_gpt41.yaml": "648b48655e32244ce292c407e84b4fb5f36349ce234d712529906b5185cbd17d",
   "configs/pilot_llm_impact_v3_heldout_unlabeled.yaml": "242fcdcef075ca0820b080d33c141fd3805c5d65a46d2b2dc5b61d559d0de128",
@@ -313,6 +363,10 @@
   "inputs/data/synthetic/v0.1/labels_provisional.jsonl": "cd8ac76c0eae47d0cc74cd77190a772fa9d177518e24676cec99c9c9fb86a54e",
   "inputs/data/synthetic/v0.1/manifest.json": "19b094cfa603d4c903876f2fa1a018d10b18a757b9b4f6748e5249618ff9f0a6",
   "inputs/data/synthetic/v0.1/records.jsonl": "5b896c81ca406b3218e9eae8c98f09df980d20a370407cb3e71ea8a39d47bcf7",
+  "inputs_02b4beb/data/synthetic/v0.1/README.md": "27d842bd57dc25df08309ed17da4d4b8c2b82f8fd13c000831cc340337874e69",
+  "inputs_02b4beb/data/synthetic/v0.1/labels_provisional.jsonl": "cd8ac76c0eae47d0cc74cd77190a772fa9d177518e24676cec99c9c9fb86a54e",
+  "inputs_02b4beb/data/synthetic/v0.1/manifest.json": "05797112a1723c87efd5997965241997c4ea9f6f81f2ad2890481be38143fd60",
+  "inputs_02b4beb/data/synthetic/v0.1/records.jsonl": "5a3fb5a7cfdd7b08d747eca8976292266e81436ee1ea531c49ded01fc4f6c3ba",
   "metrics.json": "01a7b9a7eb2894c7f4e38b29b207cd833b9e3a270ad9bf5bd9f704b0b7a70c89",
   "partial_190/EXPERIMENT_AUDIT.md": "2b436cc74f0b9bf4bde805c399803e3b2ae0d303fb294a3b21a340dad2395391",
   "partial_190/FINAL_EXPERIMENT_SUMMARY.md": "1a3de37468494694a1a8852ffe88215a6edeb6a5d5e887246a3d4741c88ed2b2",
@@ -633,12 +687,20 @@
   "runs/synthetic-e2e-analyze-v3-20261128T195708Z/users-phone-nullable/specs/revision.json": "8c517f3d939005cc51dfe862fe7cf4d72a96c4f3faf8a7b3ddb4d6b1221d6db0",
   "runs/synthetic-e2e-analyze-v3-20261128T195708Z/users-phone-nullable/summary.json": "42fa8590333030aad8539064fbfe9b4317d91754299763dd975d67f10bc91224",
   "runs/synthetic-e2e-analyze-v3-20261128T195708Z/users-phone-nullable.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/synthetic-records-02b4beb-llm_impact_v3-20261201T005809Z/config.yaml": "339cfe7919ebc48a457940fb556c2817e36054ca2b31be0eb6b872a613a1a54e",
+  "runs/synthetic-records-02b4beb-llm_impact_v3-20261201T005809Z/metadata.json": "9e6ec9518f4f297934d75ccc2190abbe6224baba8eb947be0994dbe5c47bd396",
+  "runs/synthetic-records-02b4beb-llm_impact_v3-20261201T005809Z/predictions.jsonl": "72d167fa0834bdd7bae14c78fff11b4ac18fb9224633a87e96842effdc05f87f",
+  "runs/synthetic-records-02b4beb-rules_v1-20261201T005809Z/config.yaml": "af19b5acae87ea2db4abe1b7f0b6a4d373009c24f6c8d927b24595f92300adeb",
+  "runs/synthetic-records-02b4beb-rules_v1-20261201T005809Z/metadata.json": "9e8a571f4da565c635c2436d18fbcaf50aacbdb14ec0e43ea6fd960f641b4d3b",
+  "runs/synthetic-records-02b4beb-rules_v1-20261201T005809Z/predictions.jsonl": "2379005611eb31410a30e580f0d159b02ad9e3a214d01ab990f9e4dcf2bde6c9",
   "runs/synthetic-records-llm_impact_v3-20261128T195547Z/config.yaml": "339cfe7919ebc48a457940fb556c2817e36054ca2b31be0eb6b872a613a1a54e",
   "runs/synthetic-records-llm_impact_v3-20261128T195547Z/metadata.json": "a859ba1984de91a7234189754dadc2516d408ccf164baec1108ad15474bc4052",
   "runs/synthetic-records-llm_impact_v3-20261128T195547Z/predictions.jsonl": "18daf718846842aad8e1ff2b7cd269879495b89e69b3a3f7562533d0ba1ad819",
   "runs/synthetic-records-rules_v1-20261128T195547Z/config.yaml": "af19b5acae87ea2db4abe1b7f0b6a4d373009c24f6c8d927b24595f92300adeb",
   "runs/synthetic-records-rules_v1-20261128T195547Z/metadata.json": "bc0c4c82d0e843d09445a7e2c85e0177363536819863b777cb16daa51c8372ad",
   "runs/synthetic-records-rules_v1-20261128T195547Z/predictions.jsonl": "639e9077a781ae8fa8a3c4ae8d0f5bd2f4a4905df07262481307f3b69715ff83",
+  "secondary_rerun_02b4beb_comparison.json": "20b5d9ada9dc7b9082b4fd594d0346a2037085f5fded1801bc85b696a80b9f71",
+  "secondary_rerun_02b4beb_metrics.json": "03b7f24aefe4427d756f86f64b7beba6daafd2721d9162675c40b003b972a6cc",
   "tables/dev_validation_prompts.csv": "89e1855bab53ec4496540fed692a624ddd8cb153ac9c5ce311b34bc548ec8f63",
   "tables/llm_reliability.csv": "93b72976844fe8a7d0e09ef83d1e4664c01747768705c79c2e7b7ffaedf2efc9",
   "tables/pilot_change_types.csv": "bae17f7f69ca3e65463532734112d7001b761d3de92b580dba4a8b363615e4e9",
@@ -655,10 +717,31 @@
   "tables/synthetic_primary_per_case.csv": "7f05079672e01f73f8217cfad2e8a8183f42d86b6b948015ec12322370c2debc",
   "tables/synthetic_primary_per_class.csv": "4dad1b7ac89a4b6e73a49d81b54eed243d86bcc4917c2ff569be57febb93d1e5",
   "tables/synthetic_primary_per_detected_change.csv": "a55c328d56bae115f3e2d687e26e714342197a2ff4320269241e0422ea88bf39",
+  "tables/synthetic_secondary_02b4beb_confusion.csv": "6c9c1d9a0b1ed349a011d7d8f7f345f93fbda3a8a7e38e3b28f80a839c2635ce",
+  "tables/synthetic_secondary_02b4beb_main.csv": "99e4f9b19670cf5fea2fff42f7be6bd0f0dd4974abf717499def820119e47015",
+  "tables/synthetic_secondary_02b4beb_mcnemar.csv": "a666b28904487252099af424b9f3836608ce269550fde4e49306472564d8137d",
+  "tables/synthetic_secondary_02b4beb_per_case.csv": "d9bbc798ffb8faa1738c152f29b2d6eb53846ab3819b9146e9c4f68feff62e46",
+  "tables/synthetic_secondary_02b4beb_per_class.csv": "6dddc850b6886884277929db9162b5fdb17352b2c19a3bee13651a82bedf598f",
   "tables/synthetic_secondary_confusion.csv": "e6db7c6659e74a12e334d8e720074ed5024bdaa2be5eba62a15de25bcb386960",
   "tables/synthetic_secondary_main.csv": "02fc74333f4edc9072dc67ad33e9b817cd30ccf43581a96e679c8a997dfc10de",
   "tables/synthetic_secondary_mcnemar.csv": "8cf614b761cd1c0de9a0eab89ee6bcf5880e944e66ff60369cc903bb9dd734d2",
+  "tables/synthetic_secondary_old_vs_02b4beb.csv": "4729127a716bd99e6cdd04d0539f96945057f2a8e0d25a4abdb797531d79f7be",
   "tables/synthetic_secondary_per_case.csv": "854273c3cd0732c9dba0b55b555d9e0f4e34095d527b0ea983d3d24489523175",
   "tables/synthetic_secondary_per_class.csv": "8b6e8e44578ea486b64fce93f36d4331a0afd5e4ebf51ffc0131bafc04e63158"
+ },
+ "secondary_rerun_02b4beb": {
+  "kind": "dataset-correction rerun of the SECONDARY synthetic evaluation (not tuning)",
+  "source": "feature/sriya-test-generation@02b4beb",
+  "records_changed": 4,
+  "labels_changed": 0,
+  "specs_changed": 0,
+  "snapshot_records_sha256": "5a3fb5a7cfdd7b08d747eca8976292266e81436ee1ea531c49ded01fc4f6c3ba",
+  "llm_calls": 23,
+  "llm_tokens": {
+   "input": 55985,
+   "output": 12614
+  },
+  "est_cost_usd_at_list_price": 0.21,
+  "original_secondary_kept": true
  }
 }

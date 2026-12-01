@@ -1,0 +1,10 @@
+method,class,precision,recall,f1,support
+rules_v1,BREAKING,1.0,0.833,0.909,12
+rules_v1,POTENTIALLY_BREAKING,0.857,1.0,0.923,6
+rules_v1,NON_BREAKING,1.0,0.8,0.889,5
+llm_impact_v3,BREAKING,0.9,0.75,0.818,12
+llm_impact_v3,POTENTIALLY_BREAKING,0.556,0.833,0.667,6
+llm_impact_v3,NON_BREAKING,1.0,0.8,0.889,5
+documented_oasdiff_level,BREAKING,0.846,0.917,0.88,12
+documented_oasdiff_level,POTENTIALLY_BREAKING,0.667,0.333,0.444,6
+documented_oasdiff_level,NON_BREAKING,0.667,0.8,0.727,5

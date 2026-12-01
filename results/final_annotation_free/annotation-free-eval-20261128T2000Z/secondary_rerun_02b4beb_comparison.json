@@ -1,0 +1,445 @@
+{
+ "note": "Dataset-correction rerun of the SECONDARY synthetic evaluation only (Sriya 02b4beb: 4 records changed, labels and specs unchanged). Same frozen rules-v1, prompt v3, model gpt-4.1-2025-04-14. Not tuning.",
+ "results": {
+  "old ad731f7": {
+   "rules_v1": {
+    "accuracy": 0.913,
+    "macro_f1": 0.923,
+    "coverage": 0.957,
+    "confusion": [
+     [
+      11,
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      6,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      4,
+      1
+     ]
+    ]
+   },
+   "llm_impact_v3": {
+    "accuracy": 0.696,
+    "macro_f1": 0.729,
+    "coverage": 1.0,
+    "confusion": [
+     [
+      6,
+      6,
+      0,
+      0
+     ],
+     [
+      0,
+      6,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      4,
+      0
+     ]
+    ]
+   },
+   "documented_oasdiff_level": {
+    "accuracy": 0.696,
+    "macro_f1": 0.648,
+    "coverage": 0.957,
+    "confusion": [
+     [
+      10,
+      1,
+      1,
+      0
+     ],
+     [
+      2,
+      2,
+      2,
+      0
+     ],
+     [
+      0,
+      0,
+      4,
+      1
+     ]
+    ]
+   },
+   "predictions": {
+    "accounts-code-pattern-changed#c1": {
+     "gold": "BREAKING",
+     "rules": "POTENTIALLY_BREAKING",
+     "llm": "POTENTIALLY_BREAKING",
+     "doc_sev": "POTENTIALLY_BREAKING"
+    },
+    "articles-page-size-default#c1": {
+     "gold": "POTENTIALLY_BREAKING",
+     "rules": "POTENTIALLY_BREAKING",
+     "llm": "POTENTIALLY_BREAKING",
+     "doc_sev": "NON_BREAKING"
+    },
+    "cart-quantity-string#c1": {
+     "gold": "BREAKING",
+     "rules": "BREAKING",
+     "llm": "BREAKING",
+     "doc_sev": "BREAKING"
+    },
+    "inventory-description-changed#c1": {
+     "gold": "NON_BREAKING",
+     "rules": null,
+     "llm": "NON_BREAKING",
+     "doc_sev": null
+    },
+    "items-delete-removed#c1": {
+     "gold": "BREAKING",
+     "rules": "BREAKING",
+     "llm": "BREAKING",
+     "doc_sev": "BREAKING"
+    },
+    "orders-404-documented#c1": {
+     "gold": "POTENTIALLY_BREAKING",
+     "rules": "POTENTIALLY_BREAKING",
+     "llm": "POTENTIALLY_BREAKING",
+     "doc_sev": "NON_BREAKING"
+    },
+    "orders-id-uuid#c1": {
+     "gold": "BREAKING",
+     "rules": "BREAKING",
+     "llm": "POTENTIALLY_BREAKING",
+     "doc_sev": "BREAKING"
+    },
+    "orders-sort-added#c1": {
+     "gold": "NON_BREAKING",
+     "rules": "NON_BREAKING",
+     "llm": "NON_BREAKING",
+     "doc_sev": "NON_BREAKING"
+    },
+    "orders-status-required#c1": {
+     "gold": "BREAKING",
+     "rules": "BREAKING",
+     "llm": "BREAKING",
+     "doc_sev": "BREAKING"
+    },
+    "products-category-param-removed#c1": {
+     "gold": "POTENTIALLY_BREAKING",
+     "rules": "POTENTIALLY_BREAKING",
+     "llm": "POTENTIALLY_BREAKING",
+     "doc_sev": "POTENTIALLY_BREAKING"
+    },
+    "products-price-string#c1": {
+     "gold": "BREAKING",
+     "rules": "BREAKING",
+     "llm": "POTENTIALLY_BREAKING",
+     "doc_sev": "BREAKING"
+    },
+    "profiles-bio-maxlength#c1": {
+     "gold": "BREAKING",
+     "rules": "BREAKING",
+     "llm": "BREAKING",
+     "doc_sev": "BREAKING"
+    },
+    "reports-api-key-required#c1": {
+     "gold": "BREAKING",
+     "rules": "BREAKING",
+     "llm": "POTENTIALLY_BREAKING",
+     "doc_sev": "NON_BREAKING"
+    },
+    "search-limit-relaxed#c1": {
+     "gold": "NON_BREAKING",
+     "rules": "NON_BREAKING",
+     "llm": "NON_BREAKING",
+     "doc_sev": "NON_BREAKING"
+    },
+    "sessions-created-status-changed#c1": {
+     "gold": "BREAKING",
+     "rules": "BREAKING",
+     "llm": "POTENTIALLY_BREAKING",
+     "doc_sev": "BREAKING"
+    },
+    "tickets-priority-enum-removed#c1": {
+     "gold": "BREAKING",
+     "rules": "BREAKING",
+     "llm": "BREAKING",
+     "doc_sev": "BREAKING"
+    },
+    "tickets-status-enum-added#c1": {
+     "gold": "POTENTIALLY_BREAKING",
+     "rules": "POTENTIALLY_BREAKING",
+     "llm": "POTENTIALLY_BREAKING",
+     "doc_sev": "BREAKING"
+    },
+    "users-create-bio-added#c1": {
+     "gold": "NON_BREAKING",
+     "rules": "NON_BREAKING",
+     "llm": "NON_BREAKING",
+     "doc_sev": "NON_BREAKING"
+    },
+    "users-create-nickname-removed#c1": {
+     "gold": "POTENTIALLY_BREAKING",
+     "rules": "POTENTIALLY_BREAKING",
+     "llm": "POTENTIALLY_BREAKING",
+     "doc_sev": "POTENTIALLY_BREAKING"
+    },
+    "users-create-phone-required#c1": {
+     "gold": "BREAKING",
+     "rules": "BREAKING",
+     "llm": "BREAKING",
+     "doc_sev": "BREAKING"
+    },
+    "users-email-removed#c1": {
+     "gold": "BREAKING",
+     "rules": "BREAKING",
+     "llm": "POTENTIALLY_BREAKING",
+     "doc_sev": "BREAKING"
+    },
+    "users-nickname-added#c1": {
+     "gold": "NON_BREAKING",
+     "rules": "NON_BREAKING",
+     "llm": "POTENTIALLY_BREAKING",
+     "doc_sev": "NON_BREAKING"
+    },
+    "users-phone-nullable#c1": {
+     "gold": "POTENTIALLY_BREAKING",
+     "rules": "POTENTIALLY_BREAKING",
+     "llm": "POTENTIALLY_BREAKING",
+     "doc_sev": "BREAKING"
+    }
+   }
+  },
+  "new 02b4beb": {
+   "rules_v1": {
+    "accuracy": 0.87,
+    "macro_f1": 0.907,
+    "coverage": 0.913,
+    "confusion": [
+     [
+      10,
+      1,
+      0,
+      1
+     ],
+     [
+      0,
+      6,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      4,
+      1
+     ]
+    ]
+   },
+   "llm_impact_v3": {
+    "accuracy": 0.783,
+    "macro_f1": 0.791,
+    "coverage": 1.0,
+    "confusion": [
+     [
+      9,
+      3,
+      0,
+      0
+     ],
+     [
+      1,
+      5,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      4,
+      0
+     ]
+    ]
+   },
+   "documented_oasdiff_level": {
+    "accuracy": 0.739,
+    "macro_f1": 0.684,
+    "coverage": 0.957,
+    "confusion": [
+     [
+      11,
+      1,
+      0,
+      0
+     ],
+     [
+      2,
+      2,
+      2,
+      0
+     ],
+     [
+      0,
+      0,
+      4,
+      1
+     ]
+    ]
+   },
+   "predictions": {
+    "accounts-code-pattern-changed#c1": {
+     "gold": "BREAKING",
+     "rules": "POTENTIALLY_BREAKING",
+     "llm": "BREAKING",
+     "doc_sev": "POTENTIALLY_BREAKING"
+    },
+    "articles-page-size-default#c1": {
+     "gold": "POTENTIALLY_BREAKING",
+     "rules": "POTENTIALLY_BREAKING",
+     "llm": "POTENTIALLY_BREAKING",
+     "doc_sev": "NON_BREAKING"
+    },
+    "cart-quantity-string#c1": {
+     "gold": "BREAKING",
+     "rules": "BREAKING",
+     "llm": "BREAKING",
+     "doc_sev": "BREAKING"
+    },
+    "inventory-description-changed#c1": {
+     "gold": "NON_BREAKING",
+     "rules": null,
+     "llm": "NON_BREAKING",
+     "doc_sev": null
+    },
+    "items-delete-removed#c1": {
+     "gold": "BREAKING",
+     "rules": "BREAKING",
+     "llm": "BREAKING",
+     "doc_sev": "BREAKING"
+    },
+    "orders-404-documented#c1": {
+     "gold": "POTENTIALLY_BREAKING",
+     "rules": "POTENTIALLY_BREAKING",
+     "llm": "POTENTIALLY_BREAKING",
+     "doc_sev": "NON_BREAKING"
+    },
+    "orders-id-uuid#c1": {
+     "gold": "BREAKING",
+     "rules": "BREAKING",
+     "llm": "BREAKING",
+     "doc_sev": "BREAKING"
+    },
+    "orders-sort-added#c1": {
+     "gold": "NON_BREAKING",
+     "rules": "NON_BREAKING",
+     "llm": "NON_BREAKING",
+     "doc_sev": "NON_BREAKING"
+    },
+    "orders-status-required#c1": {
+     "gold": "BREAKING",
+     "rules": "BREAKING",
+     "llm": "BREAKING",
+     "doc_sev": "BREAKING"
+    },
+    "products-category-param-removed#c1": {
+     "gold": "POTENTIALLY_BREAKING",
+     "rules": "POTENTIALLY_BREAKING",
+     "llm": "BREAKING",
+     "doc_sev": "POTENTIALLY_BREAKING"
+    },
+    "products-price-string#c1": {
+     "gold": "BREAKING",
+     "rules": "BREAKING",
+     "llm": "POTENTIALLY_BREAKING",
+     "doc_sev": "BREAKING"
+    },
+    "profiles-bio-maxlength#c1": {
+     "gold": "BREAKING",
+     "rules": "BREAKING",
+     "llm": "BREAKING",
+     "doc_sev": "BREAKING"
+    },
+    "reports-api-key-required#c1": {
+     "gold": "BREAKING",
+     "rules": null,
+     "llm": "BREAKING",
+     "doc_sev": "BREAKING"
+    },
+    "search-limit-relaxed#c1": {
+     "gold": "NON_BREAKING",
+     "rules": "NON_BREAKING",
+     "llm": "NON_BREAKING",
+     "doc_sev": "NON_BREAKING"
+    },
+    "sessions-created-status-changed#c1": {
+     "gold": "BREAKING",
+     "rules": "BREAKING",
+     "llm": "POTENTIALLY_BREAKING",
+     "doc_sev": "BREAKING"
+    },
+    "tickets-priority-enum-removed#c1": {
+     "gold": "BREAKING",
+     "rules": "BREAKING",
+     "llm": "BREAKING",
+     "doc_sev": "BREAKING"
+    },
+    "tickets-status-enum-added#c1": {
+     "gold": "POTENTIALLY_BREAKING",
+     "rules": "POTENTIALLY_BREAKING",
+     "llm": "POTENTIALLY_BREAKING",
+     "doc_sev": "BREAKING"
+    },
+    "users-create-bio-added#c1": {
+     "gold": "NON_BREAKING",
+     "rules": "NON_BREAKING",
+     "llm": "NON_BREAKING",
+     "doc_sev": "NON_BREAKING"
+    },
+    "users-create-nickname-removed#c1": {
+     "gold": "POTENTIALLY_BREAKING",
+     "rules": "POTENTIALLY_BREAKING",
+     "llm": "POTENTIALLY_BREAKING",
+     "doc_sev": "POTENTIALLY_BREAKING"
+    },
+    "users-create-phone-required#c1": {
+     "gold": "BREAKING",
+     "rules": "BREAKING",
+     "llm": "BREAKING",
+     "doc_sev": "BREAKING"
+    },
+    "users-email-removed#c1": {
+     "gold": "BREAKING",
+     "rules": "BREAKING",
+     "llm": "POTENTIALLY_BREAKING",
+     "doc_sev": "BREAKING"
+    },
+    "users-nickname-added#c1": {
+     "gold": "NON_BREAKING",
+     "rules": "NON_BREAKING",
+     "llm": "POTENTIALLY_BREAKING",
+     "doc_sev": "NON_BREAKING"
+    },
+    "users-phone-nullable#c1": {
+     "gold": "POTENTIALLY_BREAKING",
+     "rules": "POTENTIALLY_BREAKING",
+     "llm": "POTENTIALLY_BREAKING",
+     "doc_sev": "BREAKING"
+    }
+   }
+  }
+ },
+ "changed_cases": [
+  "accounts-code-pattern-changed#c1",
+  "orders-id-uuid#c1",
+  "products-category-param-removed#c1",
+  "reports-api-key-required#c1"
+ ]
+}
