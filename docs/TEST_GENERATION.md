@@ -11,7 +11,7 @@ and how do context and prompting affect test quality and coverage?
 
 ```
 ChangeRecord (Workstream 1)  ─┐
-V1/V2 OpenAPI specs           ├─► generator.py   LLM (prompt test_generation/v1, strict JSON output schema)
+V1/V2 OpenAPI specs           ├─► generator.py   LLM (prompt test_generation/v2, strict JSON output schema)
 impact assessment (optional) ─┘        │          → decode to TestCase (models.py)
                                        ▼
                                   validator.py    deterministic checks against the V1 spec and the change
@@ -95,7 +95,11 @@ Errors make a test `INVALID_TEST`. Warnings are recorded only.
 When validation fails, the generator re-prompts once (`generation.max_attempts: 2`) with its previous answer and
 the exact validator errors. Both raw first-attempt validity and validity after repair are reported.
 
-## Context strategies (prompt `test_generation/v1`)
+## Context strategies (prompt `test_generation/v2`)
+
+`v2` = `v1` plus one clarified rule: `path` must stay the template (e.g. `/users/{user_id}`) with values in
+`path_params`. In the gpt-4.1 smoke run (development, before any experiment) every first-attempt test under `v1` wrote
+the concrete path and was rejected. `v1` is kept unchanged (Workstream 3 experiments ran with it).
 
 | Setting | Effect |
 |---|---|

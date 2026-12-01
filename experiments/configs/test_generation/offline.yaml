@@ -19,7 +19,7 @@ model:
   fallbacks: null
 
 generation:
-  prompt_version: v1
+  prompt_version: v2
   include_spec: true
   include_impact: false
   few_shot: false
