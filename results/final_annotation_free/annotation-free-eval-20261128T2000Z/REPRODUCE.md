@@ -42,3 +42,16 @@ experiment directory). The 30 dev LLM outputs are reused from
 prompt, model and settings).
 
 The pre-completion (190/210) evaluation state is preserved, unmodified, in `partial_190/` (with the evaluate.py it was produced by).
+
+## Secondary synthetic evaluation: dataset-correction rerun (Sriya `02b4beb`)
+
+Same frozen rules-v1, prompt v3 and model; only the input records changed (4 of 23; labels and specs unchanged).
+The original secondary runs and tables are kept unchanged.
+
+```bash
+git archive 02b4beb data/synthetic/v0.1 | tar -x -C $E/inputs_02b4beb            # snapshot (already present)
+R=$E/inputs_02b4beb/data/synthetic/v0.1/records.jsonl
+.venv/bin/python $E/code/run_predictor.py --config $E/configs/rules_v1.yaml --records $R --name synthetic-records-02b4beb-rules_v1
+.venv/bin/python $E/code/run_predictor.py --config $E/configs/llm_impact_v3_gpt41.yaml --records $R --name synthetic-records-02b4beb-llm_impact_v3   # PAID, 23 calls
+.venv/bin/python $E/code/secondary_rerun.py     # tables/synthetic_secondary_02b4beb_*.csv, secondary_rerun_02b4beb_metrics.json
+```

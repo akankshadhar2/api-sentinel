@@ -69,13 +69,34 @@ Pilot change types (all 2,318; `tables/pilot_change_types.csv`, `figures/fig4`):
 | LLM impact v3 (accepted outputs only) | 0.957 | 0.783 [0.609, 0.957] | 0.813 [0.603, 0.949] | 1.00 / 0.667 / 0.800 |
 | LLM v3, with rules fallback (`analyze`'s label) | 1.0 | 0.826 [0.652, 0.957] | 0.832 [0.624, 0.963] | 1.00 / 0.750 / 0.857 |
 
-**Secondary pipeline** (`tables/synthetic_secondary_main.csv`):
+**Secondary pipeline: dataset-correction rerun.** Sriya corrected the benchmark's hand-written records in commit
+`02b4beb` (4 of 23 records changed; gold labels and specs unchanged). The secondary evaluation was rerun once on the
+corrected records with the same frozen rules-v1, prompt v3, model and metric code. **This is a data correction, not
+tuning.** The original run (`ad731f7`) is kept as the historical result. Corrected tables:
+`tables/synthetic_secondary_02b4beb_*.csv`; old tables unchanged in `tables/synthetic_secondary_*.csv`;
+comparison in `tables/synthetic_secondary_old_vs_02b4beb.csv` and `secondary_rerun_02b4beb_metrics.json`.
 
-| Method | Coverage | Accuracy | Macro-F1 |
+| Method | Coverage (old → corrected) | Accuracy (old → corrected) [95% CI, corrected] | Macro-F1 (old → corrected) |
 |---|---|---|---|
-| rules-v1 | 0.957 | 0.913 | 0.923 |
-| LLM v3 | 1.0 | 0.696 | 0.729 |
-| Documented oasdiff level | 0.957 | 0.696 | 0.648 |
+| rules-v1 | 0.957 → **0.913** | 0.913 → **0.870** [0.739, 1.0] | 0.923 → **0.907** |
+| LLM v3 | 1.0 → **1.0** | 0.696 → **0.783** [0.609, 0.913] | 0.729 → **0.791** |
+| Documented oasdiff level | 0.957 → **0.957** | 0.696 → **0.739** [0.565, 0.913] | 0.648 → **0.684** |
+
+What changed:
+- **`reports-api-key-required`**: the record's rule ID is now what oasdiff really emits,
+  `api-security-anonymous-access-removed`, with level ERR (was `api-security-added`, INFO).
+  - rules-v1: BREAKING → **abstains**. rules-v1 has no rule for this rule ID, consistent with the end-to-end
+    pipeline, where real oasdiff output already made the rules abstain on this case.
+  - Documented oasdiff level: NON_BREAKING → BREAKING (correct).
+  - LLM v3: POTENTIALLY_BREAKING → BREAKING (correct).
+- **`tickets-priority-enum-removed`**: rule ID corrected; no prediction changed.
+- **LLM changes on other cases.** Two improvements: `orders-id-uuid` (only its message wording changed) and
+  `accounts-code-pattern-changed` moved PB → B. One new error: `products-category-param-removed` moved PB → B.
+  - `accounts-code-pattern-changed` and `products-category-param-removed` have byte-identical records in both
+    versions, so those changes are **run-to-run model variability**, not effects of the correction.
+  - So not all of the LLM's improvement can be attributed to the correction.
+- **Exact McNemar, rules vs LLM:** 6/1 discordant, p = 0.125 (old) → 5/3, p = 0.727 (corrected). Neither supports a
+  difference. The point estimates now favor rules-v1 less strongly, but n = 23 cannot separate the methods.
 
 The documented oasdiff level is hand-entered, not a tool run.
 
@@ -140,7 +161,7 @@ Pilot sample: 190 outputs from the first pass (30 reused dev + 160 new). The rem
 ## 11. Error analysis (synthetic; `records/synthetic_error_analysis.jsonl`)
 
 **LLM v3, end-to-end** (5 errors):
-- Three under-severe B→PB calls, all **response-side BREAKING** changes: `products-price-string` (response type changed), `users-email-removed` (required response property removed) and `sessions-created-status-changed` (success status removed). The secondary pipeline adds `orders-id-uuid` and `reports-api-key-required`.
+- Three under-severe B→PB calls, all **response-side BREAKING** changes: `products-price-string` (response type changed), `users-email-removed` (required response property removed) and `sessions-created-status-changed` (success status removed). The original secondary run added `orders-id-uuid` and `reports-api-key-required`. In the corrected rerun (`02b4beb`) both are correct; see §7.
 - One over-severe NB→PB call: `users-nickname-added` (optional response property added).
 - One abstention: `cart-quantity-string`. The output was rejected for "affects all clients" claimed with inferred evidence.
 

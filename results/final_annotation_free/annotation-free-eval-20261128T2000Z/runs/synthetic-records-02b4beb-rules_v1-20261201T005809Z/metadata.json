@@ -1,0 +1,49 @@
+{
+  "run_id": "synthetic-records-02b4beb-rules_v1-20261201T005809Z",
+  "status": "completed",
+  "started_at": "2026-12-01T00:58:09.557Z",
+  "finished_at": "2026-12-01T00:58:09.563Z",
+  "elapsed_s": 0.0,
+  "records_file": "results/final_annotation_free/annotation-free-eval-20261128T2000Z/inputs_02b4beb/data/synthetic/v0.1/records.jsonl",
+  "records_sha256": "5a3fb5a7cfdd7b08d747eca8976292266e81436ee1ea531c49ded01fc4f6c3ba",
+  "n_records": 23,
+  "limit": null,
+  "seed": 13,
+  "method": {
+    "type": "structured_rules",
+    "ruleset_version": "rules-v1",
+    "ruleset_sha256": "86380e000e465abd11f4326e1d6af999778b6716b18019faa64a8ccf63cd923f",
+    "n_rules": 55,
+    "uses_oasdiff_severity": false,
+    "rules_doc": "docs/CHANGE_ANALYSIS_RULES.md"
+  },
+  "prompt": null,
+  "model_requested": null,
+  "models_answered": [],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  },
+  "n_predicted": 21,
+  "error_kinds": {
+    "rule_abstained": 2
+  },
+  "git": {
+    "commit": "b90b4a24d9d58dbbb8e54a84e9974dcf77dcbd27",
+    "branch": "feature/akanksha-change-analysis",
+    "dirty": false,
+    "dirty_files": [],
+    "available": true
+  },
+  "environment": {
+    "python": "3.13.7",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "packages": {
+      "api-sentinel": "0.1.0",
+      "anthropic": "2.10.0",
+      "openai": "3.58.0",
+      "pyyaml": "6.0.3"
+    }
+  },
+  "note": "Run by code/run_predictor.py (annotation-free evaluation); no gold labels, no metrics here."
+}

@@ -1,0 +1,24 @@
+case,gold,rule_id,tool_severity,pred_rules,pred_llm,pred_documented_severity,llm_error_kind,llm_confidence,n_failing_behaviors,fb_direct_affects_all,fb_inferred_depends,fb_unlikely,n_missing_context,n_assumptions,cat_rules_v1,cat_llm_impact_v3,cat_documented_oasdiff_level
+accounts-code-pattern-changed,BREAKING,request-property-pattern-changed,WARN,POTENTIALLY_BREAKING,BREAKING,POTENTIALLY_BREAKING,,high,1,1,0,0,3,2,under-severe (B->PB),correct,under-severe (B->PB)
+articles-page-size-default,POTENTIALLY_BREAKING,request-parameter-default-value-changed,INFO,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,NON_BREAKING,,high,1,0,1,0,2,2,correct,correct,under-severe (PB->NB)
+cart-quantity-string,BREAKING,request-property-type-changed,ERR,BREAKING,BREAKING,BREAKING,,high,1,1,0,0,3,2,correct,correct,correct
+inventory-description-changed,NON_BREAKING,custom:operation-description-changed,,,NON_BREAKING,,,high,0,0,0,0,2,1,abstained,correct,abstained
+items-delete-removed,BREAKING,api-removed-without-deprecation,ERR,BREAKING,BREAKING,BREAKING,,high,1,1,0,0,3,2,correct,correct,correct
+orders-404-documented,POTENTIALLY_BREAKING,response-non-success-status-added,INFO,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,NON_BREAKING,,high,1,0,1,0,2,1,correct,correct,under-severe (PB->NB)
+orders-id-uuid,BREAKING,request-parameter-type-changed,ERR,BREAKING,BREAKING,BREAKING,,high,1,1,0,0,2,2,correct,correct,correct
+orders-sort-added,NON_BREAKING,new-optional-request-parameter,INFO,NON_BREAKING,NON_BREAKING,NON_BREAKING,,high,0,0,0,0,1,1,correct,correct,correct
+orders-status-required,BREAKING,request-parameter-became-required,ERR,BREAKING,BREAKING,BREAKING,,high,1,1,0,0,4,3,correct,correct,correct
+products-category-param-removed,POTENTIALLY_BREAKING,request-parameter-removed,WARN,POTENTIALLY_BREAKING,BREAKING,POTENTIALLY_BREAKING,,high,1,1,0,0,2,2,correct,over-severe (PB->B),correct
+products-price-string,BREAKING,response-property-type-changed,ERR,BREAKING,POTENTIALLY_BREAKING,BREAKING,,high,2,0,2,0,4,3,correct,under-severe (B->PB),correct
+profiles-bio-maxlength,BREAKING,request-property-max-length-decreased,ERR,BREAKING,BREAKING,BREAKING,,high,1,1,0,0,2,1,correct,correct,correct
+reports-api-key-required,BREAKING,api-security-anonymous-access-removed,ERR,,BREAKING,BREAKING,,high,1,1,0,0,3,1,abstained,correct,correct
+search-limit-relaxed,NON_BREAKING,request-parameter-max-increased,INFO,NON_BREAKING,NON_BREAKING,NON_BREAKING,,high,0,0,0,0,2,2,correct,correct,correct
+sessions-created-status-changed,BREAKING,response-success-status-removed,ERR,BREAKING,POTENTIALLY_BREAKING,BREAKING,,high,1,0,1,0,3,3,correct,under-severe (B->PB),correct
+tickets-priority-enum-removed,BREAKING,request-parameter-property-enum-value-removed,ERR,BREAKING,BREAKING,BREAKING,,high,1,1,0,0,3,2,correct,correct,correct
+tickets-status-enum-added,POTENTIALLY_BREAKING,response-property-enum-value-added,ERR,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,BREAKING,,high,1,0,1,0,3,2,correct,correct,over-severe (PB->B)
+users-create-bio-added,NON_BREAKING,new-optional-request-property,INFO,NON_BREAKING,NON_BREAKING,NON_BREAKING,,high,0,0,0,0,2,2,correct,correct,correct
+users-create-nickname-removed,POTENTIALLY_BREAKING,request-property-removed,WARN,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,,high,1,0,1,0,3,2,correct,correct,correct
+users-create-phone-required,BREAKING,new-required-request-property,ERR,BREAKING,BREAKING,BREAKING,,high,1,1,0,0,3,2,correct,correct,correct
+users-email-removed,BREAKING,response-required-property-removed,ERR,BREAKING,POTENTIALLY_BREAKING,BREAKING,,high,1,0,1,0,3,2,correct,under-severe (B->PB),correct
+users-nickname-added,NON_BREAKING,response-optional-property-added,INFO,NON_BREAKING,POTENTIALLY_BREAKING,NON_BREAKING,,high,1,0,1,0,2,2,correct,over-severe (NB->PB),correct
+users-phone-nullable,POTENTIALLY_BREAKING,response-property-became-nullable,ERR,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,BREAKING,,high,1,0,1,0,4,2,correct,correct,over-severe (PB->B)
