@@ -1,0 +1,43 @@
+case_id: tickets-priority-enum-removed
+title: Request parameter enum value removed
+description: GET /tickets no longer accepts priority=medium; V1 clients using it get 422.
+changes:
+  - seeded_regression: true
+    record:
+      change_id: tickets-priority-enum-removed#c1
+      pair_id: tickets-priority-enum-removed
+      source: oasdiff
+      rule_id: request-parameter-property-enum-value-removed
+      operation: {method: GET, path: /tickets, operation_id: listTickets}
+      location: {section: parameter, parameter_in: query, parameter_name: priority}
+      change_type: enum_value_removed
+      direction: parameter
+      before: {name: priority, enum: [low, medium, high]}
+      after: {name: priority, enum: [low, high]}
+      message: "removed the enum value `medium` from the property `anyOf[subschema #1: Priority]` of the `query` request parameter `priority`"
+      tool_severity: ERR
+      gold_label: BREAKING
+reference_tests:
+  - expected_outcome: CONFIRMED_REGRESSION
+    test:
+      test_id: ref-tickets-priority-enum-removed-1
+      change_id: tickets-priority-enum-removed#c1
+      category: compatibility
+      title: Filtering by the removed enum value
+      rationale: priority=medium was valid in V1.
+      request: {method: GET, path: /tickets, query_params: {priority: medium}}
+      assertions:
+        - {kind: status_equals, value: 200}
+      predicted_v2: {outcome: fail, failing_assertions: [0], explanation: medium removed}
+  - expected_outcome: COMPATIBLE
+    test:
+      test_id: ref-tickets-priority-enum-removed-2
+      change_id: tickets-priority-enum-removed#c1
+      category: positive
+      title: Filtering by a remaining enum value
+      rationale: Values that still exist must keep working.
+      request: {method: GET, path: /tickets, query_params: {priority: high}}
+      assertions:
+        - {kind: status_equals, value: 200}
+        - {kind: field_equals, pointer: /0/priority, value: high}
+      predicted_v2: {outcome: pass, explanation: high still allowed}

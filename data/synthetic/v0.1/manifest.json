@@ -1,0 +1,18 @@
+{
+  "dataset": "synthetic-benchmark",
+  "version": "v0.1",
+  "provenance": "synthetic: hand-designed V1/V2 FastAPI services (benchmark/), specs exported from the apps",
+  "n_records": 23,
+  "split_role": "synthetic",
+  "benchmark_sha256": "ab143d9ca27bfd51679a0ee134e158640fca76a2a1ae3e1853d1452cf51bd5ad",
+  "labels": "labels_provisional.jsonl holds AUTHOR-PROPOSED labels pending Workstream 1 review. They are not gold labels. seeded_regression is the observed V2 behavior (verified by the reference tests).",
+  "oasdiff": "change records and messages follow oasdiff 1.39.0 rule ids and message formats; oasdiff itself was not run on these specs",
+  "never_mix_with": [
+    "data/analysis/pilot_v0.1/*",
+    "annotations/pilot_v0.1/*"
+  ],
+  "manual_spec_lookup_required": [
+    "inventory-description-changed#c1",
+    "reports-api-key-required#c1"
+  ]
+}

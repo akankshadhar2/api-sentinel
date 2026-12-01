@@ -1,0 +1,31 @@
+case_id: items-delete-removed
+title: Endpoint removed without deprecation
+description: DELETE /items/{item_id} no longer exists in V2; the path still serves GET, so V2 answers 405.
+changes:
+  - seeded_regression: true
+    record:
+      change_id: items-delete-removed#c1
+      pair_id: items-delete-removed
+      source: oasdiff
+      rule_id: api-removed-without-deprecation
+      operation: {method: DELETE, path: "/items/{item_id}", operation_id: deleteItem}
+      location: {section: path}
+      change_type: endpoint_removed
+      direction: global
+      before: {exists: true}
+      after: null
+      message: "API removed without deprecation"
+      tool_severity: ERR
+      gold_label: BREAKING
+reference_tests:
+  - expected_outcome: CONFIRMED_REGRESSION
+    test:
+      test_id: ref-items-delete-removed-1
+      change_id: items-delete-removed#c1
+      category: compatibility
+      title: Deleting an existing item
+      rationale: V1 clients delete items through this endpoint.
+      request: {method: DELETE, path: "/items/{item_id}", path_params: {item_id: 1}}
+      assertions:
+        - {kind: status_equals, value: 204}
+      predicted_v2: {outcome: fail, failing_assertions: [0], explanation: endpoint removed}

@@ -1,0 +1,32 @@
+case_id: products-price-string
+title: Response property type changed
+description: GET /products/{product_id} returns `price` as a string ("4.50") instead of a number.
+changes:
+  - seeded_regression: true
+    record:
+      change_id: products-price-string#c1
+      pair_id: products-price-string
+      source: oasdiff
+      rule_id: response-property-type-changed
+      operation: {method: GET, path: "/products/{product_id}", operation_id: getProduct}
+      location: {section: response, status: "200", media_type: application/json, json_pointer: /properties/price}
+      change_type: property_type_changed
+      direction: response
+      before: {name: price, type: number}
+      after: {name: price, type: string}
+      message: "the `price` response's property `type` changed from `number` to `string` for status `200`"
+      tool_severity: ERR
+      gold_label: BREAKING
+reference_tests:
+  - expected_outcome: CONFIRMED_REGRESSION
+    test:
+      test_id: ref-products-price-string-1
+      change_id: products-price-string#c1
+      category: compatibility
+      title: Price is numeric
+      rationale: V1 clients do arithmetic on price.
+      request: {method: GET, path: "/products/{product_id}", path_params: {product_id: 1}}
+      assertions:
+        - {kind: status_equals, value: 200}
+        - {kind: field_type, pointer: /price, type: number}
+      predicted_v2: {outcome: fail, failing_assertions: [1], explanation: price is now a string}

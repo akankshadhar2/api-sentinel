@@ -1,0 +1,32 @@
+case_id: users-create-bio-added
+title: Optional request property added
+description: POST /users accepts a new optional `bio` property; V1 request bodies remain valid.
+changes:
+  - seeded_regression: false
+    record:
+      change_id: users-create-bio-added#c1
+      pair_id: users-create-bio-added
+      source: oasdiff
+      rule_id: new-optional-request-property
+      operation: {method: POST, path: /users, operation_id: createUser}
+      location: {section: requestBody, media_type: application/json, json_pointer: /properties/bio}
+      change_type: optional_property_added
+      direction: request
+      before: null
+      after: {name: bio, type: string, required: false, nullable: true}
+      message: "added the new optional request property `bio`"
+      tool_severity: INFO
+      gold_label: NON_BREAKING
+reference_tests:
+  - expected_outcome: COMPATIBLE
+    test:
+      test_id: ref-users-create-bio-added-1
+      change_id: users-create-bio-added#c1
+      category: compatibility
+      title: Creating a user with a V1 body
+      rationale: V1 clients do not send bio.
+      request: {method: POST, path: /users, body: {name: Carol, email: carol@example.com}}
+      assertions:
+        - {kind: status_equals, value: 201}
+        - {kind: field_equals, pointer: /name, value: Carol}
+      predicted_v2: {outcome: pass, explanation: bio is optional}

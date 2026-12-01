@@ -1,0 +1,34 @@
+case_id: users-create-nickname-removed
+title: Optional request property removed (ignored)
+description: >-
+  POST /users no longer declares `nickname`. V2 ignores unknown properties, and the response never contained
+  nickname, so V1 requests still succeed with an identical response.
+changes:
+  - seeded_regression: false
+    record:
+      change_id: users-create-nickname-removed#c1
+      pair_id: users-create-nickname-removed
+      source: oasdiff
+      rule_id: request-property-removed
+      operation: {method: POST, path: /users, operation_id: createUser}
+      location: {section: requestBody, media_type: application/json, json_pointer: /properties/nickname}
+      change_type: property_removed
+      direction: request
+      before: {name: nickname, type: string, required: false}
+      after: null
+      message: "removed the request property `nickname`"
+      tool_severity: WARN
+      gold_label: POTENTIALLY_BREAKING
+reference_tests:
+  - expected_outcome: COMPATIBLE
+    test:
+      test_id: ref-users-create-nickname-removed-1
+      change_id: users-create-nickname-removed#c1
+      category: compatibility
+      title: V1 body with nickname still accepted
+      rationale: V1 clients may send nickname.
+      request: {method: POST, path: /users, body: {name: Dana, nickname: D}}
+      assertions:
+        - {kind: status_equals, value: 201}
+        - {kind: field_equals, pointer: /name, value: Dana}
+      predicted_v2: {outcome: pass, explanation: unknown properties ignored}
