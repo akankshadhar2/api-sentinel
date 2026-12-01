@@ -1,0 +1,27 @@
+{
+ "_note": "Recorded LIVE output (not fabricated) from `analyze --llm impact`; used only to check the unchanged validator deterministically. See docs/METHODOLOGY_FREEZE.md amendment A2.",
+ "fixture": "endpoint-removed",
+ "prompt": "impact_reasoning/v2",
+ "prompt_sha256": "ac91fb570218d4243ed98e79c4cbeadb4f12d0f87c65ed6bc853bb91c4c3d3a5",
+ "model": "gpt-4.1-2025-04-14",
+ "request_id": "req_0d85be9712354cc3b1aa8316289b3b2b",
+ "status": "rejected",
+ "validation_errors": [
+  "$.failing_behaviors[0]: a failure claimed for all clients must rest on direct specification evidence, not inference"
+ ],
+ "evidence_ids": [
+  "change.description",
+  "operations.affected",
+  "base.element",
+  "revision.element",
+  "difference",
+  "base.operation"
+ ],
+ "spec_evidence_ids": [
+  "base.element",
+  "revision.element",
+  "difference",
+  "base.operation"
+ ],
+ "raw_output": "{\"what_changed\":{\"statement\":\"The GET /pets/{petId} operation present in the base specification has been removed in the revision specification without deprecation.\",\"evidence_references\":[\"base.element\",\"revision.element\",\"difference\",\"base.operation\"]},\"affected_clients\":[{\"client_profile\":\"Clients that invoke GET /pets/{petId} to retrieve pet information.\",\"evidence_basis\":\"inferred_client_impact\"}],\"failing_behaviors\":[{\"previously_valid_behavior\":\"A client sends a GET request to /pets/{petId} to retrieve a pet's information and expects a valid response as per the base specification.\",\"failure_mode\":\"The client now receives an error response, such as 404 Not Found or 410 Gone, or no response depending on server-side handling of the removed endpoint.\",\"why\":\"The removal of the endpoint means that requests to GET /pets/{petId} will no longer be handled per the base specification, leading to error responses or failures.\",\"evidence_basis\":\"inferred_client_impact\",\"likelihood\":\"affects_all_clients_using_it\",\"evidence_references\":[\"base.element\",\"revision.element\",\"difference\"]}],\"direct_evidence\":[{\"statement\":\"The GET /pets/{petId} operation is defined in the base specification.\",\"evidence_references\":[\"base.element\",\"base.operation\"]},{\"statement\":\"The GET /pets/{petId} operation is not present in the revision specification.\",\"evidence_references\":[\"revision.element\"]},{\"statement\":\"There is a structural difference indicating the removal of the element.\",\"evidence_references\":[\"difference\"]}],\"inferred_impact\":[{\"statement\":\"All clients relying on GET /pets/{petId} for retrieving pet data will encounter failures or error responses after its removal.\",\"assumptions\":[\"Clients attempt to use the removed endpoint in accordance with the base specification (A1).\",\"The server no longer implements the endpoint after removal from the specification.\"],\"evidence_references\":[\"base.element\",\"revision.element\",\"difference\"]}],\"assumptions\":[\"A1 clients send only what the base spec defines.\"],\"missing_context\":[\"How the server responds to requests to removed endpoints (e.g., does it return 404, 410, or some other response).\",\"Whether clients are expected to handle endpoint removals gracefully or if guidance was provided outside the spec.\"] ,\"compatibility_assessment\":\"BREAKING\",\"confidence\":\"high\"}"
+}

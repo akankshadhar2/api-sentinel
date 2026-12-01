@@ -2,7 +2,7 @@
 # Requires ANTHROPIC_API_KEY in .env. Makes paid API calls: one request per record (30).
 experiment:
   name: change-analysis-llm-impact-dev
-  description: LLM impact reasoner (prompt impact_reasoning/v2) on 30 dev records.
+  description: LLM impact reasoner (prompt impact_reasoning/v3) on 30 dev records.
   seed: 13
   max_consecutive_errors: 5
 
@@ -28,7 +28,7 @@ model:
 
 prompt:
   template: impact_reasoning
-  version: v2   # frozen final impact prompt (METHODOLOGY_FREEZE.md amendment A1); v1 = original
+  version: v3   # frozen final impact prompt (METHODOLOGY_FREEZE.md amendment A2); v1 = original, v2 = superseded (A1)
 
 output:
   results_dir: results/change_analysis_dev

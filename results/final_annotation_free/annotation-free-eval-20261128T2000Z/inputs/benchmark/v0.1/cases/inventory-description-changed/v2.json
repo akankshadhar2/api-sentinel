@@ -1,0 +1,54 @@
+{
+  "components": {
+    "schemas": {
+      "StockLevel": {
+        "properties": {
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "sku": {
+            "title": "Sku",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sku",
+          "quantity"
+        ],
+        "title": "StockLevel",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Inventory API",
+    "version": "2.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/inventory": {
+      "get": {
+        "description": "Returns current stock levels for every SKU, including zero-stock items.",
+        "operationId": "listInventory",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StockLevel"
+                  },
+                  "title": "Response Listinventory",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List stock levels"
+      }
+    }
+  }
+}

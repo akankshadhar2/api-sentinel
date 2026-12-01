@@ -1,0 +1,31 @@
+# Annotation-free evaluation (EVALUATION_SCOPE.md, source D): LLM impact v3 on the 180 held-out pilot records,
+# UNLABELED (no human gold exists; annotation was skipped), so no accuracy metrics are computed.
+# Model settings copied unchanged from experiments/configs/change_analysis_llm_impact_dev_openai.yaml (A1/A2 validation).
+experiment:
+  name: pilot-llm-impact-v3-heldout-unlabeled
+  description: Frozen llm_impact (impact_reasoning/v3) on the 180 sampled pilot records; descriptive only.
+  seed: 13
+  stage: final_evaluation
+  max_consecutive_errors: 3
+dataset:
+  name: real-pilot
+  version: v0.1
+  split: eval_unlabeled
+  path: data/analysis/pilot_v0.1/eval_unlabeled.jsonl
+  labeled: false
+method:
+  type: llm_impact
+model:
+  provider: openai
+  name: gpt-4.1-2025-04-14
+  max_tokens: 8192
+  effort: null
+  temperature: null
+  fallbacks: null
+  max_retries: 2
+  timeout_s: 180
+prompt:
+  template: impact_reasoning
+  version: v3
+output:
+  results_dir: results/final_annotation_free/annotation-free-eval-20261128T2000Z/runs

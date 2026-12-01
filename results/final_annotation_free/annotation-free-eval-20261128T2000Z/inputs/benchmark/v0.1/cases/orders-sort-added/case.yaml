@@ -1,0 +1,32 @@
+case_id: orders-sort-added
+title: Optional query parameter added
+description: GET /orders accepts a new optional `sort` parameter whose default preserves V1 ordering.
+changes:
+  - seeded_regression: false
+    record:
+      change_id: orders-sort-added#c1
+      pair_id: orders-sort-added
+      source: oasdiff
+      rule_id: new-optional-request-parameter
+      operation: {method: GET, path: /orders, operation_id: listOrders}
+      location: {section: parameter, parameter_in: query, parameter_name: sort}
+      change_type: optional_parameter_added
+      direction: parameter
+      before: null
+      after: {name: sort, in: query, required: false, enum: [asc, desc], default: asc}
+      message: "added the new optional `query` request parameter `sort`"
+      tool_severity: INFO
+      gold_label: NON_BREAKING
+reference_tests:
+  - expected_outcome: COMPATIBLE
+    test:
+      test_id: ref-orders-sort-added-1
+      change_id: orders-sort-added#c1
+      category: compatibility
+      title: Default ordering unchanged when sort is omitted
+      rationale: V1 clients never send sort and may rely on the existing order.
+      request: {method: GET, path: /orders}
+      assertions:
+        - {kind: status_equals, value: 200}
+        - {kind: field_equals, pointer: /0/id, value: 1}
+      predicted_v2: {outcome: pass, explanation: default sort is asc}

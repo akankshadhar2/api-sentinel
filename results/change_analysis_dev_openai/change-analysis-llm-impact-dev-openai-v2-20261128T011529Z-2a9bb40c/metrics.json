@@ -1,0 +1,14 @@
+{
+  "evaluated": false,
+  "reason": "dataset.labeled is false: no gold labels, so no accuracy, precision, recall or F1",
+  "n": 30,
+  "n_abstained": 3,
+  "prediction_distribution": {
+    "NON_BREAKING": 8,
+    "POTENTIALLY_BREAKING": 19,
+    "__ABSTAIN__": 3
+  },
+  "errors_by_kind": {
+    "invalid_response": 3
+  }
+}

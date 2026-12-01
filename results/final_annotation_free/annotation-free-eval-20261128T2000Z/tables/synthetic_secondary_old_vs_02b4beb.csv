@@ -1,0 +1,4 @@
+method,accuracy_old,accuracy_new,macro_f1_old,macro_f1_new,coverage_old,coverage_new
+rules_v1,0.913,0.87,0.923,0.907,0.957,0.913
+llm_impact_v3,0.696,0.783,0.729,0.791,1.0,1.0
+documented_oasdiff_level,0.696,0.739,0.648,0.684,0.957,0.957

@@ -15,7 +15,7 @@ data/real/pilot/v0.1/provenance         ─┘    (analysis/records.py)     dev.
                                                                         manifest.json
                      experiments runner (existing) ── method.type ──┬─ structured_rules  (analysis/rules.py)
                      python -m api_sentinel.experiments run CFG     ├─ llm_compatibility (prompt compatibility_classification/v1)
-                                                                    └─ llm_impact        (prompt impact_reasoning/v2; v1 = original)
+                                                                    └─ llm_impact        (prompt impact_reasoning/v3; v1 = original, v2 = superseded)
                      results/<run>/ config.yaml, metadata.json, predictions.jsonl, metrics.json, error_analysis.csv
 
 annotations (after human annotation) ─► analysis/evaluation.py build-gold ─► gold/eval_{representative,targeted}.jsonl
@@ -32,7 +32,7 @@ annotations (after human annotation) ─► analysis/evaluation.py build-gold �
 | `src/api_sentinel/analysis/baselines.py` | oasdiff severity baseline at the semantic-change level (max-level aggregation; explicit abstentions) |
 | `src/api_sentinel/experiments/compare.py` | Compares runs on identical records: provenance, agreement, McNemar |
 | `scripts/experiments/run_offline_dev.sh`, `run_final_eval.sh` | The offline dev suite and the final held-out evaluation suite |
-| `src/api_sentinel/prompts/{compatibility_classification,impact_reasoning}/v1.yaml`, `impact_reasoning/v2.yaml` | Versioned prompts (SHA-256 recorded per run). **Frozen for final evaluation:** `compatibility_classification/v1` and `impact_reasoning/v2`. v2 was adopted by amendment A1 after a dev-only OpenAI check; v1 is kept as the original (`docs/METHODOLOGY_FREEZE.md` §12). |
+| `src/api_sentinel/prompts/{compatibility_classification,impact_reasoning}/v1.yaml`, `impact_reasoning/v2.yaml`, `impact_reasoning/v3.yaml` | Versioned prompts (SHA-256 recorded per run). **Frozen for final evaluation:** `compatibility_classification/v1` and `impact_reasoning/v3`. v2 was adopted by amendment A1 after a dev-only OpenAI check; v3 superseded it by amendment A2 (it defines `evidence_basis` for failing behaviors and forbids unsupported runtime claims). v1 and v2 are kept unchanged (`docs/METHODOLOGY_FREEZE.md` §12). |
 | `experiments/configs/change_analysis_*.yaml` | Dev, offline (fake provider) and final-evaluation configs for all six approaches |
 
 ### Changes to the shared experiment infrastructure (backward compatible)

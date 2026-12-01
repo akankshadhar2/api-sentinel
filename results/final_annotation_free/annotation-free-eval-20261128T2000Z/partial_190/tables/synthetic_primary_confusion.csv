@@ -1,0 +1,13 @@
+method,gold,pred_B,pred_PB,pred_NB,pred___ABSTAIN__
+rules_v1,BREAKING,10,1,0,1
+rules_v1,POTENTIALLY_BREAKING,0,6,0,0
+rules_v1,NON_BREAKING,0,0,5,0
+oasdiff_severity,BREAKING,11,1,0,0
+oasdiff_severity,POTENTIALLY_BREAKING,2,2,2,0
+oasdiff_severity,NON_BREAKING,0,0,5,0
+llm_impact_v3,BREAKING,8,3,0,1
+llm_impact_v3,POTENTIALLY_BREAKING,0,6,0,0
+llm_impact_v3,NON_BREAKING,0,1,4,0
+llm_v3_with_rules_fallback,BREAKING,9,3,0,0
+llm_v3_with_rules_fallback,POTENTIALLY_BREAKING,0,6,0,0
+llm_v3_with_rules_fallback,NON_BREAKING,0,1,4,0

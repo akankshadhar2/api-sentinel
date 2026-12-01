@@ -1,0 +1,44 @@
+case_id: accounts-code-pattern-changed
+title: Request property pattern tightened
+description: >-
+  POST /accounts accepts only codes like ABC123 instead of any 3-10 uppercase letters/digits. oasdiff reports only
+  that the pattern changed (WARN); the direction (tightened) is visible only by reading both patterns.
+changes:
+  - seeded_regression: true
+    record:
+      change_id: accounts-code-pattern-changed#c1
+      pair_id: accounts-code-pattern-changed
+      source: oasdiff
+      rule_id: request-property-pattern-changed
+      operation: {method: POST, path: /accounts, operation_id: createAccount}
+      location: {section: requestBody, media_type: application/json, json_pointer: /properties/code}
+      change_type: pattern_changed
+      direction: request
+      before: {name: code, pattern: "^[A-Z0-9]{3,10}$"}
+      after: {name: code, pattern: "^[A-Z]{3}[0-9]{3}$"}
+      message: "changed the pattern of the request property `code` from `^[A-Z0-9]{3,10}$` to `^[A-Z]{3}[0-9]{3}$`"
+      tool_severity: WARN
+      gold_label: BREAKING
+reference_tests:
+  - expected_outcome: CONFIRMED_REGRESSION
+    test:
+      test_id: ref-accounts-code-pattern-changed-1
+      change_id: accounts-code-pattern-changed#c1
+      category: compatibility
+      title: A V1-valid code outside the V2 pattern
+      rationale: AB12 matches the V1 pattern but not V2.
+      request: {method: POST, path: /accounts, body: {code: AB12}}
+      assertions:
+        - {kind: status_equals, value: 201}
+      predicted_v2: {outcome: fail, failing_assertions: [0], explanation: pattern tightened}
+  - expected_outcome: COMPATIBLE
+    test:
+      test_id: ref-accounts-code-pattern-changed-2
+      change_id: accounts-code-pattern-changed#c1
+      category: positive
+      title: A code valid in both versions
+      rationale: ABC123 matches both patterns.
+      request: {method: POST, path: /accounts, body: {code: ABC123}}
+      assertions:
+        - {kind: status_equals, value: 201}
+      predicted_v2: {outcome: pass, explanation: matches both}

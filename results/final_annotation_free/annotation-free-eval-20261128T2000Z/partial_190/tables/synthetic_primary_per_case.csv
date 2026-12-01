@@ -1,0 +1,24 @@
+case,gold,seeded_regression,n_detected_contract_changes,detected_rule_ids,pred_rules,pred_severity,pred_llm,pred_llm_fallback_rules,llm_accepted,llm_rejected,rules_abstained,cat_rules_v1,cat_oasdiff_severity,cat_llm_impact_v3,cat_llm_v3_with_rules_fallback
+accounts-code-pattern-changed,BREAKING,True,1,request-property-pattern-changed,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,BREAKING,BREAKING,1,0,0,under-severe (B->PB),under-severe (B->PB),correct,correct
+articles-page-size-default,POTENTIALLY_BREAKING,True,1,request-parameter-default-value-changed,POTENTIALLY_BREAKING,NON_BREAKING,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,1,0,0,correct,under-severe (PB->NB),correct,correct
+cart-quantity-string,BREAKING,True,1,request-property-type-changed,BREAKING,BREAKING,,BREAKING,0,1,0,correct,correct,abstained,correct
+inventory-description-changed,NON_BREAKING,False,0,,NON_BREAKING,NON_BREAKING,NON_BREAKING,NON_BREAKING,0,0,0,correct,correct,correct,correct
+items-delete-removed,BREAKING,True,1,api-removed-without-deprecation,BREAKING,BREAKING,BREAKING,BREAKING,1,0,0,correct,correct,correct,correct
+orders-404-documented,POTENTIALLY_BREAKING,False,1,response-non-success-status-added,POTENTIALLY_BREAKING,NON_BREAKING,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,1,0,0,correct,under-severe (PB->NB),correct,correct
+orders-id-uuid,BREAKING,True,1,request-parameter-type-changed,BREAKING,BREAKING,BREAKING,BREAKING,1,0,0,correct,correct,correct,correct
+orders-sort-added,NON_BREAKING,False,1,new-optional-request-parameter,NON_BREAKING,NON_BREAKING,NON_BREAKING,NON_BREAKING,1,0,0,correct,correct,correct,correct
+orders-status-required,BREAKING,True,3,request-parameter-became-not-nullable;request-parameter-became-required;request-parameter-list-of-types-narrowed,BREAKING,BREAKING,BREAKING,BREAKING,3,0,1,correct,correct,correct,correct
+products-category-param-removed,POTENTIALLY_BREAKING,True,1,request-parameter-removed,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,1,0,0,correct,correct,correct,correct
+products-price-string,BREAKING,True,1,response-property-type-changed,BREAKING,BREAKING,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,1,0,0,correct,correct,under-severe (B->PB),under-severe (B->PB)
+profiles-bio-maxlength,BREAKING,True,1,request-property-max-length-decreased,BREAKING,BREAKING,BREAKING,BREAKING,1,0,0,correct,correct,correct,correct
+reports-api-key-required,BREAKING,True,2,api-security-anonymous-access-removed;api-security-component-added,,BREAKING,BREAKING,BREAKING,1,1,2,abstained,correct,correct,correct
+search-limit-relaxed,NON_BREAKING,False,1,request-parameter-max-increased,NON_BREAKING,NON_BREAKING,NON_BREAKING,NON_BREAKING,1,0,0,correct,correct,correct,correct
+sessions-created-status-changed,BREAKING,True,2,response-success-status-added;response-success-status-removed,BREAKING,BREAKING,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,2,0,0,correct,correct,under-severe (B->PB),under-severe (B->PB)
+tickets-priority-enum-removed,BREAKING,True,1,request-parameter-property-enum-value-removed,BREAKING,BREAKING,BREAKING,BREAKING,1,0,0,correct,correct,correct,correct
+tickets-status-enum-added,POTENTIALLY_BREAKING,True,1,response-property-enum-value-added,POTENTIALLY_BREAKING,BREAKING,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,1,0,0,correct,over-severe (PB->B),correct,correct
+users-create-bio-added,NON_BREAKING,False,1,new-optional-request-property,NON_BREAKING,NON_BREAKING,NON_BREAKING,NON_BREAKING,1,0,0,correct,correct,correct,correct
+users-create-nickname-removed,POTENTIALLY_BREAKING,False,1,request-property-removed,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,1,0,0,correct,correct,correct,correct
+users-create-phone-required,BREAKING,True,1,new-required-request-property,BREAKING,BREAKING,BREAKING,BREAKING,1,0,0,correct,correct,correct,correct
+users-email-removed,BREAKING,True,1,response-required-property-removed,BREAKING,BREAKING,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,1,0,0,correct,correct,under-severe (B->PB),under-severe (B->PB)
+users-nickname-added,NON_BREAKING,False,1,response-optional-property-added,NON_BREAKING,NON_BREAKING,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,1,0,0,correct,correct,over-severe (NB->PB),over-severe (NB->PB)
+users-phone-nullable,POTENTIALLY_BREAKING,True,2,response-property-became-nullable;response-property-list-of-types-widened,POTENTIALLY_BREAKING,BREAKING,POTENTIALLY_BREAKING,POTENTIALLY_BREAKING,2,0,1,correct,over-severe (PB->B),correct,correct

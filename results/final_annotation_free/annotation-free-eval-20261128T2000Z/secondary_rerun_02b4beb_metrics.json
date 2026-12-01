@@ -1,0 +1,605 @@
+{
+ "note": "Dataset-correction rerun of the SECONDARY synthetic evaluation (Sriya 02b4beb). Not tuning.",
+ "old_ad731f7": {
+  "rules_v1": {
+   "n": 23,
+   "n_abstained": 1,
+   "accuracy": 0.9130434782608695,
+   "macro": {
+    "precision": 0.9523809523809524,
+    "recall": 0.9055555555555556,
+    "f1": 0.9228291836987489
+   },
+   "per_class": {
+    "BREAKING": {
+     "precision": 1.0,
+     "recall": 0.9166666666666666,
+     "f1": 0.9565217391304348,
+     "support": 12
+    },
+    "POTENTIALLY_BREAKING": {
+     "precision": 0.8571428571428571,
+     "recall": 1.0,
+     "f1": 0.923076923076923,
+     "support": 6
+    },
+    "NON_BREAKING": {
+     "precision": 1.0,
+     "recall": 0.8,
+     "f1": 0.888888888888889,
+     "support": 5
+    }
+   },
+   "binary": {
+    "positive_label": "BREAKING",
+    "precision": 1.0,
+    "recall": 0.9166666666666666,
+    "f1": 0.9565217391304348,
+    "tp": 11,
+    "fp": 0,
+    "fn": 1
+   },
+   "confusion_matrix": {
+    "rows_gold": [
+     "BREAKING",
+     "POTENTIALLY_BREAKING",
+     "NON_BREAKING"
+    ],
+    "cols_predicted": [
+     "BREAKING",
+     "POTENTIALLY_BREAKING",
+     "NON_BREAKING",
+     "__ABSTAIN__"
+    ],
+    "matrix": [
+     [
+      11,
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      6,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      4,
+      1
+     ]
+    ]
+   },
+   "coverage": 0.957,
+   "bootstrap": {
+    "accuracy_ci95": [
+     0.783,
+     1.0
+    ],
+    "macro_f1_ci95": [
+     0.779,
+     1.0
+    ],
+    "resamples": 1000,
+    "seed": 13
+   }
+  },
+  "llm_impact_v3": {
+   "n": 23,
+   "n_abstained": 0,
+   "accuracy": 0.6956521739130435,
+   "macro": {
+    "precision": 0.8205128205128206,
+    "recall": 0.7666666666666666,
+    "f1": 0.7290448343079922
+   },
+   "per_class": {
+    "BREAKING": {
+     "precision": 1.0,
+     "recall": 0.5,
+     "f1": 0.6666666666666666,
+     "support": 12
+    },
+    "POTENTIALLY_BREAKING": {
+     "precision": 0.46153846153846156,
+     "recall": 1.0,
+     "f1": 0.631578947368421,
+     "support": 6
+    },
+    "NON_BREAKING": {
+     "precision": 1.0,
+     "recall": 0.8,
+     "f1": 0.888888888888889,
+     "support": 5
+    }
+   },
+   "binary": {
+    "positive_label": "BREAKING",
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.6666666666666666,
+    "tp": 6,
+    "fp": 0,
+    "fn": 6
+   },
+   "confusion_matrix": {
+    "rows_gold": [
+     "BREAKING",
+     "POTENTIALLY_BREAKING",
+     "NON_BREAKING"
+    ],
+    "cols_predicted": [
+     "BREAKING",
+     "POTENTIALLY_BREAKING",
+     "NON_BREAKING",
+     "__ABSTAIN__"
+    ],
+    "matrix": [
+     [
+      6,
+      6,
+      0,
+      0
+     ],
+     [
+      0,
+      6,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      4,
+      0
+     ]
+    ]
+   },
+   "coverage": 1.0,
+   "bootstrap": {
+    "accuracy_ci95": [
+     0.522,
+     0.87
+    ],
+    "macro_f1_ci95": [
+     0.516,
+     0.874
+    ],
+    "resamples": 1000,
+    "seed": 13
+   }
+  },
+  "documented_oasdiff_level": {
+   "n": 23,
+   "n_abstained": 1,
+   "accuracy": 0.6956521739130435,
+   "macro": {
+    "precision": 0.6904761904761904,
+    "recall": 0.6555555555555556,
+    "f1": 0.6481481481481481
+   },
+   "per_class": {
+    "BREAKING": {
+     "precision": 0.8333333333333334,
+     "recall": 0.8333333333333334,
+     "f1": 0.8333333333333334,
+     "support": 12
+    },
+    "POTENTIALLY_BREAKING": {
+     "precision": 0.6666666666666666,
+     "recall": 0.3333333333333333,
+     "f1": 0.4444444444444444,
+     "support": 6
+    },
+    "NON_BREAKING": {
+     "precision": 0.5714285714285714,
+     "recall": 0.8,
+     "f1": 0.6666666666666666,
+     "support": 5
+    }
+   },
+   "binary": {
+    "positive_label": "BREAKING",
+    "precision": 0.8333333333333334,
+    "recall": 0.8333333333333334,
+    "f1": 0.8333333333333334,
+    "tp": 10,
+    "fp": 2,
+    "fn": 2
+   },
+   "confusion_matrix": {
+    "rows_gold": [
+     "BREAKING",
+     "POTENTIALLY_BREAKING",
+     "NON_BREAKING"
+    ],
+    "cols_predicted": [
+     "BREAKING",
+     "POTENTIALLY_BREAKING",
+     "NON_BREAKING",
+     "__ABSTAIN__"
+    ],
+    "matrix": [
+     [
+      10,
+      1,
+      1,
+      0
+     ],
+     [
+      2,
+      2,
+      2,
+      0
+     ],
+     [
+      0,
+      0,
+      4,
+      1
+     ]
+    ]
+   },
+   "coverage": 0.957,
+   "bootstrap": {
+    "accuracy_ci95": [
+     0.522,
+     0.87
+    ],
+    "macro_f1_ci95": [
+     0.422,
+     0.841
+    ],
+    "resamples": 1000,
+    "seed": 13
+   }
+  }
+ },
+ "new_02b4beb": {
+  "rules_v1": {
+   "n": 23,
+   "n_abstained": 2,
+   "accuracy": 0.8695652173913043,
+   "macro": {
+    "precision": 0.9523809523809524,
+    "recall": 0.8777777777777778,
+    "f1": 0.907018907018907
+   },
+   "per_class": {
+    "BREAKING": {
+     "precision": 1.0,
+     "recall": 0.8333333333333334,
+     "f1": 0.9090909090909091,
+     "support": 12
+    },
+    "POTENTIALLY_BREAKING": {
+     "precision": 0.8571428571428571,
+     "recall": 1.0,
+     "f1": 0.923076923076923,
+     "support": 6
+    },
+    "NON_BREAKING": {
+     "precision": 1.0,
+     "recall": 0.8,
+     "f1": 0.888888888888889,
+     "support": 5
+    }
+   },
+   "binary": {
+    "positive_label": "BREAKING",
+    "precision": 1.0,
+    "recall": 0.8333333333333334,
+    "f1": 0.9090909090909091,
+    "tp": 10,
+    "fp": 0,
+    "fn": 2
+   },
+   "confusion_matrix": {
+    "rows_gold": [
+     "BREAKING",
+     "POTENTIALLY_BREAKING",
+     "NON_BREAKING"
+    ],
+    "cols_predicted": [
+     "BREAKING",
+     "POTENTIALLY_BREAKING",
+     "NON_BREAKING",
+     "__ABSTAIN__"
+    ],
+    "matrix": [
+     [
+      10,
+      1,
+      0,
+      1
+     ],
+     [
+      0,
+      6,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      4,
+      1
+     ]
+    ]
+   },
+   "coverage": 0.913,
+   "bootstrap": {
+    "accuracy_ci95": [
+     0.739,
+     1.0
+    ],
+    "macro_f1_ci95": [
+     0.76,
+     1.0
+    ],
+    "resamples": 1000,
+    "seed": 13
+   }
+  },
+  "llm_impact_v3": {
+   "n": 23,
+   "n_abstained": 0,
+   "accuracy": 0.782608695652174,
+   "macro": {
+    "precision": 0.8185185185185185,
+    "recall": 0.7944444444444444,
+    "f1": 0.7912457912457912
+   },
+   "per_class": {
+    "BREAKING": {
+     "precision": 0.9,
+     "recall": 0.75,
+     "f1": 0.8181818181818182,
+     "support": 12
+    },
+    "POTENTIALLY_BREAKING": {
+     "precision": 0.5555555555555556,
+     "recall": 0.8333333333333334,
+     "f1": 0.6666666666666667,
+     "support": 6
+    },
+    "NON_BREAKING": {
+     "precision": 1.0,
+     "recall": 0.8,
+     "f1": 0.888888888888889,
+     "support": 5
+    }
+   },
+   "binary": {
+    "positive_label": "BREAKING",
+    "precision": 0.9,
+    "recall": 0.75,
+    "f1": 0.8181818181818182,
+    "tp": 9,
+    "fp": 1,
+    "fn": 3
+   },
+   "confusion_matrix": {
+    "rows_gold": [
+     "BREAKING",
+     "POTENTIALLY_BREAKING",
+     "NON_BREAKING"
+    ],
+    "cols_predicted": [
+     "BREAKING",
+     "POTENTIALLY_BREAKING",
+     "NON_BREAKING",
+     "__ABSTAIN__"
+    ],
+    "matrix": [
+     [
+      9,
+      3,
+      0,
+      0
+     ],
+     [
+      1,
+      5,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      4,
+      0
+     ]
+    ]
+   },
+   "coverage": 1.0,
+   "bootstrap": {
+    "accuracy_ci95": [
+     0.609,
+     0.913
+    ],
+    "macro_f1_ci95": [
+     0.572,
+     0.933
+    ],
+    "resamples": 1000,
+    "seed": 13
+   }
+  },
+  "documented_oasdiff_level": {
+   "n": 23,
+   "n_abstained": 1,
+   "accuracy": 0.7391304347826086,
+   "macro": {
+    "precision": 0.7264957264957265,
+    "recall": 0.6833333333333332,
+    "f1": 0.6839057239057239
+   },
+   "per_class": {
+    "BREAKING": {
+     "precision": 0.8461538461538461,
+     "recall": 0.9166666666666666,
+     "f1": 0.8799999999999999,
+     "support": 12
+    },
+    "POTENTIALLY_BREAKING": {
+     "precision": 0.6666666666666666,
+     "recall": 0.3333333333333333,
+     "f1": 0.4444444444444444,
+     "support": 6
+    },
+    "NON_BREAKING": {
+     "precision": 0.6666666666666666,
+     "recall": 0.8,
+     "f1": 0.7272727272727272,
+     "support": 5
+    }
+   },
+   "binary": {
+    "positive_label": "BREAKING",
+    "precision": 0.8461538461538461,
+    "recall": 0.9166666666666666,
+    "f1": 0.8799999999999999,
+    "tp": 11,
+    "fp": 2,
+    "fn": 1
+   },
+   "confusion_matrix": {
+    "rows_gold": [
+     "BREAKING",
+     "POTENTIALLY_BREAKING",
+     "NON_BREAKING"
+    ],
+    "cols_predicted": [
+     "BREAKING",
+     "POTENTIALLY_BREAKING",
+     "NON_BREAKING",
+     "__ABSTAIN__"
+    ],
+    "matrix": [
+     [
+      11,
+      1,
+      0,
+      0
+     ],
+     [
+      2,
+      2,
+      2,
+      0
+     ],
+     [
+      0,
+      0,
+      4,
+      1
+     ]
+    ]
+   },
+   "coverage": 0.957,
+   "bootstrap": {
+    "accuracy_ci95": [
+     0.565,
+     0.913
+    ],
+    "macro_f1_ci95": [
+     0.464,
+     0.872
+    ],
+    "resamples": 1000,
+    "seed": 13
+   }
+  }
+ },
+ "mcnemar_new": [
+  {
+   "method_a": "rules_v1",
+   "method_b": "llm_impact_v3",
+   "a_right_b_wrong": 5,
+   "a_wrong_b_right": 3,
+   "exact_mcnemar_p": 0.7266,
+   "n": 23,
+   "note": "exploratory, n=23, no multiplicity correction"
+  },
+  {
+   "method_a": "rules_v1",
+   "method_b": "documented_oasdiff_level",
+   "a_right_b_wrong": 4,
+   "a_wrong_b_right": 1,
+   "exact_mcnemar_p": 0.375,
+   "n": 23,
+   "note": "exploratory, n=23, no multiplicity correction"
+  },
+  {
+   "method_a": "llm_impact_v3",
+   "method_b": "documented_oasdiff_level",
+   "a_right_b_wrong": 6,
+   "a_wrong_b_right": 5,
+   "exact_mcnemar_p": 1.0,
+   "n": 23,
+   "note": "exploratory, n=23, no multiplicity correction"
+  }
+ ],
+ "changed_cases": [
+  {
+   "case": "accounts-code-pattern-changed",
+   "gold": "BREAKING",
+   "record_changed_rule_or_severity": false,
+   "rule_id_old": "request-property-pattern-changed",
+   "rule_id_new": "request-property-pattern-changed",
+   "tool_severity_old": "WARN",
+   "tool_severity_new": "WARN",
+   "llm_impact_v3_old": "POTENTIALLY_BREAKING",
+   "llm_impact_v3_new": "BREAKING"
+  },
+  {
+   "case": "orders-id-uuid",
+   "gold": "BREAKING",
+   "record_changed_rule_or_severity": false,
+   "rule_id_old": "request-parameter-type-changed",
+   "rule_id_new": "request-parameter-type-changed",
+   "tool_severity_old": "ERR",
+   "tool_severity_new": "ERR",
+   "llm_impact_v3_old": "POTENTIALLY_BREAKING",
+   "llm_impact_v3_new": "BREAKING"
+  },
+  {
+   "case": "products-category-param-removed",
+   "gold": "POTENTIALLY_BREAKING",
+   "record_changed_rule_or_severity": false,
+   "rule_id_old": "request-parameter-removed",
+   "rule_id_new": "request-parameter-removed",
+   "tool_severity_old": "WARN",
+   "tool_severity_new": "WARN",
+   "llm_impact_v3_old": "POTENTIALLY_BREAKING",
+   "llm_impact_v3_new": "BREAKING"
+  },
+  {
+   "case": "reports-api-key-required",
+   "gold": "BREAKING",
+   "record_changed_rule_or_severity": true,
+   "rule_id_old": "api-security-added",
+   "rule_id_new": "api-security-anonymous-access-removed",
+   "tool_severity_old": "INFO",
+   "tool_severity_new": "ERR",
+   "rules_v1_old": "BREAKING",
+   "llm_impact_v3_old": "POTENTIALLY_BREAKING",
+   "documented_oasdiff_level_old": "NON_BREAKING",
+   "rules_v1_new": null,
+   "llm_impact_v3_new": "BREAKING",
+   "documented_oasdiff_level_new": "BREAKING"
+  },
+  {
+   "case": "tickets-priority-enum-removed",
+   "gold": "BREAKING",
+   "record_changed_rule_or_severity": true,
+   "rule_id_old": "request-parameter-enum-value-removed",
+   "rule_id_new": "request-parameter-property-enum-value-removed",
+   "tool_severity_old": "ERR",
+   "tool_severity_new": "ERR"
+  }
+ ]
+}

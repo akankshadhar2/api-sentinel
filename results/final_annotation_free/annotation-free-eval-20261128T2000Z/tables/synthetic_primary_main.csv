@@ -1,0 +1,5 @@
+method,n,coverage,accuracy,accuracy_ci95,macro_precision,macro_recall,macro_f1,macro_f1_ci95,breaking_precision,breaking_recall,breaking_f1
+rules_v1,23,0.957,0.913,"[0.783, 1.0]",0.952,0.944,0.944,"[0.837, 1.0]",1.0,0.833,0.909
+oasdiff_severity,23,1.0,0.783,"[0.609, 0.957]",0.742,0.75,0.719,"[0.511, 0.903]",0.846,0.917,0.88
+llm_impact_v3,23,0.957,0.783,"[0.609, 0.957]",0.867,0.822,0.813,"[0.603, 0.949]",1.0,0.667,0.8
+llm_v3_with_rules_fallback,23,1.0,0.826,"[0.652, 0.957]",0.867,0.85,0.832,"[0.624, 0.963]",1.0,0.75,0.857

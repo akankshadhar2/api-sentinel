@@ -1,0 +1,40 @@
+# Resolved experiment config (all defaults filled in).
+# Reproduce with: python -m api_sentinel.experiments reproduce <this results dir>
+experiment:
+  name: change-analysis-llm-impact-dev-openai-v2
+  description: LLM impact reasoner (prompt impact_reasoning/v2, OpenAI) on dev records.
+  seed: 13
+  max_consecutive_errors: 3
+  stage: development
+dataset:
+  name: real-pilot
+  version: v0.1
+  split: dev
+  path: data/analysis/pilot_v0.1/dev.jsonl
+  limit: null
+  labeled: false
+method:
+  type: llm_impact
+  labels:
+  - BREAKING
+  - POTENTIALLY_BREAKING
+  - NON_BREAKING
+  positive_label: BREAKING
+model:
+  provider: openai
+  name: gpt-4.1-2025-04-14
+  max_tokens: 8192
+  effort: null
+  temperature: null
+  fallbacks: null
+  max_retries: 2
+  timeout_s: 180
+prompt:
+  template: impact_reasoning
+  version: v2
+evaluation:
+  bootstrap_samples: 1000
+  confidence: 0.95
+  weights: null
+output:
+  results_dir: results/change_analysis_dev_openai

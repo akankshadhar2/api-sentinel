@@ -1,0 +1,4 @@
+llm_label,failing_behavior_profile,n
+BREAKING,direct+affects_all,12
+NON_BREAKING,no likely failure,67
+POTENTIALLY_BREAKING,inferred+depends,105

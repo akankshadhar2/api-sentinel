@@ -1,0 +1,10 @@
+  20/180
+  40/180
+  60/180
+  80/180
+  100/180
+  120/180
+  140/180
+  160/180
+  180/180
+Done: /Users/akankshadhar2/Projects/api-sentinel/results/final_annotation_free/annotation-free-eval-20261128T2000Z/runs/pilot-eval_unlabeled-llm_impact_v3-20261128T195547Z  predicted=155/180 errors={'invalid_response': 5, 'rate_limit': 20}

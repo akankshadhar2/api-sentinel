@@ -1,0 +1,27 @@
+{
+ "_note": "Recorded LIVE output (not fabricated) from `analyze --llm impact`; used only to check the unchanged validator deterministically. See docs/METHODOLOGY_FREEZE.md amendment A2.",
+ "fixture": "param-optional-to-required",
+ "prompt": "impact_reasoning/v3",
+ "prompt_sha256": "fbc41a19e3fe1f9523db891186f828e956caa21ff7ea9dc797dd43403c5ca81b",
+ "model": "gpt-4.1-2025-04-14",
+ "request_id": "req_7d5fb48643ac4a94aa695efbd790643a",
+ "status": "accepted",
+ "validation_errors": [],
+ "evidence_ids": [
+  "change.description",
+  "operations.affected",
+  "base.element",
+  "revision.element",
+  "difference",
+  "base.operation",
+  "revision.operation"
+ ],
+ "spec_evidence_ids": [
+  "base.element",
+  "revision.element",
+  "difference",
+  "base.operation",
+  "revision.operation"
+ ],
+ "raw_output": "{\"what_changed\":{\"statement\":\"The 'limit' query parameter in the GET /pets operation changed from optional ('required': false) in the base specification to required ('required': true) in the revision.\",\"evidence_references\":[\"base.element\",\"revision.element\",\"difference\",\"base.operation\",\"revision.operation\"]},\"affected_clients\":[{\"client_profile\":\"Clients that previously did not send the 'limit' query parameter in GET /pets requests.\",\"evidence_basis\":\"direct_specification_evidence\"}],\"failing_behaviors\":[{\"previously_valid_behavior\":\"Client sends a GET /pets request omitting the 'limit' query parameter.\",\"failure_mode\":\"This request is no longer conformant to the revised API contract (missing required parameter).\",\"why\":\"In the base specification, omission of 'limit' was allowed ('required': false). In the revision, the parameter is mandatory ('required': true), so omission is a contract violation.\",\"evidence_basis\":\"direct_specification_evidence\",\"likelihood\":\"affects_all_clients_using_it\",\"evidence_references\":[\"base.element\",\"revision.element\",\"difference\",\"base.operation\",\"revision.operation\"]}],\"direct_evidence\":[{\"statement\":\"The base specification defines 'limit' as an optional query parameter for GET /pets ('required': false), while the revision makes it required ('required': true).\",\"evidence_references\":[\"base.element\",\"revision.element\",\"difference\"]},{\"statement\":\"'limit' applies to the GET /pets operation in both versions of the specification.\",\"evidence_references\":[\"base.operation\",\"revision.operation\"]}],\"inferred_impact\":[{\"statement\":\"Clients that did not include 'limit' before may now experience errors or undefined server behavior when omitting this parameter.\",\"assumptions\":[\"The API server enforces the 'required' property as a contract, possibly rejecting requests without the parameter.\"],\"evidence_references\":[\"base.element\",\"revision.element\"]}],\"assumptions\":[\"API servers enforce request parameter 'required' as specified in the OpenAPI contract.\"],\"missing_context\":[\"How the server handles requests missing the 'limit' parameter after the change (e.g., specific error behavior, fallback).\",\"Prevalence of clients omitting 'limit' in practice.\"],\"compatibility_assessment\":\"BREAKING\",\"confidence\":\"high\"}"
+}

@@ -33,7 +33,7 @@ model:
 
 prompt:
   template: impact_reasoning
-  version: v2   # frozen final impact prompt (METHODOLOGY_FREEZE.md amendment A1); v1 = original
+  version: v3   # frozen final impact prompt (METHODOLOGY_FREEZE.md amendment A2); v1 = original, v2 = superseded (A1)
 
 evaluation:
   bootstrap_samples: 1000

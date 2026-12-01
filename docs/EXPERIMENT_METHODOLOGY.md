@@ -46,7 +46,7 @@ splits and evaluation code.
 | Approach | Prompt |
 |---|---|
 | `llm_compatibility` (and the hybrid and ablation built on it) | `compatibility_classification/v1` |
-| `llm_impact` | `impact_reasoning/v2`, SHA-256 `ac91fb57…`; `impact_reasoning/v1` (`5f07b5f0…`) is kept as the original |
+| `llm_impact` | `impact_reasoning/v3`, SHA-256 `fbc41a19…` (amendment A2); `impact_reasoning/v1` (`5f07b5f0…`, original) and `impact_reasoning/v2` (`ac91fb57…`, A1, superseded) are kept unchanged |
 
 v2 was adopted by amendment A1 in `docs/METHODOLOGY_FREEZE.md` §12, after a dev-only OpenAI check.
 

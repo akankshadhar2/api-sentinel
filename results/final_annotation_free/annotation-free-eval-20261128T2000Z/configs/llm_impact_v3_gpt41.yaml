@@ -1,0 +1,7 @@
+# Frozen llm_impact: prompt impact_reasoning/v3 (A2); model settings exactly as
+# experiments/configs/change_analysis_llm_impact_dev_openai.yaml (A1/A2 validation runs).
+experiment: {seed: 13}
+method: {type: llm_impact}
+model: {provider: openai, name: gpt-4.1-2025-04-14, max_tokens: 8192, effort: null, temperature: null,
+        fallbacks: null, max_retries: 2, timeout_s: 180}
+prompt: {template: impact_reasoning, version: v3}

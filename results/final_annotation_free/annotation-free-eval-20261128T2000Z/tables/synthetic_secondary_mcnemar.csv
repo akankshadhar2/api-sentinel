@@ -1,0 +1,4 @@
+method_a,method_b,a_right_b_wrong,a_wrong_b_right,exact_mcnemar_p,n,note
+rules_v1,llm_impact_v3,6,1,0.125,23,"exploratory, n=23, no multiplicity correction"
+rules_v1,documented_oasdiff_level,5,0,0.0625,23,"exploratory, n=23, no multiplicity correction"
+llm_impact_v3,documented_oasdiff_level,5,5,1.0,23,"exploratory, n=23, no multiplicity correction"

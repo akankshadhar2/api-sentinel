@@ -1,0 +1,68 @@
+{
+  "analyze_version": "analyze-0.1",
+  "pair_id": "users-nickname-added",
+  "started_at": "2026-11-28T19:58:40.393Z",
+  "finished_at": "2026-11-28T19:58:43.547Z",
+  "inputs": {
+    "base": {
+      "path": "results/final_annotation_free/annotation-free-eval-20261128T2000Z/inputs/benchmark/v0.1/cases/users-nickname-added/v1.json",
+      "sha256": "cc3b69052f13de26e2058513e8295f2159e1937e95c9cc5a42887a0743e1fc67",
+      "canonical_sha256": "fe61fae33831f41bb2733e31dac58c3ef99d20218ee88ba350fbf3ac7ec55f06"
+    },
+    "revision": {
+      "path": "results/final_annotation_free/annotation-free-eval-20261128T2000Z/inputs/benchmark/v0.1/cases/users-nickname-added/v2.json",
+      "sha256": "13969e3d8ae7c121e93958f8ae8d993bc19a3a961586ea531e1b7128ec26647e",
+      "canonical_sha256": "e2d171174096f0e714443a692011e7f6d1571e71a02637767090dd67788a6932"
+    }
+  },
+  "oasdiff": {
+    "version": "1.39.0",
+    "n_findings": 2,
+    "catalog": "data/real/pilot/v0.1/oasdiff_checks.json",
+    "catalog_sha256": "4cab6abc9bfb3dac73bb3e7e5ce976548ada1c5064015d40f8f568456599e759"
+  },
+  "n_semantic_changes": 2,
+  "n_contract_changes": 1,
+  "n_exported_change_records": 1,
+  "labels": {
+    "POTENTIALLY_BREAKING": 1
+  },
+  "rules": {
+    "version": "rules-v1",
+    "sha256": "86380e000e465abd11f4326e1d6af999778b6716b18019faa64a8ccf63cd923f"
+  },
+  "llm": {
+    "prompt": "impact_reasoning/v3",
+    "prompt_sha256": "fbc41a19e3fe1f9523db891186f828e956caa21ff7ea9dc797dd43403c5ca81b",
+    "model": {
+      "provider": "openai",
+      "name": "gpt-4.1-2025-04-14"
+    },
+    "n_calls": 1,
+    "max_llm_calls": 25,
+    "outcomes": {
+      "accepted": 1,
+      "rejected": 0,
+      "refused": 0,
+      "error": 0,
+      "skipped": 0
+    }
+  },
+  "git": {
+    "commit": "13319e15c7341765a454a3a8247dbdd061116b68",
+    "branch": "feature/akanksha-change-analysis",
+    "dirty": false,
+    "dirty_files": [],
+    "available": true
+  },
+  "environment": {
+    "python": "3.13.7",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "packages": {
+      "api-sentinel": "0.1.0",
+      "anthropic": "2.10.0",
+      "openai": "3.58.0",
+      "pyyaml": "6.0.3"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+source,n_calls,accepted,rejected,refused,error,fallback_to_rules,not_run_no_api_credits
+synthetic primary (per detected change),27,25,2,0,0,2,0
+synthetic secondary (records),23,23,0,0,0,n/a,0
+pilot sample (30 dev + 180 sampled),190,184,6,0,0,n/a (runner semantics: no fallback),20
