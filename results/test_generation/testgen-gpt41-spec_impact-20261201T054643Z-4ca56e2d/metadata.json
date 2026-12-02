@@ -1,0 +1,40 @@
+{
+  "run_id": "testgen-gpt41-spec_impact-20261201T054643Z-4ca56e2d",
+  "started_at": "2026-12-01T05:46:43.220Z",
+  "finished_at": "2026-12-01T05:48:50.334Z",
+  "config_sha256": "4ca56e2d1a4d79fa7b66c32a3089eb78e6a445b8afa2889fe23fc1c9f1f952f8",
+  "git": {
+    "commit": "1a1492b28e1503a2b433d6a42251747872d4fbca",
+    "branch": "feature/sriya-test-generation",
+    "dirty": false,
+    "dirty_files": [],
+    "available": true
+  },
+  "environment": {
+    "python": "3.11.7",
+    "platform": "macOS-15.7.7-arm64-arm-64bit",
+    "packages": {
+      "api-sentinel": "0.1.0",
+      "anthropic": "2.10.0",
+      "openai": "3.58.0",
+      "pyyaml": "6.0.3",
+      "fastapi": "0.165.0",
+      "httpx": "0.29.0",
+      "jsonschema": "4.26.0",
+      "pydantic": "2.14.4"
+    }
+  },
+  "benchmark": {
+    "path": "benchmark/v0.1",
+    "sha256": "ab143d9ca27bfd51679a0ee134e158640fca76a2a1ae3e1853d1452cf51bd5ad",
+    "n_cases": 23,
+    "n_changes": 23
+  },
+  "prompt": {
+    "template": "test_generation/v2",
+    "sha256": "9bac3f777e0a703280dc3698dbaf21e10d7d810f00192e83f54b10865fab88ff",
+    "example_sha256": null
+  },
+  "impacts_loaded": 22,
+  "impacts_sha256": "4f441d48fc8fc68a68b9b02fee0f1a88d3391b7c060abd99754a21aa4e902326"
+}

@@ -9,7 +9,7 @@
 #       --set experiment.name=testgen-gpt41-minimal --set generation.include_spec=false
 experiment:
   name: testgen-gpt41-spec
-  description: gpt-4.1, prompt test_generation/v1, change + spec slice, 1 repair attempt.
+  description: gpt-4.1, prompt test_generation/v2, change + spec slice, 1 repair attempt.
   seed: 13
 
 benchmark:
@@ -29,7 +29,7 @@ model:
   timeout_s: 180
 
 generation:
-  prompt_version: v1
+  prompt_version: v2
   include_spec: true
   include_impact: false
   few_shot: false

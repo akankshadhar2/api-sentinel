@@ -1,0 +1,16 @@
+experiment:
+  name: testgen-reference
+  description: Hand-written reference tests (benchmark/v0.1) through the same validation/execution/metrics.
+  seed: 0
+benchmark:
+  path: benchmark/v0.1
+  cases: null
+method:
+  type: reference
+model: null
+generation: {}
+impact:
+  source: none
+  path: null
+output:
+  results_dir: results/test_generation

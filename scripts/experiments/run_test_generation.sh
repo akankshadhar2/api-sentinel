@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Workstream 2 experiment: how do context and prompting affect LLM-generated regression tests?
-# Same model (gpt-4.1-2025-04-14, temperature 0), same prompt template (test_generation/v1), same benchmark
+# Same model (gpt-4.1-2025-04-14, temperature 0), same prompt template (test_generation/v2), same benchmark
 # (benchmark/v0.1); only the context strategy changes. PAID: about 23-46 requests per condition, plus 23 for the
 # impact assessments. Requires OPENAI_API_KEY in .env.
 #
