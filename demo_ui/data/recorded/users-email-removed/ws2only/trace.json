@@ -1,0 +1,27 @@
+[
+  [
+    {
+      "step": 1,
+      "tool": "generate_tests",
+      "duration_ms": 9993.6,
+      "round": 0,
+      "attempts": 2,
+      "error": null,
+      "valid": 4,
+      "returned": 4,
+      "context_chars": 0
+    },
+    {
+      "step": 2,
+      "tool": "execute_tests",
+      "duration_ms": 169.1,
+      "round": 0,
+      "outcomes": [
+        "CONFIRMED_REGRESSION",
+        "CONFIRMED_REGRESSION",
+        "CONFIRMED_REGRESSION",
+        "COMPATIBLE"
+      ]
+    }
+  ]
+]

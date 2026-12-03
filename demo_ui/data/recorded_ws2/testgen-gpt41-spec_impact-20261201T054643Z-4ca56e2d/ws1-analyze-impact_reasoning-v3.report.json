@@ -1,0 +1,79 @@
+{
+  "source": "results/final_annotation_free/annotation-free-eval-20261128T2000Z/runs/synthetic-e2e-analyze-v3-20261128T195708Z",
+  "handoffs": 23,
+  "matched_with_impact": [
+    "accounts-code-pattern-changed#c1",
+    "articles-page-size-default#c1",
+    "items-delete-removed#c1",
+    "orders-404-documented#c1",
+    "orders-id-uuid#c1",
+    "orders-sort-added#c1",
+    "orders-status-required#c1",
+    "products-category-param-removed#c1",
+    "products-price-string#c1",
+    "profiles-bio-maxlength#c1",
+    "reports-api-key-required#c1",
+    "search-limit-relaxed#c1",
+    "sessions-created-status-changed#c1",
+    "tickets-priority-enum-removed#c1",
+    "tickets-status-enum-added#c1",
+    "users-create-bio-added#c1",
+    "users-create-nickname-removed#c1",
+    "users-create-phone-required#c1",
+    "users-email-removed#c1",
+    "users-nickname-added#c1",
+    "users-phone-nullable#c1"
+  ],
+  "missing_impact": [
+    {
+      "change_id": "cart-quantity-string#c1",
+      "status": "rejected",
+      "error": "invalid output: $.failing_behaviors[0]: a failure claimed for all clients must rest on direct specification evidence, not inference"
+    }
+  ],
+  "unmatched_benchmark": [
+    "inventory-description-changed#c1"
+  ],
+  "extra_findings": [
+    {
+      "pair": "orders-status-required",
+      "change_id": "orders-status-required#c-4b70eaa3a703",
+      "rule_id": "request-parameter-list-of-types-narrowed"
+    },
+    {
+      "pair": "orders-status-required",
+      "change_id": "orders-status-required#c-803dfd0cd31c",
+      "rule_id": "request-parameter-became-not-nullable"
+    },
+    {
+      "pair": "reports-api-key-required",
+      "change_id": "reports-api-key-required#c-43b21f622fb1",
+      "rule_id": "api-security-component-added"
+    },
+    {
+      "pair": "sessions-created-status-changed",
+      "change_id": "sessions-created-status-changed#c-c9dc0b0578ad",
+      "rule_id": "response-success-status-added"
+    },
+    {
+      "pair": "users-phone-nullable",
+      "change_id": "users-phone-nullable#c-f20a12ecf319",
+      "rule_id": "response-property-list-of-types-widened"
+    }
+  ],
+  "ambiguous": [],
+  "unknown_pairs": [],
+  "impact_schemas": [
+    "impact_reasoning/v3 structured output (impact-output-1)"
+  ],
+  "cases_without_handoff": [],
+  "counts": {
+    "matched_with_impact": 21,
+    "missing_impact": 1,
+    "unmatched_benchmark": 1,
+    "extra_findings": 5,
+    "ambiguous": 0,
+    "unknown_pairs": 0,
+    "cases_without_handoff": 0
+  }
+}

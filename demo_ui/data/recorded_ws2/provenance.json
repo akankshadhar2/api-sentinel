@@ -1,0 +1,13 @@
+{
+ "label": "Recorded — WS1 + WS2",
+ "run_id": "testgen-gpt41-spec_impact-20261201T054643Z-4ca56e2d",
+ "condition": "change + spec slice + Workstream 1 impact reasoning (impact_reasoning/v3), prompt test_generation/v2, gpt-4.1-2025-04-14, temperature 0, max 2 attempts",
+ "source_path": "results/test_generation/testgen-gpt41-spec_impact-20261201T054643Z-4ca56e2d/",
+ "impacts_path": "results/test_generation/impacts/ws1-analyze-impact_reasoning-v3.jsonl",
+ "source_branch": "origin/main",
+ "source_commit": "9ecb407",
+ "results_commit": "071a3e4",
+ "copied": "byte-for-byte; see sha256 in bundle meta.sources",
+ "includes_ws3": false,
+ "note": "Workstream 3 memory and feedback were not used in this run. Tests were generated for the benchmark's change record of each pair, with Workstream 1's impact reasoning attached when it was available (21 of 23 pairs)."
+}

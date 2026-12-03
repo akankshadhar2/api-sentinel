@@ -1,0 +1,62 @@
+{
+  "n_changes": 23,
+  "n_seeded_regressions": 16,
+  "validity": {
+    "tests_generated": 82,
+    "first_attempt_valid_rate": 0.7381,
+    "valid_rate": 1.0,
+    "execution_error_rate": 0.0,
+    "inconclusive_rate": 0.1341,
+    "conclusive_rate": 0.8659
+  },
+  "outcomes": {
+    "INVALID_TEST": 0,
+    "EXECUTION_ERROR": 0,
+    "INCONCLUSIVE": 11,
+    "COMPATIBLE": 43,
+    "BEHAVIOR_CHANGED": 1,
+    "CONFIRMED_REGRESSION": 27
+  },
+  "coverage": {
+    "change_coverage": 0.9565,
+    "compatibility_test_coverage": 0.7826,
+    "mean_categories_per_change": 3,
+    "category_counts": {
+      "boundary": 15,
+      "compatibility": 21,
+      "edge_case": 5,
+      "negative": 18,
+      "positive": 23
+    }
+  },
+  "regression_detection": {
+    "tp": 13,
+    "fp": 0,
+    "fn": 3,
+    "tn": 7,
+    "recall": 0.8125,
+    "precision": 1.0,
+    "f1": 0.8966,
+    "false_positive_rate": 0.0,
+    "false_positive_tests": 0,
+    "missed_regressions": [
+      "articles-page-size-default#c1",
+      "products-category-param-removed#c1",
+      "profiles-bio-maxlength#c1"
+    ],
+    "false_alarms": []
+  },
+  "prediction": {
+    "v2_outcome_accuracy": 0.8451,
+    "n": 71
+  },
+  "cost": {
+    "llm_calls": 32,
+    "generation_errors": 0,
+    "input_tokens": 55669,
+    "output_tokens": 40942,
+    "generation_latency_ms_p50": 4749.2,
+    "generation_latency_ms_p95": 10985.0,
+    "execution_ms_total": 607.3
+  }
+}
