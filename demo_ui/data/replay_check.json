@@ -1,0 +1,350 @@
+{
+ "checked_at": "2026-12-03T04:35:19Z",
+ "checkout_commit": "9ecb407",
+ "api_keys_removed": true,
+ "cases": {
+  "accounts-code-pattern-changed": {
+   "ws2_recording": true,
+   "ws3_recording": false,
+   "ws2_replay": {
+    "ok": true,
+    "tests": 5,
+    "outcomes_match": true,
+    "status_match": true,
+    "verdict_match": true,
+    "field_differences": [],
+    "wall_clock_s": 0.6
+   }
+  },
+  "articles-page-size-default": {
+   "ws2_recording": true,
+   "ws3_recording": false,
+   "ws2_replay": {
+    "ok": true,
+    "tests": 4,
+    "outcomes_match": true,
+    "status_match": true,
+    "verdict_match": true,
+    "field_differences": [],
+    "wall_clock_s": 0.5
+   }
+  },
+  "cart-quantity-string": {
+   "ws2_recording": true,
+   "ws3_recording": false,
+   "ws2_replay": {
+    "ok": true,
+    "tests": 4,
+    "outcomes_match": true,
+    "status_match": true,
+    "verdict_match": true,
+    "field_differences": [],
+    "wall_clock_s": 0.5
+   }
+  },
+  "inventory-description-changed": {
+   "ws2_recording": true,
+   "ws3_recording": false,
+   "ws2_replay": {
+    "ok": true,
+    "tests": 3,
+    "outcomes_match": true,
+    "status_match": true,
+    "verdict_match": true,
+    "field_differences": [],
+    "wall_clock_s": 0.5
+   }
+  },
+  "items-delete-removed": {
+   "ws2_recording": true,
+   "ws3_recording": false,
+   "ws2_replay": {
+    "ok": true,
+    "tests": 4,
+    "outcomes_match": true,
+    "status_match": true,
+    "verdict_match": true,
+    "field_differences": [],
+    "wall_clock_s": 0.5
+   }
+  },
+  "orders-404-documented": {
+   "ws2_recording": true,
+   "ws3_recording": false,
+   "ws2_replay": {
+    "ok": true,
+    "tests": 3,
+    "outcomes_match": true,
+    "status_match": true,
+    "verdict_match": true,
+    "field_differences": [],
+    "wall_clock_s": 0.5
+   }
+  },
+  "orders-id-uuid": {
+   "ws2_recording": true,
+   "ws3_recording": false,
+   "ws2_replay": {
+    "ok": true,
+    "tests": 4,
+    "outcomes_match": true,
+    "status_match": true,
+    "verdict_match": true,
+    "field_differences": [],
+    "wall_clock_s": 0.5
+   }
+  },
+  "orders-sort-added": {
+   "ws2_recording": true,
+   "ws3_recording": false,
+   "ws2_replay": {
+    "ok": true,
+    "tests": 4,
+    "outcomes_match": true,
+    "status_match": true,
+    "verdict_match": true,
+    "field_differences": [],
+    "wall_clock_s": 0.5
+   }
+  },
+  "orders-status-required": {
+   "ws2_recording": true,
+   "ws3_recording": false,
+   "ws2_replay": {
+    "ok": true,
+    "tests": 4,
+    "outcomes_match": true,
+    "status_match": true,
+    "verdict_match": true,
+    "field_differences": [],
+    "wall_clock_s": 0.5
+   }
+  },
+  "products-category-param-removed": {
+   "ws2_recording": true,
+   "ws3_recording": false,
+   "ws2_replay": {
+    "ok": true,
+    "tests": 4,
+    "outcomes_match": true,
+    "status_match": true,
+    "verdict_match": true,
+    "field_differences": [],
+    "wall_clock_s": 0.5
+   }
+  },
+  "products-price-string": {
+   "ws2_recording": true,
+   "ws3_recording": false,
+   "ws2_replay": {
+    "ok": true,
+    "tests": 4,
+    "outcomes_match": true,
+    "status_match": true,
+    "verdict_match": true,
+    "field_differences": [],
+    "wall_clock_s": 0.5
+   }
+  },
+  "profiles-bio-maxlength": {
+   "ws2_recording": true,
+   "ws3_recording": false,
+   "ws2_replay": {
+    "ok": true,
+    "tests": 5,
+    "outcomes_match": true,
+    "status_match": true,
+    "verdict_match": true,
+    "field_differences": [],
+    "wall_clock_s": 0.5
+   }
+  },
+  "reports-api-key-required": {
+   "ws2_recording": true,
+   "ws3_recording": false,
+   "ws2_replay": {
+    "ok": true,
+    "tests": 3,
+    "outcomes_match": true,
+    "status_match": true,
+    "verdict_match": true,
+    "field_differences": [],
+    "wall_clock_s": 0.5
+   }
+  },
+  "search-limit-relaxed": {
+   "ws2_recording": true,
+   "ws3_recording": false,
+   "ws2_replay": {
+    "ok": true,
+    "tests": 4,
+    "outcomes_match": true,
+    "status_match": true,
+    "verdict_match": true,
+    "field_differences": [],
+    "wall_clock_s": 0.5
+   }
+  },
+  "sessions-created-status-changed": {
+   "ws2_recording": true,
+   "ws3_recording": false,
+   "ws2_replay": {
+    "ok": true,
+    "tests": 3,
+    "outcomes_match": true,
+    "status_match": true,
+    "verdict_match": true,
+    "field_differences": [],
+    "wall_clock_s": 0.5
+   }
+  },
+  "tickets-priority-enum-removed": {
+   "ws2_recording": true,
+   "ws3_recording": false,
+   "ws2_replay": {
+    "ok": true,
+    "tests": 5,
+    "outcomes_match": true,
+    "status_match": true,
+    "verdict_match": true,
+    "field_differences": [],
+    "wall_clock_s": 0.5
+   }
+  },
+  "tickets-status-enum-added": {
+   "ws2_recording": true,
+   "ws3_recording": false,
+   "ws2_replay": {
+    "ok": true,
+    "tests": 5,
+    "outcomes_match": true,
+    "status_match": true,
+    "verdict_match": true,
+    "field_differences": [],
+    "wall_clock_s": 0.5
+   }
+  },
+  "users-create-bio-added": {
+   "ws2_recording": true,
+   "ws3_recording": false,
+   "ws2_replay": {
+    "ok": true,
+    "tests": 4,
+    "outcomes_match": true,
+    "status_match": true,
+    "verdict_match": true,
+    "field_differences": [],
+    "wall_clock_s": 0.5
+   }
+  },
+  "users-create-nickname-removed": {
+   "ws2_recording": true,
+   "ws3_recording": false,
+   "ws2_replay": {
+    "ok": true,
+    "tests": 4,
+    "outcomes_match": true,
+    "status_match": true,
+    "verdict_match": true,
+    "field_differences": [],
+    "wall_clock_s": 0.5
+   }
+  },
+  "users-create-phone-required": {
+   "ws2_recording": true,
+   "ws3_recording": false,
+   "ws2_replay": {
+    "ok": true,
+    "tests": 4,
+    "outcomes_match": true,
+    "status_match": true,
+    "verdict_match": true,
+    "field_differences": [],
+    "wall_clock_s": 0.5
+   }
+  },
+  "users-email-removed": {
+   "ws2_recording": true,
+   "ws3_recording": true,
+   "ws2_replay": {
+    "ok": true,
+    "tests": 4,
+    "outcomes_match": true,
+    "status_match": true,
+    "verdict_match": true,
+    "field_differences": [],
+    "wall_clock_s": 0.5
+   },
+   "ws3_replay": {
+    "full": {
+     "ok": true,
+     "identical_fields_checked": [
+      "outcome",
+      "title",
+      "category",
+      "request",
+      "assertions",
+      "predicted_v2",
+      "evidence",
+      "validation_errors",
+      "v1",
+      "v2",
+      "candidates",
+      "agent",
+      "totals",
+      "verdict"
+     ],
+     "field_differences": [],
+     "wall_clock_s": 0.8
+    },
+    "ws2only": {
+     "ok": true,
+     "identical_fields_checked": [
+      "outcome",
+      "title",
+      "category",
+      "request",
+      "assertions",
+      "predicted_v2",
+      "evidence",
+      "validation_errors",
+      "v1",
+      "v2",
+      "candidates",
+      "agent",
+      "totals",
+      "verdict"
+     ],
+     "field_differences": [],
+     "wall_clock_s": 0.6
+    }
+   }
+  },
+  "users-nickname-added": {
+   "ws2_recording": true,
+   "ws3_recording": false,
+   "ws2_replay": {
+    "ok": true,
+    "tests": 4,
+    "outcomes_match": true,
+    "status_match": true,
+    "verdict_match": true,
+    "field_differences": [],
+    "wall_clock_s": 0.5
+   }
+  },
+  "users-phone-nullable": {
+   "ws2_recording": true,
+   "ws3_recording": false,
+   "ws2_replay": {
+    "ok": true,
+    "tests": 3,
+    "outcomes_match": true,
+    "status_match": true,
+    "verdict_match": true,
+    "field_differences": [],
+    "wall_clock_s": 0.5
+   }
+  }
+ }
+}

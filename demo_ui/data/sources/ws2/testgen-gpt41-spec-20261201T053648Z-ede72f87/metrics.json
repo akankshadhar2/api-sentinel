@@ -1,0 +1,62 @@
+{
+  "n_changes": 23,
+  "n_seeded_regressions": 16,
+  "validity": {
+    "tests_generated": 91,
+    "first_attempt_valid_rate": 0.8804,
+    "valid_rate": 0.989,
+    "execution_error_rate": 0.0,
+    "inconclusive_rate": 0.1,
+    "conclusive_rate": 0.8901
+  },
+  "outcomes": {
+    "INVALID_TEST": 1,
+    "EXECUTION_ERROR": 0,
+    "INCONCLUSIVE": 9,
+    "COMPATIBLE": 54,
+    "BEHAVIOR_CHANGED": 3,
+    "CONFIRMED_REGRESSION": 24
+  },
+  "coverage": {
+    "change_coverage": 1.0,
+    "compatibility_test_coverage": 0.913,
+    "mean_categories_per_change": 3.304,
+    "category_counts": {
+      "boundary": 20,
+      "compatibility": 24,
+      "negative": 22,
+      "positive": 25
+    }
+  },
+  "regression_detection": {
+    "tp": 12,
+    "fp": 0,
+    "fn": 4,
+    "tn": 7,
+    "recall": 0.75,
+    "precision": 1.0,
+    "f1": 0.8571,
+    "false_positive_rate": 0.0,
+    "false_positive_tests": 0,
+    "missed_regressions": [
+      "articles-page-size-default#c1",
+      "orders-id-uuid#c1",
+      "products-category-param-removed#c1",
+      "tickets-status-enum-added#c1"
+    ],
+    "false_alarms": []
+  },
+  "prediction": {
+    "v2_outcome_accuracy": 0.8889,
+    "n": 81
+  },
+  "cost": {
+    "llm_calls": 31,
+    "generation_errors": 0,
+    "input_tokens": 80266,
+    "output_tokens": 26391,
+    "generation_latency_ms_p50": 4449.9,
+    "generation_latency_ms_p95": 7832.4,
+    "execution_ms_total": 650.2
+  }
+}

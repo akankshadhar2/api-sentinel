@@ -1,0 +1,32 @@
+experiment:
+  name: testgen-gpt41-spec_fewshot
+  description: gpt-4.1, prompt test_generation/v2, change + spec slice, 1 repair attempt.
+  seed: 13
+benchmark:
+  path: benchmark/v0.1
+  cases: null
+method:
+  type: llm
+model:
+  provider: openai
+  name: gpt-4.1-2025-04-14
+  max_tokens: 8192
+  effort: null
+  temperature: 0
+  fallbacks: null
+  max_retries: 2
+  timeout_s: 180
+generation:
+  prompt_template: test_generation
+  prompt_version: v2
+  include_spec: true
+  include_impact: false
+  few_shot: true
+  min_tests: 3
+  max_tests: 6
+  max_attempts: 2
+impact:
+  source: none
+  path: null
+output:
+  results_dir: results/test_generation
