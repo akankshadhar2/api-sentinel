@@ -235,8 +235,8 @@ def main(argv=None) -> int:
                 print(f"    {'':<37}{clip(evidence, 59)}")
             report.append(f"| {title} | {category} | {outcome} | {evidence[:160].replace('|', '/')} |")
         detected = any(v.outcome.value == "CONFIRMED_REGRESSION" for _t, v in res.final)
-        verdict = ("BREAKING: a V1 client expectation fails on V2, confirmed by execution" if detected
-                   else "No regression observed by the generated tests")
+        verdict = ("BREAKING: a V1 client expectation fails on V2 (confirmed by execution)" if detected
+                   else "no regression observed by the generated tests")
         print(f"\n    Verdict: {verdict}")
         report += ["", f"**Verdict:** {verdict}", ""]
         rows.append(result_row(res))
@@ -248,7 +248,7 @@ def main(argv=None) -> int:
     if pair_detected == truth:
         assessment = "correct"
     elif pair_detected:
-        assessment = "false alarm (a known failure mode; see README_WS3.md, Section 6.4)"
+        assessment = "false alarm (a known failure mode; see README_WS3.md, Section 4.4)"
     else:
         assessment = "missed regression"
     field("Verdict", "BREAKING" if pair_detected else "no regression observed")
