@@ -1,12 +1,15 @@
-"""Workstream 3 command line.
+"""Command-line interface for Workstream 3: retrieval memory, execution feedback and their evaluation.
 
-    python -m api_sentinel.agent run CONFIG [--set k=v ...]            memory / feedback experiment (all conditions)
-    python -m api_sentinel.agent impact-memory CONFIG [--set k=v ...]  WS1 impact classification, memory on vs off
-    python -m api_sentinel.agent retrieval-eval [--k 3] [--exclusion pair|path]   retrieval quality (free)
+Usage:
+    python -m api_sentinel.agent run CONFIG [--set KEY=VALUE ...]         run all memory/feedback conditions
+    python -m api_sentinel.agent impact-memory CONFIG [--set KEY=VALUE]   impact classification with and without memory
+    python -m api_sentinel.agent retrieval-eval [--k 3] [--exclusion pair|path]   retrieval quality (no LLM)
     python -m api_sentinel.agent memory-build OUT.sqlite [--handoff-root DIR]     build a persistent memory file
-    python -m api_sentinel.agent memory-stats FILE.sqlite
-    python -m api_sentinel.agent show RUN_DIR                          print a run's comparison table
-    python -m api_sentinel.agent report RUN_DIR                        results.md + per_change.csv + figure.svg
+    python -m api_sentinel.agent memory-stats FILE.sqlite                 summarize a memory file
+    python -m api_sentinel.agent show RUN_DIR                             print a run's comparison table
+    python -m api_sentinel.agent report RUN_DIR                           write results.md, per_change.csv, figure.svg
+
+See docs/AGENT_MEMORY.md for the full tutorial.
 """
 
 from __future__ import annotations
@@ -96,31 +99,39 @@ def _report(args) -> int:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="python -m api_sentinel.agent", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = p.add_subparsers(dest="cmd", required=True)
-    for name, fn in (("run", _run), ("impact-memory", _impact)):
-        s = sub.add_parser(name)
-        s.add_argument("config")
-        s.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
+    sub = p.add_subparsers(dest="cmd", required=True, metavar="COMMAND")
+    for name, fn, text in (
+            ("run", _run, "run every memory/feedback condition of an experiment configuration"),
+            ("impact-memory", _impact, "Workstream 1 impact classification with and without retrieved precedents")):
+        s = sub.add_parser(name, help=text, description=text)
+        s.add_argument("config", help="experiment configuration (YAML), e.g. experiments/configs/agent/offline.yaml")
+        s.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
+                       help="override a configuration value, e.g. --set agent.k=5 (repeatable)")
         s.set_defaults(fn=fn)
-    s = sub.add_parser("retrieval-eval")
-    s.add_argument("--benchmark", default="benchmark/v0.1")
-    s.add_argument("--k", type=int, default=3)
-    s.add_argument("--exclusion", choices=["pair", "path"], default="pair")
-    s.add_argument("--out")
+    s = sub.add_parser("retrieval-eval", help="evaluate retrieval quality leave-one-pair-out (no LLM)",
+                       description="Evaluate retrieval quality leave-one-pair-out over the benchmark (no LLM).")
+    s.add_argument("--benchmark", default="benchmark/v0.1", help="benchmark directory (default: benchmark/v0.1)")
+    s.add_argument("--k", type=int, default=3, help="number of retrieved changes (default: 3)")
+    s.add_argument("--exclusion", choices=["pair", "path"], default="pair",
+                   help="exclude the query's own pair (default) or, more strictly, its operation path as well")
+    s.add_argument("--out", help="also write the full result as JSON to this file")
     s.set_defaults(fn=_retrieval)
-    s = sub.add_parser("memory-build")
-    s.add_argument("out")
-    s.add_argument("--benchmark", default="benchmark/v0.1")
-    s.add_argument("--handoff-root")
+    s = sub.add_parser("memory-build", help="build a persistent SQLite memory file",
+                       description="Build a persistent SQLite memory from the benchmark and, optionally, "
+                                   "Workstream 1 hand-offs.")
+    s.add_argument("out", help="output SQLite file (overwritten if it exists)")
+    s.add_argument("--benchmark", default="benchmark/v0.1", help="benchmark directory (default: benchmark/v0.1)")
+    s.add_argument("--handoff-root", help="directory of Workstream 1 hand-offs to add (one subdirectory per pair)")
     s.set_defaults(fn=_build)
-    s = sub.add_parser("memory-stats")
-    s.add_argument("file")
+    s = sub.add_parser("memory-stats", help="summarize a memory file", description="Summarize a memory file.")
+    s.add_argument("file", help="SQLite memory file")
     s.set_defaults(fn=_stats)
-    s = sub.add_parser("show")
-    s.add_argument("run_dir")
+    s = sub.add_parser("show", help="print a run's comparison table", description="Print a run's comparison table.")
+    s.add_argument("run_dir", help="run directory under results/agent/")
     s.set_defaults(fn=_show)
-    s = sub.add_parser("report")
-    s.add_argument("run_dir")
+    s = sub.add_parser("report", help="write the results report of a run",
+                       description="Write results.md, per_change.csv and figure.svg into RUN_DIR/report/.")
+    s.add_argument("run_dir", help="run directory under results/agent/")
     s.set_defaults(fn=_report)
     args = p.parse_args(argv)
     try:

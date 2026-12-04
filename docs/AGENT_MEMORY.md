@@ -1,59 +1,86 @@
-# Workstream 3: agent, retrieval memory and execution feedback
+# Workstream 3: Agent, Retrieval Memory and Execution Feedback
 
-> Owner: Amitha. Code: `src/api_sentinel/agent/`, `src/api_sentinel/memory/`. Demo: `demo/app.py`.
-> Tests: `tests/test_agent/` (offline). Configs: `experiments/configs/agent/`. Results: `results/agent/`.
-> Workstream 1 and Workstream 2 code is used **unchanged** through its documented integration surfaces.
+**Technical documentation** · design, usage, cost and troubleshooting
 
-**Research question:** Does retrieval memory and execution feedback improve LLM-based API compatibility analysis
-and regression-test generation?
-
-## Architecture
-
-```
-                 Workstream 1 hand-off                     Workstream 3 agent (one task = one change)
- V1 spec ─┐      changes.jsonl  (ChangeRecord)      ┌──────────────────────────────────────────────────────┐
-          ├─► analyze ─► impacts.jsonl (impact v3) ─►│ 1 retrieve_memory   SQLite memory, other spec pairs only│
- V2 spec ─┘      handoff.json   (manifest)          │ 2 generate_tests    WS2 TestGenerator (+ validation,    │
-                                                    │                     + 1 validator repair)              │
-                       memory (SQLite) ◄────────────│ 3 execute_tests     WS2 verify_test on V1 and V2        │
-                       changes · impacts · verified │ 4 execution feedback  V1 observations only → back to 2 │
-                       tests · provenance  ────────►│ 5 store_memory      verified tests for later tasks     │
-                                                    └──────────────────────────────────────────────────────┘
-                                                                   │ verdicts, trace, metrics
-                                                                   ▼
-                                           report.md · changes.jsonl · metrics.json · memory.sqlite
-```
-
-| Module | Role |
+| | |
 |---|---|
-| `memory/store.py` | SQLite store: `changes` (change record, features, label + label provenance, impact) and `tests` (test, outcome, verified flag, evidence). Schema-versioned (`memory-0.1`). |
-| `memory/features.py` | Deterministic features: change type, family, normalized direction, method, path, location, tokens. |
-| `memory/retrieval.py` | Weighted similarity (structure + TF-IDF), leave-one-pair-out exclusion, top-k. |
-| `memory/seed.py` | Seed from the benchmark (re-verified reference tests) and from Workstream 1 hand-offs. |
-| `memory/evaluation.py` | Retrieval quality without any LLM. |
-| `agent/workflow.py` | The agent: tool calls, feedback loop, final test selection, trace, rows for metrics. |
-| `agent/context.py` | The prompt sections the agent adds (memory, execution feedback) and their integrity rules. |
-| `agent/clients.py` | `ContextClient` (adds context to WS1/WS2 prompts without editing them), `RecordingClient`, `ReplayClient`. |
-| `agent/tasks.py` | Tasks from the benchmark or from Workstream 1 hand-offs (end to end). |
-| `agent/experiment.py` | Conditions (memory/feedback on/off), metrics, paired comparison, provenance. |
-| `agent/impact_memory.py` | Workstream 1 impact classification with vs without retrieved precedents. |
+| **Research question** | Does retrieval memory and execution feedback improve LLM-based API compatibility analysis and regression-test generation? |
+| **Source code** | `src/api_sentinel/agent/`, `src/api_sentinel/memory/` |
+| **Demonstration** | `demo/app.py` |
+| **Tests** | `tests/test_agent/` (offline) |
+| **Configurations** | `experiments/configs/agent/` |
+| **Results** | `results/agent/` |
+| **Research report** | [`README_WS3.md`](../README_WS3.md) |
 
-## Design decisions (and why)
+Workstream 1 and Workstream 2 components are used unchanged, through their documented integration surfaces.
 
-| Decision | Reason |
+## Contents
+
+1. [Architecture](#1-architecture)
+2. [Design decisions](#2-design-decisions)
+3. [Prompt sections added by the agent](#3-prompt-sections-added-by-the-agent)
+4. [Experiments and metrics](#4-experiments-and-metrics)
+5. [Results summary](#5-results-summary)
+6. [Tutorial](#6-tutorial)
+7. [Cost](#7-cost)
+8. [Troubleshooting](#8-troubleshooting)
+9. [Limitations](#9-limitations)
+
+## 1. Architecture
+
+```mermaid
+flowchart LR
+    subgraph WS1[Workstream 1]
+        A[V1 and V2 specifications] --> B[analyze]
+        B --> C[changes.jsonl<br/>impacts.jsonl<br/>handoff.json]
+    end
+    subgraph WS3[Workstream 3 agent: one task per change]
+        D[1 Retrieve memory] --> E[2 Generate tests]
+        E --> F[3 Execute on V1 and V2]
+        F --> G[4 Execution feedback<br/>V1 only]
+        G --> E
+        F --> H[5 Store verified tests]
+    end
+    C --> D
+    M[(SQLite memory<br/>changes, impacts,<br/>verified tests)] --> D
+    H --> M
+    F --> R[report.md, changes.jsonl,<br/>metrics.json, memory.sqlite]
+```
+
+Steps 2 and 3 are Workstream 2's `TestGenerator` (with validation and one validator-driven repair) and `verify_test`.
+
+| Module | Responsibility |
 |---|---|
-| **Fixed tool policy, not free-form LLM planning.** | Every run is reproducible, cost is bounded (≤ `1 + max_feedback_rounds` generations, each with WS2's repair limit), and the model cannot skip validation or execution. The LLM does what it is good at (writing tests); deterministic tools decide what is true. |
-| **Context is added by wrapping the LLM client.** | Workstream 1 and 2 prompts are versioned and frozen (`METHODOLOGY_FREEZE.md`). `ContextClient` appends a clearly headed section to the user message they rendered, so no prompt file or teammate code changes, and the "off" conditions are byte-identical to Workstream 2's prompts. |
-| **Structured + lexical similarity, no embedding API.** | Explainable (every score has per-part values), deterministic, free, works offline. The change type and direction carry most of the signal; TF-IDF on messages, paths and field names breaks ties. |
-| **Leave-one-pair-out retrieval.** | The memory is seeded with the whole benchmark, but a query never sees its own spec pair, so memory can only help by transfer from other APIs. A stricter `exclusion: path` also hides items on the same operation path. |
-| **Only verified tests are examples.** | A remembered test is shown to the model only if it was executed on V1 and V2 with a conclusive outcome (reference tests are re-executed when the memory is seeded). Tests that failed on V1 are kept for analysis but never shown. |
-| **Execution feedback shows V1 only.** | Showing V2's behavior would let the agent "find" a regression by reading the answer. V1 is the baseline the tests must describe, so V1 observations can fix wrong tests without leaking the outcome. Tested in `test_feedback_never_shows_v2_results`. |
-| **Labels need provenance.** | `label_source` must be `provisional_gold` or `human`. Rule, LLM or oasdiff predictions are never stored as labels (enforced by the store). |
-| **Record / replay cassettes.** | Paid runs are recorded; replaying the cassette reproduces the run offline exactly (a prompt not in the cassette is an error, never a guess; `llm.replay_misses: error` replays a call that failed live, and so was never recorded, as the same failure). |
+| `memory/store.py` | SQLite store with two relations: `changes` (change record, features, label and label provenance, impact) and `tests` (test, outcome, verified flag, evidence). Schema version `memory-0.1`. |
+| `memory/features.py` | Deterministic features: change type, family, normalized direction, method, path, location and tokens. |
+| `memory/retrieval.py` | Weighted similarity (structural features and TF-IDF), leave-one-pair-out exclusion, top-k selection. |
+| `memory/seed.py` | Seeding from the benchmark (re-verified reference tests) and from Workstream 1 hand-offs. |
+| `memory/evaluation.py` | Retrieval-quality evaluation without any LLM. |
+| `agent/workflow.py` | The agent: tool calls, feedback loop, final test selection, trace and result rows. |
+| `agent/context.py` | The prompt sections added by the agent (memory and execution feedback) and their integrity rules. |
+| `agent/clients.py` | `ContextClient` (adds context without editing other workstreams' prompts), `RecordingClient`, `ReplayClient`. |
+| `agent/tasks.py` | Tasks built from the benchmark or from Workstream 1 hand-offs. |
+| `agent/experiment.py` | Experimental conditions, metrics, paired comparison and provenance. |
+| `agent/impact_memory.py` | Workstream 1 impact classification with and without retrieved precedents. |
+| `agent/report.py` | Results report of a run (tables, per-change CSV and figure), computed from the run's files. |
+| `agent/cli.py` | Command-line interface (`python -m api_sentinel.agent`). |
 
-## Prompt sections added by the agent
+## 2. Design decisions
 
-Memory (test generation), up to `k = 3` changes × 2 verified tests:
+| Decision | Rationale |
+|---|---|
+| **Fixed tool policy instead of free-form LLM planning** | Runs are reproducible, the number of model calls is bounded (at most `1 + max_feedback_rounds` generations, each with Workstream 2's repair limit), and validation and execution can never be skipped. The LLM writes tests; deterministic tools establish what is true. |
+| **Context added by wrapping the LLM client** | Workstream 1 and 2 prompts are versioned and frozen (`METHODOLOGY_FREEZE.md`). `ContextClient` appends a clearly headed section to the user message they rendered, so no prompt file or teammate code changes, and the conditions without memory or feedback are byte-identical to Workstream 2's prompts. |
+| **Structural and lexical similarity instead of embeddings** | Every score decomposes into named parts, results are deterministic, and retrieval works offline at no cost. Change type and direction carry most of the signal; TF-IDF over messages, paths and field names breaks ties. |
+| **Leave-one-pair-out retrieval** | The memory is seeded with the whole benchmark, but a query never sees its own specification pair, so memory can help only by transfer from other APIs. The stricter `exclusion: path` also hides items on the same operation path. |
+| **Only verified tests serve as examples** | A remembered test is shown to the model only if it was executed on V1 and V2 with a conclusive outcome; reference tests are re-executed when the memory is seeded. Tests that failed on V1 are retained for analysis but never shown. |
+| **Execution feedback reports V1 only** | Showing V2's behavior would let the agent find a regression by reading the answer. V1 is the baseline the tests must describe, so V1 observations can repair wrong tests without revealing the outcome. Enforced by `test_feedback_never_shows_v2_results`. |
+| **Labels require provenance** | `label_source` must be `provisional_gold` or `human`. Predictions from rules, LLMs or oasdiff are never stored as labels; the store enforces this. |
+| **Recorded responses (cassettes)** | Every live response is recorded, and replaying the cassette reproduces a run offline exactly. A prompt absent from the cassette is an error, never a guess; with `llm.replay_misses: error`, a call that failed during the live run, and was therefore never recorded, replays as the same failure. |
+
+## 3. Prompt sections added by the agent
+
+**Retrieval memory** (test generation), up to *k* = 3 changes with up to two verified tests each:
 
 ```
 ## Memory: verified tests from similar past API changes (retrieved by the agent)
@@ -63,7 +90,8 @@ the V1 definition above does not contain ...
 Verified test (outcome on that API: COMPATIBLE): {"assertions": [...], "category": "compatibility", "request": {...}}
 ```
 
-Execution feedback (after a round with an invalid, wrong-about-V1 or erroring test):
+**Execution feedback**, after a round that produced an invalid test, a test that is wrong about V1, or a test that
+failed to run on V1:
 
 ```
 ## Execution feedback from the previous round (V1 only)
@@ -73,156 +101,143 @@ Execution feedback (after a round with an invalid, wrong-about-V1 or erroring te
 ### Tests that worked (keep or improve)
 ```
 
-Precedents (impact classification): the k most similar other-pair changes with their reviewed label, introduced as
-"not evidence about the change above: never cite them as evidence ids".
+**Precedents** (impact classification): the *k* most similar changes from other pairs with their reviewed labels,
+introduced as context that is not evidence about the change under analysis and must never be cited as evidence.
 
-## Experiments
+## 4. Experiments and metrics
 
-| Experiment | Command | Cost |
+| Experiment | Command | Model access |
 |---|---|---|
-| Retrieval quality (k = 1, 3, 5; pair / path exclusion) | `python -m api_sentinel.agent retrieval-eval --k 3 --out ...` | free |
-| Plumbing check, all four conditions | `python -m api_sentinel.agent run experiments/configs/agent/offline.yaml` | free |
-| **Main:** memory × feedback on the controlled benchmark | `python -m api_sentinel.agent run experiments/configs/agent/gpt41_benchmark.yaml` | paid |
-| End to end: WS1 hand-off → WS2 → execution, baseline vs memory+feedback | `python -m api_sentinel.agent run experiments/configs/agent/gpt41_end_to_end.yaml` | paid |
-| WS1 impact classification with vs without precedents | `python -m api_sentinel.agent impact-memory experiments/configs/agent/gpt41_impact_memory.yaml` | paid |
-| All of the above | `bash scripts/experiments/run_agent.sh` | paid |
-| **Main, on a free local model** (Qwen2.5 14B via Ollama) | `bash scripts/experiments/run_agent_ollama.sh` | free |
-| Results report (tables, per-change CSV, figure) for any run | `python -m api_sentinel.agent report results/agent/<run>` | free |
+| Retrieval quality (*k* = 1, 3, 5; pair and path exclusion) | `python -m api_sentinel.agent retrieval-eval --k 3` | none |
+| Integration check, all four conditions | `python -m api_sentinel.agent run experiments/configs/agent/offline.yaml` | none |
+| Memory × feedback ablation, gpt-4.1 | `python -m api_sentinel.agent run experiments/configs/agent/gpt41_benchmark.yaml` | OpenAI API |
+| Memory × feedback ablation, local model | `bash scripts/experiments/run_agent_ollama.sh` | local (Ollama) |
+| End to end: Workstream 1 hand-off → generation → execution | `python -m api_sentinel.agent run experiments/configs/agent/gpt41_end_to_end.yaml` | OpenAI API |
+| Impact classification with and without precedents | `python -m api_sentinel.agent impact-memory experiments/configs/agent/gpt41_impact_memory.yaml` | OpenAI API |
+| Results report for any run | `python -m api_sentinel.agent report results/agent/<run>` | none |
 
-**Free local model.** Install [Ollama](https://ollama.com), then `ollama pull qwen2.5:14b` (~9 GB) and
-`ollama create qwen2.5-14b-16k -f experiments/configs/agent/ollama/Modelfile` (pins a 16k context: the default is
-shorter and silently truncates prompts that include memory and feedback). Ollama serves an OpenAI-compatible API, so
-the unchanged OpenAI client is pointed at it with `OPENAI_BASE_URL=http://127.0.0.1:11434/v1` (the run script sets
-this). Needs a GPU with ~12 GB of memory for the 14B model; on an RTX 5080 Laptop GPU it generates about 15 tokens/s,
-so the four-condition benchmark run takes several hours.
+**Conditions.** The first configured condition is the reference for all paired tests.
 
-Conditions (`conditions:` in the config; the first one is the baseline of the paired tests):
+| Condition | Memory | Execution feedback | Description |
+|---|:---:|:---:|---|
+| `baseline` | off | off | Workstream 2's system unchanged (same prompt, model and settings) |
+| `feedback` | off | on | One round of V1 execution feedback |
+| `memory` | on | off | Retrieved verified tests from other pairs; online memory |
+| `memory_feedback` | on | on | Both mechanisms |
 
-| Condition | Memory | Execution feedback | Meaning |
-|---|---|---|---|
-| `baseline` | off | off | Workstream 2's system as is (same prompt, model, settings) |
-| `feedback` | off | on | + one round of V1 execution feedback |
-| `memory` | on | off | + retrieved verified tests (other pairs; online memory) |
-| `memory_feedback` | on | on | both |
-
-**Metrics.** Every condition reports Workstream 2's metrics unchanged (`test_generation/evaluation.py`: first-answer
-validity, validity after repair, inconclusive rate, coverage, detection precision/recall/F1, false positives, cost),
-computed from rows in its exact format, plus Workstream 3 metrics:
+**Metrics.** Each condition reports Workstream 2's metrics, computed by `test_generation/evaluation.py` from rows in
+its exact format: first-answer validity, validity after repair, inconclusive rate, coverage, detection precision,
+recall and F1, and false positives. Workstream 3 adds the following:
 
 | Metric | Definition |
 |---|---|
-| `feedback_triggered_rate` | tasks with at least one feedback round |
-| `tests_recovered_by_feedback` | conclusive tests in the final suite that the first round did not have |
-| `memory_hit_rate`, `mean_memory_hits`, `mean_top_similarity` | retrieval use |
-| `same_type_top_hit_rate` | the top memory hit has the query's change type |
-| `mean_context_chars` | size of the added context (cost driver) |
-| `verified_tests_stored` | knowledge added to memory by the run |
+| `feedback_triggered_rate` | Share of tasks with at least one feedback round |
+| `tests_recovered_by_feedback` | Conclusive tests in the final suite that the first round did not produce |
+| `memory_hit_rate`, `mean_memory_hits`, `mean_top_similarity` | Use of retrieval |
+| `same_type_top_hit_rate` | Share of tasks whose top memory hit has the query's change type |
+| `mean_context_chars` | Size of the added context |
+| `verified_tests_stored` | Verified tests added to the memory during the run |
 
-`comparison.md` also has paired exact McNemar tests against the baseline on two per-change outcomes: detection
-correct (detected == seeded regression) and covered (≥ 1 conclusive test). With 23–26 units only large effects can
-be significant; the per-change rows are kept for error analysis.
+`comparison.md` reports paired exact McNemar tests against the baseline on two outcomes per change: detection
+correct (detected equals seeded regression) and covered (at least one conclusive test).
 
-**Units.** Benchmark mode: one unit per benchmark change (ground truth `seeded_regression`). Handoff mode: one unit
-per spec pair, because Workstream 1 may split or merge changes differently from the hand-written benchmark records;
-a pair is a seeded regression when any of its benchmark changes is.
+**Units of analysis.** In benchmark mode the unit is a benchmark change, with ground truth `seeded_regression`. In
+hand-off mode the unit is a specification pair, because Workstream 1 may split or merge changes differently from the
+benchmark records; a pair is a seeded regression when any of its changes is.
 
-## Results so far
+## 5. Results summary
 
-### Retrieval quality (free, deterministic; `results/agent/retrieval/`)
+The full analysis is in [`README_WS3.md`](../README_WS3.md).
 
-23 queries, leave-one-pair-out. "Answerable" = the pool has at least one relevant item (6 queries at type level,
-19 at family level; the benchmark mostly has one change per type).
+**Retrieval quality** (`results/agent/retrieval/`, leave-one-pair-out, 23 queries). Family-level precision@1 is
+0.895 against 0.168 for random retrieval. Type-level precision@1 is 0.000 under pair exclusion and 0.333 under path
+exclusion, because changes on the same mock API outrank same-type changes on other APIs.
 
-| Exclusion | k | Type P@k | Type hit@k | Type MRR | Random P (type) | Family P@k | Family hit@k | Family MRR | Random P (family) |
-|---|---|---|---|---|---|---|---|---|---|
-| pair | 1 | 0.000 | 0.000 | 0.000 | 0.046 | **0.895** | 0.895 | 0.895 | 0.168 |
-| pair | 3 | 0.222 | 0.667 | 0.250 | 0.046 | **0.842** | 0.947 | 0.912 | 0.168 |
-| pair | 5 | 0.200 | 1.000 | 0.333 | 0.046 | 0.579 | 0.947 | 0.912 | 0.168 |
-| path | 1 | 0.333 | 0.333 | 0.333 | 0.049 | 0.895 | 0.895 | 0.895 | 0.150 |
-| path | 3 | 0.278 | 0.833 | 0.556 | 0.049 | 0.772 | 0.947 | 0.912 | 0.150 |
-| path | 5 | 0.200 | 1.000 | 0.597 | 0.049 | 0.516 | 0.947 | 0.912 | 0.150 |
+**Memory × feedback ablation.**
 
-- Family-level retrieval is 5× better than random at k = 1 and k = 3.
-- **Failure case:** with pair exclusion the top-1 hit never has the exact same change type. Changes on the *same API*
-  (e.g. three `users-*` pairs share the path `/users/{user_id}` and field names) outrank same-type changes on other
-  APIs through the direction, method and lexical parts. Hiding same-path items (`exclusion: path`) raises type-level
-  P@1 from 0.00 to 0.33. The weights were fixed before this evaluation and were **not** tuned on it; a weight search
-  would need a separate development set (see limitations).
+| Experiment | Metric | baseline | feedback | memory | memory + feedback |
+|---|---|:---:|:---:|:---:|:---:|
+| A: Qwen2.5-14B, prompt v1 | Regressions detected (of 16) | 7 | 10 | 5 | **11** |
+| | Recall / precision / F1 | 0.438 / 1.000 / 0.609 | 0.625 / 0.909 / 0.741 | 0.312 / 0.833 / 0.455 | **0.688** / 0.917 / **0.786** |
+| | False alarms (of 7) | 0 | 1 | 1 | 1 |
+| B: gpt-4.1, prompt v2 | Regressions detected (of 16) | 12 | 12 | 13 | **14** |
+| | Recall / precision / F1 | 0.750 / 1.000 / 0.857 | 0.750 / 1.000 / 0.857 | 0.812 / 0.929 / 0.867 | **0.875** / 0.933 / **0.903** |
+| | False alarms (of 7) | 0 | 0 | 1 | 1 |
 
-### LLM experiments
+No paired McNemar test is significant at α = 0.05. Run directories:
+`results/agent/agent-ollama-qwen14b-benchmark-20261130T074120Z-231f7981/` and
+`results/agent/agent-gpt41-benchmark-20261204T034905Z-5ae6f4a0/`, with recorded responses in
+`results/agent/cassettes/`. The end-to-end and impact-memory configurations have not been run, and no result is
+claimed for them.
 
-**Main run (free, local model).** `ollama_benchmark.yaml` ran all four conditions with Qwen2.5-14B (Ollama,
-temperature 0). Results are in `results/agent/agent-ollama-qwen14b-benchmark-20261130T074120Z-231f7981/`, with the
-generated report in its `report/results.md` and the recorded responses in
-`results/agent/cassettes/ollama_qwen14b_benchmark.jsonl`.
+## 6. Tutorial
 
-| | baseline | feedback | memory | memory + feedback |
-|---|---|---|---|---|
-| Regressions detected (of 16) | 7 | 10 | 5 | 11 |
-| Recall / precision / F1 | 0.438 / 1.000 / 0.609 | 0.625 / 0.909 / 0.741 | 0.312 / 0.833 / 0.455 | 0.688 / 0.917 / 0.786 |
-| False alarms (of 7) | 0 | 1 | 1 | 1 |
-| Coverage | 0.652 | 0.783 | 0.696 | 0.870 |
-| Final-suite inconclusive rate | 0.350 | 0.189 | 0.368 | 0.164 |
+### 6.1 Installation
 
-None of the paired McNemar tests is significant at 0.05; the smallest p is 0.0625 (coverage, memory + feedback). The
-analysis, including the failure analysis of memory alone and the false alarm, is in
-[`README_WS3.md`](../README_WS3.md) §5.2 and §6. Replaying the cassette with `--set llm.replay_misses=error`
-reproduces every metric.
-
-**Not run.** `gpt41_benchmark.yaml`, `gpt41_end_to_end.yaml` and `gpt41_impact_memory.yaml` need a paid OpenAI key
-and have not been run, so no claim is made for them. The offline fake-LLM run only proves the plumbing: its tests are
-schema-valid noise and all INVALID.
-
-## Step-by-step tutorial
-
-**Prerequisites.** Python ≥ 3.11 (tested with 3.12 on Windows 11), ~200 MB disk for the virtual environment. No GPU.
-An OpenAI key only for live runs.
+Requirements: Python 3.11 or later (tested with 3.12 on Windows 11) and about 200 MB of disk space. No GPU is needed
+except for the local-model experiment.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate              # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-cp .env.example .env                   # only for live runs: set OPENAI_API_KEY=... (never commit .env)
 export PYTHONPATH=src                  # PowerShell: $env:PYTHONPATH = "src"
-export PYTHONUTF8=1                    # Windows only: read files as UTF-8 (PowerShell: $env:PYTHONUTF8 = "1")
-python -m pytest -q tests/test_agent   # Workstream 3 tests, offline, ~10 s
+export PYTHONUTF8=1                    # Windows: read files as UTF-8 (PowerShell: $env:PYTHONUTF8 = "1")
+python -m pytest -q tests/test_agent   # Workstream 3 tests, offline, about 10 seconds
 ```
 
-**Demo (offline, free).**
+For live OpenAI runs, copy `.env.example` to `.env` and set `OPENAI_API_KEY`. The `.env` file is excluded from
+version control.
+
+### 6.2 Demonstration
 
 ```bash
-python demo/app.py --list                         # sample inputs (demo/sample_inputs.json) and all pairs
-python demo/app.py users-email-removed            # replays the recorded gpt-4.1 run if present, else fake LLM
+python demo/app.py --list                  # sample inputs and all benchmark pairs
+python demo/app.py users-email-removed     # offline: replays the recorded gpt-4.1 run
 ```
 
-Expected output (fake LLM): the Workstream 1 changes and impact assessment, three memory hits from other APIs, a
-first round and one feedback round, and the final verdict, then `report.md`, `trace.json`, `changes.jsonl` and
-`memory.sqlite` under `results/_scratch/demo/<pair>-<UTC>/`. With the fake LLM every test is `INVALID_TEST`; that
-is expected and shows the validator working.
+The demonstration runs one specification pair through four steps: change analysis (Workstream 1), retrieval memory,
+test generation with execution and feedback, and a summary that compares the verdict with the benchmark's ground
+truth. By default it replays recorded gpt-4.1 responses (`results/agent/cassettes/demo.jsonl`), which cover the six
+sample pairs with the default settings, so no API key is required. For `users-email-removed` the expected result is
+two `CONFIRMED_REGRESSION` tests asserting that `/email` is present (they hold on V1 and fail on V2), a `COMPATIBLE`
+negative test, and the assessment *correct*. The sample `users-nickname-added` reproduces the known false-alarm
+pattern discussed in `README_WS3.md`, Section 6.4. Pairs or settings without a recording fall back to an offline
+placeholder model that exercises the workflow without producing meaningful tests.
 
-**Demo (live, paid ≈ $0.01–0.05 per pair with gpt-4.1).**
+Each run writes `report.md`, `trace.json`, `changes.jsonl` and `memory.sqlite` to
+`results/_scratch/demo/<pair>-<UTC timestamp>/`.
+
+Live demonstration with the OpenAI API:
 
 ```bash
 python demo/app.py users-email-removed --provider openai
 python demo/app.py users-email-removed --provider openai --no-memory --no-feedback   # Workstream 2 alone
-python demo/app.py users-email-removed --provider openai --record results/agent/cassettes/demo.jsonl
 ```
 
-Expected: a `compatibility` test asserting `/email` is a string on `GET /users/1` is `CONFIRMED_REGRESSION`
-(it holds on V1, fails on V2), and a 404 test is `COMPATIBLE`. Verdict: BREAKING, confirmed by execution.
+### 6.3 Running and reproducing experiments
 
-**Experiments.** See the table above. Every run writes `config.yaml`, `metadata.json` (git commit and dirty state,
-package versions, benchmark hash, prompt hash, model, replay status), per-condition `changes.jsonl`,
-`metrics.json`, `error_analysis.csv` and `memory.sqlite`, and `comparison.md` / `comparison.csv`.
-Reproduce a recorded run for free:
+Every run writes `config.yaml`, `metadata.json` (git commit and dirty state, package versions, benchmark and prompt
+hashes, model and replay status), per-condition `changes.jsonl`, `metrics.json`, `error_analysis.csv` and
+`memory.sqlite`, and `comparison.md` and `comparison.csv`. A recorded run is reproduced offline as follows:
 
 ```bash
 python -m api_sentinel.agent run experiments/configs/agent/gpt41_benchmark.yaml \
     --set llm.record_cassette=null --set llm.replay_cassette=results/agent/cassettes/gpt41_benchmark.jsonl
 python -m api_sentinel.agent show results/agent/<run>
+python -m api_sentinel.agent report results/agent/<run>
 ```
 
-**Persistent memory file** (for inspection, e.g. with `sqlite3`):
+### 6.4 Local model
+
+Install [Ollama](https://ollama.com), then run `ollama pull qwen2.5:14b` (about 9 GB) and
+`ollama create qwen2.5-14b-16k -f experiments/configs/agent/ollama/Modelfile`. The Modelfile fixes a 16k context;
+the default is shorter and silently truncates prompts that include memory and feedback. Ollama serves an
+OpenAI-compatible API, so the unchanged OpenAI client is directed to it with
+`OPENAI_BASE_URL=http://127.0.0.1:11434/v1`, which `scripts/experiments/run_agent_ollama.sh` sets. The 14B model needs
+a GPU with about 12 GB of memory; on an RTX 5080 Laptop GPU the four-condition run takes about three hours.
+
+### 6.5 Persistent memory file
 
 ```bash
 python -m api_sentinel.agent memory-build results/_scratch/memory.sqlite \
@@ -230,31 +245,42 @@ python -m api_sentinel.agent memory-build results/_scratch/memory.sqlite \
 python -m api_sentinel.agent memory-stats results/_scratch/memory.sqlite
 ```
 
-**Cost estimate (gpt-4.1 list price at the time of writing, $2 / M input and $8 / M output tokens; check current pricing).** One generation call is about 3–5k input and
-1–2k output tokens (≈ $0.02). The benchmark experiment makes roughly 23 changes × 4 conditions × 1–4 calls
-≈ 150–300 calls ≈ $3–6; the end-to-end run ≈ $1–3; impact memory 2 × 23 calls ≈ $0.5.
+## 7. Cost
 
-## Troubleshooting
+Prices are OpenAI list prices for gpt-4.1 at the time of writing ($2 per million input tokens and $8 per million
+output tokens) and should be checked against current pricing.
 
-| Symptom | Cause and fix |
+| Activity | Measured usage | Cost |
+|---|---|---|
+| Memory × feedback ablation, gpt-4.1 (four conditions, 23 changes) | 70 calls; 205,614 input and 59,844 output tokens | about $0.89 |
+| Demonstration recording, gpt-4.1 (six sample pairs) | 15 calls; 58,087 input and 12,035 output tokens | about $0.21 (about $0.035 per pair) |
+| Memory × feedback ablation, Qwen2.5-14B (local) | 249 calls | none (local hardware) |
+| Retrieval evaluation, tests, offline demonstration and replays | no model calls | none |
+
+The end-to-end and impact-memory configurations are estimated at $1–3 and about $0.50 respectively.
+
+## 8. Troubleshooting
+
+| Symptom | Cause and resolution |
 |---|---|
-| `No OpenAI credentials found` | Create `.env` from `.env.example` and set `OPENAI_API_KEY`, or use `--provider fake` / a replay cassette. |
-| A long run stopped (sleep, crash, Ctrl-C) | Run the same command again. Every LLM answer is written to the cassette (and fsync'ed) as it arrives, so the re-run answers all recorded calls from it and only pays for the missing ones; executing tests is milliseconds. A half-written last line from the crash is skipped and that one call is redone. Incomplete run folders can be deleted. |
-| `Prompt ... is not in cassette` | Replay needs the exact recorded configuration. Undo the config change, or record again with a live model. |
+| `No OpenAI credentials found` | Create `.env` from `.env.example` and set `OPENAI_API_KEY`, or use a replay cassette. |
+| `AuthenticationError: Incorrect API key` although `.env` is correct | An `OPENAI_API_KEY` set in the system environment takes precedence over `.env`. Remove or update the system variable. |
+| A long run stopped (sleep, crash, interruption) | Run the same command again. Every response is written to the cassette and synced to disk as it arrives, so the re-run answers all recorded calls from it and sends only the missing ones. A half-written last line is skipped and that call is repeated. |
+| `Prompt ... is not in cassette` | Replay requires the exact recorded configuration. Revert the configuration change or record again with a live model. |
 | `UnicodeDecodeError: 'charmap' codec ...` (Windows) | Set `PYTHONUTF8=1`. |
-| Two `tests/test_dataset_sampling.py` failures on Windows | Workstream 1's sampling writer emits CRLF on Windows; the committed files use LF. Unrelated to Workstream 3; passes on Linux/macOS. |
-| Many byte-identity / fingerprint test failures right after cloning on Windows | Git converted line endings. Run `git config core.autocrlf false` in the repo, then `git rm --cached -r . && git reset --hard`. |
-| `Benchmark specs do not match their apps` | A benchmark app changed; run `python -m api_sentinel.test_generation export-specs` (Workstream 2). |
-| Every test `INVALID_TEST` | Expected with the fake LLM. With a real model, read `error_analysis.csv` (`first_errors`). |
-| `memory schema memory-0.0, expected memory-0.1` | A memory file from another version: rebuild it with `memory-build`. |
+| Two `tests/test_dataset_sampling.py` failures on Windows | Workstream 1's sampling writer emits CRLF line endings on Windows while the committed files use LF. Unrelated to Workstream 3; the tests pass on Linux and macOS. |
+| Many byte-identity or fingerprint test failures after cloning on Windows | Git converted line endings. Run `git config core.autocrlf false`, then `git rm --cached -r . && git reset --hard`. |
+| `Benchmark specs do not match their apps` | A benchmark application changed; run `python -m api_sentinel.test_generation export-specs` (Workstream 2). |
+| Every test is `INVALID_TEST` | Expected with the offline placeholder model. With a real model, inspect `first_errors` in `error_analysis.csv`. |
+| `memory schema memory-0.0, expected memory-0.1` | The memory file was created by another version; rebuild it with `memory-build`. |
 
-## Limitations
+## 9. Limitations
 
-- The benchmark has 23 pairs and mostly one change type each, so retrieval has few same-type neighbors and paired
-  tests have low power. Results are evidence on a controlled benchmark, not on production APIs.
-- The similarity weights were set by hand before evaluation. Tuning them would need a separate development split.
-- Memory transfer is evaluated leave-one-pair-out; pairs on the same mock API (e.g. `users-*`) share paths, which
-  makes `exclusion: pair` easier than a new API would be. `exclusion: path` is the stricter setting.
-- Impact-memory labels are the benchmark's provisional labels, not reviewed gold (Workstream 1 skipped annotation).
-- The agent policy is fixed. An LLM planner could choose tools adaptively, at the cost of reproducibility.
-- One feedback round by default; each round costs at most `generation.max_attempts` extra calls.
+- The benchmark has 23 pairs, most with a distinct change type, so retrieval has few same-type neighbors and paired
+  tests have low statistical power. Results are evidence on a controlled benchmark, not on production APIs.
+- The similarity weights were set before evaluation; tuning them would require a separate development split.
+- Pairs that share a mock API (for example the `users-*` pairs) share paths, which makes `exclusion: pair` easier
+  than an unseen API would be; `exclusion: path` is the stricter setting.
+- Impact-memory labels are the benchmark's provisional labels rather than reviewed gold labels.
+- The agent policy is fixed; a model-driven planner could select tools adaptively, at the cost of reproducibility.
+- One feedback round is used by default; each additional round costs at most `generation.max_attempts` calls.
