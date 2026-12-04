@@ -137,12 +137,20 @@ def test_demo_smoke(tmp_path):
                          "--provider", "fake", "--out", str(tmp_path)], capture_output=True, text=True, env=env,
                         cwd=REPO_ROOT, timeout=300)
     assert ok.returncode == 0, ok.stderr
-    assert "1. Workstream 1" in ok.stdout and "memory hit" in ok.stdout
+    assert "Change analysis (Workstream 1)" in ok.stdout and "Memory hit" in ok.stdout
+    assert "placeholder model" in ok.stdout
     (report,) = tmp_path.glob("users-email-removed-*/report.md")
     assert "Verdict" in report.read_text()
     bad = subprocess.run([sys.executable, str(REPO_ROOT / "demo" / "app.py"), "no-such-pair"],
                          capture_output=True, text=True, env=env, cwd=REPO_ROOT, timeout=120)
     assert bad.returncode == 2 and "unknown pair" in bad.stderr
+    # default mode replays the committed gpt-4.1 recording: real tests, no API key, verdict checked against truth
+    recorded = subprocess.run([sys.executable, str(REPO_ROOT / "demo" / "app.py"), "users-email-removed",
+                               "--out", str(tmp_path / "recorded")], capture_output=True, text=True, env=env,
+                              cwd=REPO_ROOT, timeout=300)
+    assert recorded.returncode == 0, recorded.stderr
+    assert "recorded gpt-4.1 responses" in recorded.stdout and "CONFIRMED_REGRESSION" in recorded.stdout
+    assert "Assessment            correct" in recorded.stdout
     listing = subprocess.run([sys.executable, str(REPO_ROOT / "demo" / "app.py"), "--list"],
                              capture_output=True, text=True, env=env, cwd=REPO_ROOT, timeout=120)
     assert listing.returncode == 0 and "users-email-removed" in listing.stdout

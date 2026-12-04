@@ -1,6 +1,6 @@
 # Workstream 3 main experiment: memory and execution feedback on/off, gpt-4.1 (the team model and snapshot).
-# PAID (OpenAI): about 4 conditions x 26 changes x 1-4 generation calls. Requires OPENAI_API_KEY in .env.
-# Same generation settings as Workstream 2's "spec" condition (configs/test_generation/gpt41.yaml), so the
+# PAID (OpenAI): about 4 conditions x 23 changes x 1-4 generation calls. Requires OPENAI_API_KEY in .env.
+# Same generation settings as Workstream 2's "spec" condition (configs/test_generation/gpt41.yaml), prompt v2, so the
 # baseline condition here is Workstream 2's system as is.
 #
 # Every request/response is recorded to the cassette, so the whole run can be reproduced offline for free:
@@ -27,7 +27,7 @@ model:
   timeout_s: 180
 
 generation:
-  prompt_version: v1
+  prompt_version: v2
   include_spec: true
   include_impact: false
   few_shot: false

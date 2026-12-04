@@ -32,7 +32,7 @@ Checked against the code and tests on `feature/akanksha-change-analysis`; `main`
 | "Two specs in, report out" command, with a hand-off for test generation | **Implemented** (`analyze`); checked with Workstream 2's code on 5 benchmark pairs | `src/api_sentinel/analysis/analyze.py` |
 | Final annotation-free evaluation (synthetic benchmark + real API pilot) | **Complete** | `results/final_annotation_free/annotation-free-eval-20261128T2000Z/` |
 | Regression-test generation and execution | Workstream 2, on branch `feature/sriya-test-generation` (not merged here) | — |
-| Retrieval memory and agent orchestration | Workstream 3, not on this branch | — |
+| Retrieval memory and agent orchestration | Workstream 3: **Implemented**; memory × feedback ablation run with Qwen2.5-14B and gpt-4.1 (see [`README_WS3.md`](README_WS3.md)) | `src/api_sentinel/agent/`, `src/api_sentinel/memory/`, `docs/AGENT_MEMORY.md` |
 | Interface / demo | Command-line demo via `analyze` (below); no graphical interface on this branch | — |
 
 LLM providers: `openai`, `anthropic` and an offline `fake` provider for tests.
