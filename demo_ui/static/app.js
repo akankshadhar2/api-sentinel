@@ -125,6 +125,11 @@ const shortTitle = (t, req) => {
   return s ? s[0].toUpperCase() + s.slice(1) : s;
 };
 const attemptsOf = (ch) => { const by = {}; ch.generation.candidates.forEach((x) => (by[x.attempt] = by[x.attempt] || []).push(x)); return by; };
+/* provenance.attempts counts every model call, validation repairs and execution-feedback rounds alike; the agent trace separates them */
+const repairsOf = (ch) => { const g = (ch.agent?.trace || []).filter((t) => t.tool === "generate_tests");
+  return g.length ? g.reduce((n, t) => n + Math.max(0, (t.attempts || 1) - 1), 0) : (ch.generation.provenance?.attempts || 1) - 1; };
+const feedbackOf = (ch) => ({ rounds: ch.agent?.feedback_rounds || 0, recovered: ch.agent?.recovered_by_feedback || 0,
+  fixing: (ch.agent?.trace || []).filter((t) => t.tool === "execution_feedback").reduce((n, t) => n + (t.fixing || 0), 0) });
 
 function responseFields(spec, opText) {
   const [method, path] = String(opText || "").split(" ");
@@ -161,8 +166,9 @@ function buildSteps(run) {
   if (!ch) return steps.concat([{ stage: 5, key: "done", dur: 0 }]);
   steps.push({ stage: 3, key: "start", dur: PACE.stage });
   if (runFlags(run).memory && (ch.agent.memory_hits || []).length) steps.push({ stage: 3, key: "memory", dur: PACE.reveal });
+  if (runFlags(run).feedback && feedbackOf(ch).rounds) steps.push({ stage: 3, key: "feedback", dur: PACE.reveal });
   ch.verdicts.forEach((_, i) => steps.push({ stage: 3, key: `test${i}`, dur: PACE.item }));
-  if ((ch.generation.provenance?.attempts || 1) > 1) steps.push({ stage: 3, key: "repair", dur: PACE.reveal });
+  if (repairsOf(ch) > 0) steps.push({ stage: 3, key: "repair", dur: PACE.reveal });
   steps.push({ stage: 4, key: "start", dur: PACE.stage });
   ch.verdicts.forEach((_, i) => steps.push({ stage: 4, key: `result${i}`, dur: PACE.result }));
   steps.push({ stage: 4, key: "verdict", dur: PACE.verdict });
@@ -557,18 +563,19 @@ function panelTests() {
     return `${panelHead("Generate tests")}<div class="empty-state">${S.error ? `Backend run failed: ${esc(S.error)}` : `No recorded demo run for <span class="mono">${esc(S.case)}</span>. Choose <b>Live gpt-4.1</b> (backend) to generate tests, or pick <span class="mono">${esc(B().case)}</span>.`}</div><div class="subsec">${ws2ForCase(S.case)}</div>`;
   }
   const tests = ch.verdicts, pv = ch.generation.provenance || {}, by = attemptsOf(ch), hits = ch.agent.memory_hits || [];
-  const first = by[1] || [], bad = first.filter((x) => !x.valid).length, repairs = (pv.attempts || 1) - 1;
+  const first = by[1] || [], bad = first.filter((x) => !x.valid).length, repairs = repairsOf(ch), fb = feedbackOf(ch);
   const ws2 = S.run.pipeline === "ws2", imp = S.run.impact_input;
   const impText = !imp ? "" : imp.status === "accepted" ? "with Workstream 1's impact reasoning" : imp.status === "rejected" ? "without impact reasoning (Workstream 1's AI output for this pair was rejected by its validator)" : "without impact reasoning (no Workstream 1 finding matched this change)";
   return `${panelHead("Generate tests", "Tests that check the behavior an existing client depends on.")}
     ${ws2 ? `<div class="srcnote"><b>Recorded — WS1 + WS2.</b> Workstream 3 memory and feedback are not included in this recording. gpt-4.1 generated these tests for the benchmark's change record <span class="mono">${esc(ch.change_id)}</span> ${impText}.</div>` : ""}
     ${seen(3, "memory") ? `<div class="note-line ${fade(3, "memory")}">${icon("db")}<span>Reused verified tests from ${plural(hits.length, "similar past change")} (other APIs) as examples.</span></div>` : ""}
+    ${seen(3, "feedback") ? `<div class="note-line ${fade(3, "feedback")}">${icon("replay")}<span>Execution feedback: the first tests were run on V1 and ${plural(fb.fixing, "test")} ${fb.fixing === 1 ? "was" : "were"} wrong about V1's behavior. V1's actual responses were sent back and the model rewrote ${fb.fixing === 1 ? "it" : "them"}: ${fb.recovered ? `${plural(fb.recovered, "test")} recovered.` : "none became conclusive."}</span></div>` : ""}
     <div class="rows">${tests.map((v, i) => seen(3, `test${i}`) ? disclosure(`t${i}`, esc(shortTitle(v.title, v.request)), `<div class="kv">
         <div class="k">Request</div><div class="mono">${esc(v.request?.method)} ${esc(v.request?.path)} ${esc(Object.entries(v.request?.path_params || {}).map(([k, x]) => `${k}=${JSON.stringify(x)}`).join(" "))}</div>
         <div class="k">Why</div><div class="muted">${esc(v.rationale)}</div>
         <div class="k">Checks</div><div class="mono small">${(v.assertions || []).map((a) => `${esc(a.kind)}${a.pointer ? " " + esc(a.pointer) : ""}${a.value != null ? " = " + esc(JSON.stringify(a.value)) : ""}${a.type ? " : " + esc(a.type) : ""}`).join("<br>")}</div>
         <div class="k">Expected on V2</div><div class="muted">${esc(v.predicted_v2?.explanation)}</div></div>`, `<span class="faint">${esc(CATEGORY[v.category] || v.category)}</span>`) : "").join("")}</div>
-    ${seen(3, "repair") ? `<p class="hint ${fade(3, "repair")}">${bad === first.length ? `The first draft of all ${first.length} tests failed validation` : `${bad} of ${first.length} draft tests failed validation`}; the errors were sent back and ${repairs === 1 ? "one repair" : `${repairs} repairs`} fixed them.</p>` : ""}
+    ${seen(3, "repair") ? `<p class="hint ${fade(3, "repair")}">${!bad ? (repairs === 1 ? "A draft failed validation" : "Drafts failed validation") : bad === first.length ? `The first draft of all ${first.length} tests failed validation` : `${bad} of ${first.length} draft tests failed validation`}; the errors were sent back and ${repairs === 1 ? "one repair" : `${repairs} repairs`} fixed ${!bad && repairs === 1 ? "it" : "them"}.</p>` : ""}
     ${finished() || cur().stage > 3 ? `<div class="subsec">${disclosure("gen", "How these tests were generated", `${ws2 ? `<p class="faint small">Memory and feedback: not part of this recording (Workstream 2 only).</p>` : hits.length ? `<h4>Memory: similar verified changes</h4>${memHits(ch, memStore(S.run.memory))}` : `<p class="faint small">Memory was off for this run.</p>`}
         <h4>Validation and repair</h4>${attemptsHtml(ch)}
         <h4>LLM calls</h4><div class="table-wrap"><table><thead><tr><th>#</th><th>Model</th><th class="num">Tokens in</th><th class="num">Tokens out</th><th class="num">Latency</th></tr></thead><tbody>
@@ -609,6 +616,7 @@ function replayNote() {
 function traceSummary(t) {
   if (t.tool === "retrieve_memory") return `${(t.hits || []).length} hit(s)`;
   if (t.tool === "generate_tests") return `round ${t.round}: ${t.valid}/${t.returned} valid after ${t.attempts} call(s)`;
+  if (t.tool === "execution_feedback") return `${plural(t.fixing || 0, "test")} wrong about V1 sent back for a rewrite`;
   if (t.tool === "execute_tests") return (t.outcomes || []).map((o) => (OUTCOME[o] || [o])[0]).join(", ");
   if (t.tool === "store_memory") return `${t.verified_tests_stored} verified test(s) stored`;
   return "";
