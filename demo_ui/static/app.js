@@ -861,8 +861,8 @@ function viewResults() {
     <li>No human annotation: synthetic labels are provisional and real-API results are descriptive only.</li>
     <li>23 synthetic cases: confidence intervals are wide and no pairwise difference is significant.</li>
     <li>Tests run only against the benchmark's mock services, not against the real APIs.</li>
-    <li>The ablation used a local Qwen2.5-14B model once at temperature 0; this demo uses gpt-4.1.</li>
-    <li>The test-generation experiment uses prompt v2 (path kept as a template); the demo agent and the ablation use v1.</li>
+    <li>The memory × feedback ablation is one gpt-4.1 run at temperature 0 with prompt v2, the same model and prompt as the test-generation experiment. An earlier run on a local Qwen2.5-14B model (prompt v1) also found memory + feedback best.</li>
+    <li>The users-email-removed demo recording and live runs (demo/app.py) use prompt v1.</li>
     <li>LLM outputs vary between runs; one sample per record.</li></ul></div>`;
 }
 function replayTable() {
