@@ -354,3 +354,11 @@ table.pick tbody tr.ref td { color: var(--text-2); }
 .live-ind { font-size: 12px; color: var(--amber); border: 1px solid rgba(217, 169, 91, .45); border-radius: 999px; padding: 2px 9px; }
 .srcnote { font-size: 13px; color: var(--text-2); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; }
 .srcnote b { color: var(--text); font-weight: 600; }
+
+.hl-added { background: rgba(80, 180, 120, .14); box-shadow: inset 2px 0 0 var(--green, #3a9d64); display: inline-block; width: 100%; }
+.checks-d .disc-h .dt { display: flex; gap: 12px; align-items: center; }
+.chk-n { min-width: 190px; }
+.be-steps { margin: 0 0 8px 18px; padding: 0; }
+.be-steps li { margin: 6px 0; }
+.specpair pre { margin-top: 6px; }
+@media (max-width: 760px) { .chk-n { min-width: 0; } }

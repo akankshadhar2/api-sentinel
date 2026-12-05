@@ -7,10 +7,11 @@ Serves the static UI and three endpoints:
 
     GET  /api/bundle   the recorded demo bundle (data/bundle.json; rebuilt from sources if missing)
     GET  /api/status   which backend modes are available (never returns secrets)
-    POST /api/run      {"mode": "replay" | "live", "pipeline": "ws3" | "ws2", "case": <benchmark pair>,
+    POST /api/run      {"mode": "replay" | "live", "pipeline": "ws3" | "ws2" | "agent", "case": <benchmark pair>,
                         "memory": bool, "feedback": bool, "confirm_paid": bool}
                        replay/ws3: re-executes the recorded full-agent run (demo/app.py + cassette), offline
                        replay/ws2: re-executes Workstream 2's recorded tests against the V1/V2 mocks, offline
+                       replay/agent: re-executes the final tests of Workstream 3.s gpt-4.1 run (one condition), offline
                        live:       runs the Workstream 3 agent with gpt-4.1 (paid); refused unless confirm_paid is true
 
 Backend execution needs a checkout of main (it contains Workstream 3: `demo/app.py`, `src/api_sentinel/agent`):
@@ -91,14 +92,17 @@ def _env(strip_keys: bool) -> dict:
     return env
 
 
-def replay_ws2(case: str) -> dict:
-    """Re-execute the recorded Workstream 2 tests for one pair (no LLM)."""
-    records = B.WS2_RECORDING / B.WS2_RUN_ID / "changes.jsonl"
+def replay_ws2(case: str, cond: str | None = None) -> dict:
+    """Re-execute recorded tests for one pair (no LLM): Workstream 2's run, or with ``cond`` the final test suite of
+    one condition of Workstream 3's gpt-4.1 run."""
+    if cond is not None and cond not in B.WS3_CONDS:
+        raise ValueError(f"unknown condition {cond!r}")
+    records = (B.WS3_RECORDING / cond if cond else B.WS2_RECORDING / B.WS2_RUN_ID) / "changes.jsonl"
     rows = B.ws2_rows(records)
     if case not in rows:
-        raise ValueError(f"no Workstream 2 recording for {case}")
+        raise ValueError(f"no recording for {case}")
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-    out = RUNS / f"{stamp}-{case}-replay-ws2"
+    out = RUNS / f"{stamp}-{case}-replay-{cond or 'ws2'}"
     out.mkdir(parents=True, exist_ok=False)
     cmd = [os.environ.get("SENTINEL_PYTHON", sys.executable), str(UI / "reexecute_ws2.py"), "--records", str(records),
            "--case", case, "--out", str(out)]
@@ -109,8 +113,12 @@ def replay_ws2(case: str) -> dict:
     if proc.returncode != 0:
         raise RuntimeError(f"re-execution exited with {proc.returncode}: {proc.stderr.strip()[-800:]}")
     fresh = B._jsonl(out / "changes.jsonl")[0]
-    run = B.load_ws2_run(fresh, source="replay", label="Recorded — WS1 + WS2, tests re-executed offline")
-    run["impact_input"] = B.load_ws2_impacts().get(case)
+    if cond:
+        run = B.load_ws3_run(fresh, cond, B._memory(B.WS3_RECORDING / cond / "memory.sqlite", []), source="replay",
+                             label="Recorded — WS1 + WS2 + WS3, tests re-executed offline")
+    else:
+        run = B.load_ws2_run(fresh, source="replay", label="Recorded — WS1 + WS2, tests re-executed offline")
+        run["impact_input"] = B.load_ws2_impacts().get(case)
     run["replay_comparison"] = json.loads((out / "comparison.json").read_text())
     run.update({"wall_clock_s": round(elapsed, 1), "command": " ".join(cmd[1:]), "stdout": proc.stdout[-6000:]})
     return run
@@ -119,17 +127,22 @@ def replay_ws2(case: str) -> dict:
 def run_pipeline(mode: str, memory: bool, feedback: bool, case: str = B.CASE, pipeline: str = "ws3",
                  confirm_paid: bool = False) -> dict:
     st = status()
-    if mode not in ("replay", "live") or pipeline not in ("ws3", "ws2"):
+    if mode not in ("replay", "live") or pipeline not in ("ws3", "ws2", "agent"):
         raise ValueError(f"unknown mode {mode!r} / pipeline {pipeline!r}")
     if mode == "live" and pipeline != "ws3":
         raise ValueError("live runs use the full Workstream 3 agent (pipeline ws3)")
-    key = "replay_ws2" if (mode, pipeline) == ("replay", "ws2") else mode
+    if mode == "live" and pipeline == "agent":
+        pipeline = "ws3"
+    key = "replay_ws2" if mode == "replay" and pipeline in ("ws2", "agent") else mode
     if not st["modes"][key]:
         raise PermissionError(st["reasons"].get(key, "mode unavailable"))
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,80}", case or "") or \
             not (checkout() / "benchmark" / "v0.1" / "cases" / case / "case.yaml").is_file():
         raise ValueError(f"unknown benchmark pair {case!r}")
     if key == "replay_ws2":
+        if pipeline == "agent":  # re-execute the final suite of Workstream 3's recorded gpt-4.1 run
+            return replay_ws2(case, "memory_feedback" if memory and feedback else "memory" if memory
+                              else "feedback" if feedback else "baseline")
         return replay_ws2(case)
     if mode == "replay" and case != B.CASE:
         raise ValueError(f"no full-agent recording for {case}; only {B.CASE} has one. "

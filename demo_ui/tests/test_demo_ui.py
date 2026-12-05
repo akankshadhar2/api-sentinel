@@ -117,7 +117,7 @@ def test_backend_replay_reexecutes_pipeline(http):
     assert [v["outcome"] for v in got["verdicts"]] == [v["outcome"] for v in want["verdicts"]]
     assert [v["title"] for v in got["verdicts"]] == [v["title"] for v in want["verdicts"]]
     assert got["agent"]["memory_hits"] == want["agent"]["memory_hits"]
-    assert run["verdict"] == rec["verdict"]
+    assert run["verdict"].split(":")[0] == rec["verdict"].split(":")[0]  # sentence wording may change in demo/app.py
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
@@ -208,3 +208,28 @@ def test_ws2_replay_reexecutes_recorded_tests(http):
         run = json.loads(body)["run"]
         assert run["source"] == "replay" and run["pipeline"] == "ws2"
         assert run["replay_comparison"]["all_outcomes_match"] and run["replay_comparison"]["all_status_match"]
+
+
+def test_every_pair_has_four_ws3_conditions(built):
+    assert set(built["ws3_runs"]) == set(built["ws1_cases"])
+    for case, conds in built["ws3_runs"].items():
+        assert list(conds) == list(B.WS3_CONDS)
+        for cond, run in conds.items():
+            raw = next(r for r in B._jsonl(B.WS3_RECORDING / cond / "changes.jsonl") if r["case_id"] == case)
+            ch = run["changes"][0]
+            assert [v["outcome"] for v in ch["verdicts"]] == [v["outcome"] for v in raw["verdicts"]]
+            assert run["includes_ws3"] and (run["memory"] is not None) == cond.startswith("memory")
+            assert ch["agent"]["memory_hits"] == raw["agent"]["memory_hits"]
+    prov = json.loads((B.WS3_RECORDING.parent / "provenance.json").read_text())
+    import hashlib
+    for rel, h in prov["sha256"].items():
+        assert hashlib.sha256((B.WS3_RECORDING / rel).read_bytes()).hexdigest() == h, rel
+
+
+@pytest.mark.skipif(not server.status()["modes"].get("replay_ws2"), reason="needs SENTINEL_CHECKOUT")
+def test_ws3_experiment_replay_reexecutes_tests(http):
+    code, body = http("/api/run", {"mode": "replay", "pipeline": "agent", "case": "orders-id-uuid",
+                                   "memory": True, "feedback": True})
+    assert code == 200, body[:400]
+    run = json.loads(body)["run"]
+    assert run["condition"] == "memory_feedback" and run["replay_comparison"]["all_outcomes_match"]

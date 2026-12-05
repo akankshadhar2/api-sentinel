@@ -1,6 +1,6 @@
 {
- "checked_at": "2026-12-03T04:35:19Z",
- "checkout_commit": "9ecb407",
+ "checked_at": "2026-12-05T21:46:19Z",
+ "checkout_commit": "726b31a",
  "api_keys_removed": true,
  "cases": {
   "accounts-code-pattern-changed": {
@@ -13,7 +13,29 @@
     "status_match": true,
     "verdict_match": true,
     "field_differences": [],
-    "wall_clock_s": 0.6
+    "wall_clock_s": 0.5
+   },
+   "ws3_experiment_replay": {
+    "baseline": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "memory": {
+     "ok": true,
+     "tests": 6,
+     "field_differences": []
+    },
+    "feedback": {
+     "ok": true,
+     "tests": 5,
+     "field_differences": []
+    },
+    "memory_feedback": {
+     "ok": true,
+     "tests": 6,
+     "field_differences": []
+    }
    }
   },
   "articles-page-size-default": {
@@ -27,6 +49,28 @@
     "verdict_match": true,
     "field_differences": [],
     "wall_clock_s": 0.5
+   },
+   "ws3_experiment_replay": {
+    "baseline": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "memory": {
+     "ok": true,
+     "tests": 5,
+     "field_differences": []
+    },
+    "feedback": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "memory_feedback": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    }
    }
   },
   "cart-quantity-string": {
@@ -40,6 +84,28 @@
     "verdict_match": true,
     "field_differences": [],
     "wall_clock_s": 0.5
+   },
+   "ws3_experiment_replay": {
+    "baseline": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "memory": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "feedback": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "memory_feedback": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    }
    }
   },
   "inventory-description-changed": {
@@ -52,7 +118,29 @@
     "status_match": true,
     "verdict_match": true,
     "field_differences": [],
-    "wall_clock_s": 0.5
+    "wall_clock_s": 0.4
+   },
+   "ws3_experiment_replay": {
+    "baseline": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "memory": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "feedback": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "memory_feedback": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    }
    }
   },
   "items-delete-removed": {
@@ -66,6 +154,28 @@
     "verdict_match": true,
     "field_differences": [],
     "wall_clock_s": 0.5
+   },
+   "ws3_experiment_replay": {
+    "baseline": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "memory": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "feedback": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "memory_feedback": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    }
    }
   },
   "orders-404-documented": {
@@ -79,6 +189,28 @@
     "verdict_match": true,
     "field_differences": [],
     "wall_clock_s": 0.5
+   },
+   "ws3_experiment_replay": {
+    "baseline": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "memory": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "feedback": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "memory_feedback": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    }
    }
   },
   "orders-id-uuid": {
@@ -92,6 +224,28 @@
     "verdict_match": true,
     "field_differences": [],
     "wall_clock_s": 0.5
+   },
+   "ws3_experiment_replay": {
+    "baseline": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "memory": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "feedback": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "memory_feedback": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    }
    }
   },
   "orders-sort-added": {
@@ -105,6 +259,28 @@
     "verdict_match": true,
     "field_differences": [],
     "wall_clock_s": 0.5
+   },
+   "ws3_experiment_replay": {
+    "baseline": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "memory": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "feedback": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "memory_feedback": {
+     "ok": true,
+     "tests": 5,
+     "field_differences": []
+    }
    }
   },
   "orders-status-required": {
@@ -118,6 +294,28 @@
     "verdict_match": true,
     "field_differences": [],
     "wall_clock_s": 0.5
+   },
+   "ws3_experiment_replay": {
+    "baseline": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "memory": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "feedback": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "memory_feedback": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    }
    }
   },
   "products-category-param-removed": {
@@ -131,6 +329,28 @@
     "verdict_match": true,
     "field_differences": [],
     "wall_clock_s": 0.5
+   },
+   "ws3_experiment_replay": {
+    "baseline": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "memory": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "feedback": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "memory_feedback": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    }
    }
   },
   "products-price-string": {
@@ -144,6 +364,28 @@
     "verdict_match": true,
     "field_differences": [],
     "wall_clock_s": 0.5
+   },
+   "ws3_experiment_replay": {
+    "baseline": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "memory": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "feedback": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "memory_feedback": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    }
    }
   },
   "profiles-bio-maxlength": {
@@ -157,6 +399,28 @@
     "verdict_match": true,
     "field_differences": [],
     "wall_clock_s": 0.5
+   },
+   "ws3_experiment_replay": {
+    "baseline": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "memory": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "feedback": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "memory_feedback": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    }
    }
   },
   "reports-api-key-required": {
@@ -170,6 +434,28 @@
     "verdict_match": true,
     "field_differences": [],
     "wall_clock_s": 0.5
+   },
+   "ws3_experiment_replay": {
+    "baseline": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "memory": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "feedback": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "memory_feedback": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    }
    }
   },
   "search-limit-relaxed": {
@@ -183,6 +469,28 @@
     "verdict_match": true,
     "field_differences": [],
     "wall_clock_s": 0.5
+   },
+   "ws3_experiment_replay": {
+    "baseline": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "memory": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "feedback": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "memory_feedback": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    }
    }
   },
   "sessions-created-status-changed": {
@@ -196,6 +504,28 @@
     "verdict_match": true,
     "field_differences": [],
     "wall_clock_s": 0.5
+   },
+   "ws3_experiment_replay": {
+    "baseline": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "memory": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "feedback": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "memory_feedback": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    }
    }
   },
   "tickets-priority-enum-removed": {
@@ -209,6 +539,28 @@
     "verdict_match": true,
     "field_differences": [],
     "wall_clock_s": 0.5
+   },
+   "ws3_experiment_replay": {
+    "baseline": {
+     "ok": true,
+     "tests": 5,
+     "field_differences": []
+    },
+    "memory": {
+     "ok": true,
+     "tests": 5,
+     "field_differences": []
+    },
+    "feedback": {
+     "ok": true,
+     "tests": 5,
+     "field_differences": []
+    },
+    "memory_feedback": {
+     "ok": true,
+     "tests": 5,
+     "field_differences": []
+    }
    }
   },
   "tickets-status-enum-added": {
@@ -222,6 +574,28 @@
     "verdict_match": true,
     "field_differences": [],
     "wall_clock_s": 0.5
+   },
+   "ws3_experiment_replay": {
+    "baseline": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "memory": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "feedback": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "memory_feedback": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    }
    }
   },
   "users-create-bio-added": {
@@ -235,6 +609,28 @@
     "verdict_match": true,
     "field_differences": [],
     "wall_clock_s": 0.5
+   },
+   "ws3_experiment_replay": {
+    "baseline": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "memory": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "feedback": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "memory_feedback": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    }
    }
   },
   "users-create-nickname-removed": {
@@ -248,6 +644,28 @@
     "verdict_match": true,
     "field_differences": [],
     "wall_clock_s": 0.5
+   },
+   "ws3_experiment_replay": {
+    "baseline": {
+     "ok": true,
+     "tests": 5,
+     "field_differences": []
+    },
+    "memory": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "feedback": {
+     "ok": true,
+     "tests": 5,
+     "field_differences": []
+    },
+    "memory_feedback": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    }
    }
   },
   "users-create-phone-required": {
@@ -261,6 +679,28 @@
     "verdict_match": true,
     "field_differences": [],
     "wall_clock_s": 0.5
+   },
+   "ws3_experiment_replay": {
+    "baseline": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "memory": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "feedback": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "memory_feedback": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    }
    }
   },
   "users-email-removed": {
@@ -274,6 +714,28 @@
     "verdict_match": true,
     "field_differences": [],
     "wall_clock_s": 0.5
+   },
+   "ws3_experiment_replay": {
+    "baseline": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "memory": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "feedback": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "memory_feedback": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    }
    },
    "ws3_replay": {
     "full": {
@@ -331,6 +793,28 @@
     "verdict_match": true,
     "field_differences": [],
     "wall_clock_s": 0.5
+   },
+   "ws3_experiment_replay": {
+    "baseline": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "memory": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "feedback": {
+     "ok": true,
+     "tests": 3,
+     "field_differences": []
+    },
+    "memory_feedback": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    }
    }
   },
   "users-phone-nullable": {
@@ -344,6 +828,28 @@
     "verdict_match": true,
     "field_differences": [],
     "wall_clock_s": 0.5
+   },
+   "ws3_experiment_replay": {
+    "baseline": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "memory": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "feedback": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    },
+    "memory_feedback": {
+     "ok": true,
+     "tests": 4,
+     "field_differences": []
+    }
    }
   }
  }

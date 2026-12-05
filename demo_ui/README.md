@@ -29,7 +29,9 @@ python demo_ui/server.py
 
 | Source (Run page) | What runs | Pairs | Needs |
 |---|---|---|---|
-| Recorded — WS1 + WS2 + WS3 | Nothing is executed; the full-agent recording in `data/recorded/` (memory + feedback on, or both off) is played back. | users-email-removed | nothing |
+| Recorded — WS1 + WS2 + WS3 (gpt-4.1, all 23 pairs) — **default** | Nothing is executed; Workstream 3's gpt-4.1 benchmark run (`data/recorded_ws3/`, byte copy of `results/agent/agent-gpt41-benchmark-20261204T034905Z-5ae6f4a0`) is played back. The Memory and Feedback toggles pick one of its four recorded conditions (baseline, memory, feedback, memory + feedback). | all 23 | nothing |
+| Re-execute WS1 + WS2 + WS3 tests (offline) | That condition's final tests are run again against fresh V1/V2 mocks (no LLM). | all 23 | checkout of main |
+| Recorded — WS1 + WS2 + WS3 (demo run, with call log) | Nothing is executed; the `demo/app.py` recording in `data/recorded/` (memory + feedback on, or both off), with its per-call cassette. | users-email-removed | nothing |
 | Recorded — WS1 + WS2 | Nothing is executed; Workstream 2's recorded gpt-4.1 run (`data/recorded_ws2/`, byte copy of `results/test_generation/testgen-gpt41-spec_impact-…`, prompt v2, with WS1 impact reasoning) is played back. **No WS3 memory or feedback.** | all 23 | nothing |
 | Re-execute WS1 + WS2 + WS3 recording | `demo/app.py --provider replay`: validation and execution on the V1/V2 mocks really run; LLM answers come from the cassette. | users-email-removed | checkout of main |
 | Re-execute WS1 + WS2 tests | `reexecute_ws2.py`: the recorded tests are validated and run again on fresh V1/V2 mocks; the UI shows how many outcomes match the recording. No LLM. | all 23 | checkout of main |

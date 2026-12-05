@@ -1,0 +1,124 @@
+{
+  "run_id": "agent-gpt41-benchmark-20261204T034905Z-5ae6f4a0",
+  "agent_version": "agent-0.1",
+  "started_at": "2026-12-04T03:49:05.305Z",
+  "finished_at": "2026-12-04T03:54:15.681Z",
+  "config_sha256": "5ae6f4a086a19ea0785dacc5bea10f85ac56ad81394077221a365e440889cfa9",
+  "git": {
+    "commit": "ddb698ff660fa4f9bd7df62d8c5e5d2a01e4236c",
+    "branch": "feature/agent-memory",
+    "dirty": true,
+    "dirty_files": [
+      "experiments/configs/agent/gpt41_benchmark.yaml"
+    ],
+    "available": true
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "api-sentinel": "0.1.0",
+      "anthropic": "2.10.0",
+      "openai": "3.58.0",
+      "pyyaml": "6.0.3"
+    }
+  },
+  "benchmark": {
+    "path": "benchmark/v0.1",
+    "sha256": "ab143d9ca27bfd51679a0ee134e158640fca76a2a1ae3e1853d1452cf51bd5ad",
+    "n_cases": 23,
+    "n_tasks": 23
+  },
+  "prompt": {
+    "template": "test_generation/v2",
+    "sha256": "9bac3f777e0a703280dc3698dbaf21e10d7d810f00192e83f54b10865fab88ff"
+  },
+  "model": {
+    "provider": "openai",
+    "name": "gpt-4.1-2025-04-14",
+    "temperature": 0,
+    "max_tokens": 8192
+  },
+  "impacts": {
+    "source": "none",
+    "loaded": 0,
+    "sha256": null
+  },
+  "llm": {
+    "replayed": false,
+    "recorded_to": "results/agent/cassettes/gpt41_benchmark.jsonl",
+    "replay_misses": null
+  },
+  "conditions": {
+    "baseline": {
+      "condition": {
+        "name": "baseline",
+        "memory": false,
+        "feedback": false
+      },
+      "memory": null
+    },
+    "feedback": {
+      "condition": {
+        "name": "feedback",
+        "memory": false,
+        "feedback": true
+      },
+      "memory": null
+    },
+    "memory": {
+      "condition": {
+        "name": "memory",
+        "memory": true,
+        "feedback": false
+      },
+      "memory": {
+        "seed": {
+          "changes": 23,
+          "tests_stored": 30,
+          "tests_skipped": 1
+        },
+        "final": {
+          "schema_version": "memory-0.1",
+          "changes": {
+            "agent-run": 23,
+            "benchmark-reference": 23
+          },
+          "tests": {
+            "BEHAVIOR_CHANGED": 2,
+            "COMPATIBLE": 63,
+            "CONFIRMED_REGRESSION": 44
+          },
+          "verified_tests": 109
+        }
+      }
+    },
+    "memory_feedback": {
+      "condition": {
+        "name": "memory_feedback",
+        "memory": true,
+        "feedback": true
+      },
+      "memory": {
+        "seed": {
+          "changes": 23,
+          "tests_stored": 30,
+          "tests_skipped": 1
+        },
+        "final": {
+          "schema_version": "memory-0.1",
+          "changes": {
+            "agent-run": 23,
+            "benchmark-reference": 23
+          },
+          "tests": {
+            "BEHAVIOR_CHANGED": 2,
+            "COMPATIBLE": 65,
+            "CONFIRMED_REGRESSION": 48
+          },
+          "verified_tests": 115
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+ "run_id": "agent-gpt41-benchmark-20261204T034905Z-5ae6f4a0",
+ "source_path": "results/agent/agent-gpt41-benchmark-20261204T034905Z-5ae6f4a0",
+ "source_commit": "38d1efd",
+ "merged_in": "726b31a (PR #8)",
+ "copied": "byte-for-byte, unmodified",
+ "includes_ws3": true,
+ "model": "gpt-4.1-2025-04-14",
+ "conditions": [
+  "baseline",
+  "memory",
+  "feedback",
+  "memory_feedback"
+ ],
+ "note": "Workstream 3 benchmark run: leave-one-pair-out memory and V1 execution feedback, on/off, all 23 pairs. Token usage per change is the record's summed generation provenance.",
+ "sha256": {
+  "baseline/changes.jsonl": "789fe83e353b405713d61c36afa03b7f0b230a673c3d37b026101d304104f65a",
+  "baseline/error_analysis.csv": "b70c6f08a3a45e5a42d7ec87e161e6524d62d6ad5a60bc0ba39fc7f66e22d30e",
+  "baseline/metrics.json": "ee2bfc0e5f63e1de5e23b506a5196c1c12188ab85ec318048ebbda134044b63d",
+  "comparison.csv": "7612d41ec98db1280c83619bcba68ab079efb89d8d67430b4ec3d6442dd01d56",
+  "comparison.md": "8a7e303ca618c6554aef1c34e21cc6ceb442f15f6d38fe106478749f47bb1b20",
+  "config.yaml": "ffcac2f0d5affbb14e23248776caa95aa72971c9aad2243b5ce7151d2ae59f8f",
+  "feedback/changes.jsonl": "cc9c30d51d8a232a0d85bb7d997697ea778b0d8898cd87fa0f1d36eb721abb40",
+  "feedback/error_analysis.csv": "994ec4a9c1c5fdf707f356f6e143f37228421188dcfdeed5ca2e8497427d4628",
+  "feedback/metrics.json": "bea1ec5eb60d1442e16516e57fd65a2ca2dee27c55b66859aab1fb98fef6adca",
+  "memory/changes.jsonl": "8e4392cee572bd19345d58e2a684e6c871f141e3f1f5f13bec1afda399209b90",
+  "memory/error_analysis.csv": "ccee20803639293df1334961579091e0816d91dd76f577f4baaa41963c0da47e",
+  "memory/memory.sqlite": "91f1107684ed2f405268054ffccc0ac658027c5da727b8cc4935a5bde03c801c",
+  "memory/metrics.json": "5db45bfbb52cb3734459cc85ddb2ec7d2e66a1dbb09627cf1570a123ee31d0b7",
+  "memory_feedback/changes.jsonl": "d9c9021d563adbb994e80d053cd97edd35da1c345b6193353fa542bd32d322f7",
+  "memory_feedback/error_analysis.csv": "11f69e348626c5565ae812485e83c1b641ea49e3d88bc920234bc10d48e694bf",
+  "memory_feedback/memory.sqlite": "e0616713c43ab6b9ac940c82c82924b3b503a40e170739dab90c844555f63fed",
+  "memory_feedback/metrics.json": "f63b6dc5ad135579c718d409f5c3c3d8facb97e7d74da5d0c034f49914a60f38",
+  "metadata.json": "f2321892144646b2bd52da243731d53db4f996f9d4bcd8de389aefbff0f0cd58",
+  "report/figure.svg": "c50ae9f32dc94bdff042034a60e0665408bc67426825e92f8429a28ed504eeb1",
+  "report/per_change.csv": "e34915b79709ed34077b418f483125cee8317e74e00a19073933948f218d385b",
+  "report/results.md": "e0f8b1d0bab122b178f33ce70b852e4dd3aebf9c5167015992e51837c817633e"
+ }
+}

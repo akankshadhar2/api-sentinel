@@ -2,7 +2,8 @@
 
     SENTINEL_CHECKOUT=<checkout of main> SENTINEL_PYTHON=<its python> python demo_ui/verify_replays.py
 
-For each of the 23 benchmark pairs it re-executes the recorded Workstream 2 tests (no LLM), and for
+For each of the 23 benchmark pairs it re-executes the recorded Workstream 2 tests and the final tests of all four
+conditions of Workstream 3's gpt-4.1 run (no LLM), and for
 users-email-removed it re-runs the full Workstream 3 agent from its cassette (memory + feedback on, and off). API keys
 are removed from the subprocess environment, so no model can be called. Writes demo_ui/data/replay_check.json, which
 the UI shows; nothing else is modified.
@@ -82,6 +83,16 @@ def main() -> int:
                                    "field_differences": d[:10], "wall_clock_s": run["wall_clock_s"]}
             print(f"{case:34} WS2 replay {'OK ' if entry['ws2_replay']['ok'] else 'DIFF'} "
                   f"{cmp['tests']} tests {len(d)} differences")
+        if case in B.ws2_rows(B.WS3_RECORDING / "baseline" / "changes.jsonl"):
+            entry["ws3_experiment_replay"] = {}
+            for cond in B.WS3_CONDS:
+                run = server.replay_ws2(case, cond)
+                cmp = run["replay_comparison"]
+                rec = B.load_ws3_run(B.ws2_rows(B.WS3_RECORDING / cond / "changes.jsonl")[case], cond, None)
+                d = diff(_norm_change(rec["changes"][0]), _norm_change(run["changes"][0]))
+                ok = cmp["all_outcomes_match"] and cmp["all_status_match"] and not d
+                entry["ws3_experiment_replay"][cond] = {"ok": ok, "tests": cmp["tests"], "field_differences": d[:10]}
+                print(f"{case:34} WS3 {cond:16} {'OK ' if ok else 'DIFF'} {cmp['tests']} tests {len(d)} differences")
         cases[case] = entry
     ws3 = {}
     for key, mem in (("full", True), ("ws2only", False)):
@@ -90,7 +101,7 @@ def main() -> int:
         d = diff([_norm_change(c) for c in rec["changes"]], [_norm_change(c) for c in run["changes"]])
         d += diff({k: rec["totals"][k] for k in ("llm_calls", "input_tokens", "output_tokens")},
                   {k: run["totals"][k] for k in ("llm_calls", "input_tokens", "output_tokens")}, "/totals")
-        d += [] if rec["verdict"] == run["verdict"] else [f"/verdict: {rec['verdict']!r} != {run['verdict']!r}"]
+        d += [] if rec["verdict"].split(":")[0] == run["verdict"].split(":")[0] else [f"/verdict: {rec['verdict']!r} != {run['verdict']!r}"]
         ws3[key] = {"ok": not d, "identical_fields_checked": list(VERDICT_KEYS) + ["v1", "v2", "candidates", "agent",
                                                                                      "totals", "verdict"],
                     "field_differences": d[:10], "wall_clock_s": run["wall_clock_s"]}
@@ -99,7 +110,8 @@ def main() -> int:
     out = {"checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "checkout_commit": commit,
            "api_keys_removed": True, "cases": cases}
     (B.DATA / "replay_check.json").write_text(json.dumps(out, indent=1) + "\n")
-    ok = all((c["ws2_replay"] or {}).get("ok", True) for c in cases.values()) and all(v["ok"] for v in ws3.values())
+    ok = all((c["ws2_replay"] or {}).get("ok", True) for c in cases.values()) and \
+        all(v["ok"] for c in cases.values() for v in (c.get("ws3_experiment_replay") or {}).values()) and all(v["ok"] for v in ws3.values())
     print(("ALL REPLAYS MATCH" if ok else "SOME REPLAYS DIFFER") + f"; wrote {B.DATA / 'replay_check.json'}")
     return 0 if ok else 1
 

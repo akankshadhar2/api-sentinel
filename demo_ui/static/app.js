@@ -78,9 +78,9 @@ function diffJsonHtml(obj, other, mark) {
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* unavailable */ } } };
 const S = {
   bundle: null, backend: null, case: null, run: null, runSource: "recorded", steps: [], idx: 0, started: false,
-  playing: false, timer: null, stepMode: store.get("sentinel.step") === "1", memory: true, speed: +store.get("sentinel.speed") || 1,
+  playing: false, timer: null, stepMode: store.get("sentinel.step") === "1", memory: true, feedback: true, speed: +store.get("sentinel.speed") || 1,
   view: 0, follow: true, open: {}, busy: false, busyStart: 0, error: null, backendRuns: [],
-  testFilter: "all", selectedTest: 0, specTab: "v1", ws2Cond: "gpt41-spec_impact", src: "rec-ws3",
+  testFilter: "all", selectedTest: 0, specTab: "v1", ws2Cond: "gpt41-spec_impact", src: "rec-agent",
 };
 
 const B = () => S.bundle;
@@ -94,22 +94,31 @@ const nOut = (ch, o) => ch.verdicts.filter((v) => v.outcome === o).length;
 const opLabel = (c) => (c?.operations || [])[0] || "";
 const isRecorded = (c = S.case) => (B().recorded_cases || [B().case]).includes(c);
 const hasWs2 = (c = S.case) => !!B().ws2_runs?.[c];
-const defaultSrc = (c = S.case) => (isRecorded(c) ? "rec-ws3" : "rec-ws2");
+const hasWs3 = (c = S.case) => !!B().ws3_runs?.[c];
+const defaultSrc = (c = S.case) => (hasWs3(c) ? "rec-agent" : isRecorded(c) ? "rec-ws3" : "rec-ws2");
+/* Workstream 3 gpt-4.1 benchmark run: one recorded condition per memory/feedback combination */
+const ws3Cond = () => (S.memory && S.feedback ? "memory_feedback" : S.memory ? "memory" : S.feedback ? "feedback" : "baseline");
+const ws3Run = (c = S.case, cond = ws3Cond()) => B().ws3_runs?.[c]?.[cond] || null;
+const memStore = (mem) => (mem?.store ? { ...B().ws3_memory?.[mem.store], ...mem } : mem);
 const LIVE_OFF = "Live GPT-4.1 is disabled. Restart the server with SENTINEL_ALLOW_LIVE=1 to enable paid model execution.";
 const usd = (x) => (x == null ? "–" : x < 0.01 ? `$${x.toFixed(4)}` : `$${x.toFixed(3)}`);
 /* Sources a pair can be run from: [value, label, available, why-not]. Only real recordings or real executions. */
 function sourcesFor(c = S.case) {
   const m = S.backend?.modes || {}, r = S.backend?.reasons || {}, noBackend = "needs the local server (python demo_ui/server.py)";
   const out = [];
-  if (isRecorded(c)) out.push(["rec-ws3", "Recorded — WS1 + WS2 + WS3", true, ""]);
+  if (hasWs3(c)) out.push(["rec-agent", "Recorded — WS1 + WS2 + WS3 (gpt-4.1, all 23 pairs)", true, ""]);
+  if (isRecorded(c)) out.push(["rec-ws3", "Recorded — WS1 + WS2 + WS3 (demo run, with call log)", true, ""]);
   if (hasWs2(c)) out.push(["rec-ws2", "Recorded — WS1 + WS2", true, ""]);
   if (isRecorded(c)) out.push(["replay-ws3", "Re-execute WS1 + WS2 + WS3 recording (offline)", !!m.replay, S.backend ? r.replay : noBackend]);
+  if (hasWs3(c)) out.push(["replay-agent", "Re-execute WS1 + WS2 + WS3 tests (offline)", !!m.replay_ws2, S.backend ? r.replay_ws2 : noBackend]);
   if (hasWs2(c)) out.push(["replay-ws2", "Re-execute WS1 + WS2 tests (offline)", !!m.replay_ws2, S.backend ? r.replay_ws2 : noBackend]);
   const noChange = !contractChanges(W(c)).length;
   out.push(["live", "Live gpt-4.1 (paid)", !!m.live && !noChange, noChange ? "Workstream 1 found no contract change in this pair" : S.backend ? r.live || LIVE_OFF : LIVE_OFF]);
   return out;
 }
-const srcUsesWs3 = (src = S.src) => ["rec-ws3", "replay-ws3", "live"].includes(src);
+const srcUsesWs3 = (src = S.src) => ["rec-agent", "replay-agent", "rec-ws3", "replay-ws3", "live"].includes(src);
+/* The demo recording and its replay only exist with memory and feedback both on or both off */
+const pairedToggles = (src = S.src) => ["rec-ws3", "replay-ws3"].includes(src);
 const shortTitle = (t, req) => {
   let s = String(t || "");
   if (req) s = s.replace(new RegExp(`^${req.method}\\s+${req.path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*`, "i"), "");
@@ -203,6 +212,9 @@ function startRun() {
   const src = $("#src")?.value || S.src;
   S.src = src;
   if ($("#opt-mem") && srcUsesWs3(src)) S.memory = $("#opt-mem").checked;
+  if ($("#opt-fb") && srcUsesWs3(src)) S.feedback = pairedToggles(src) ? S.memory : $("#opt-fb").checked;
+  if (src === "rec-agent") { resetRun(ws3Run(), "recorded"); return begin(); }
+  if (src === "replay-agent") return runBackend("replay", "agent");
   if (src === "rec-ws3") { resetRun(B().runs[S.memory ? "full" : "ws2only"], "recorded"); return begin(); }
   if (src === "rec-ws2") { resetRun(B().ws2_runs[S.case] || null, "recorded"); return begin(); }
   if (src === "replay-ws3") return runBackend("replay", "ws3");
@@ -212,21 +224,22 @@ function startRun() {
 
 /* Estimate for a live run, from token counts recorded for this same pair (never invented). */
 function liveEstimate(c = S.case) {
-  const basis = isRecorded(c) ? [B().runs[S.memory ? "full" : "ws2only"], "the recorded full-agent run of this pair"]
+  const basis = hasWs3(c) ? [ws3Run(c), "Workstream 3's recorded gpt-4.1 run of this pair in the same configuration"]
+    : isRecorded(c) ? [B().runs[S.memory ? "full" : "ws2only"], "the recorded full-agent run of this pair"]
     : hasWs2(c) ? [B().ws2_runs[c], "Workstream 2's recorded gpt-4.1 run of this pair (no memory examples in its prompt)"] : null;
   if (!basis) return null;
   const [run, from] = basis, t = run.totals, price = B().meta.price_assumption_usd_per_token["gpt-4.1"];
   const calls = Math.max(1, t.llm_calls), perCall = (t.input_tokens * price.input + t.output_tokens * price.output) / calls;
-  const nChanges = Math.max(1, contractChanges(W(c)).length), maxCalls = nChanges * 2 * (S.memory ? 2 : 1);
+  const nChanges = Math.max(1, contractChanges(W(c)).length), maxCalls = nChanges * 2 * (S.feedback ? 2 : 1);
   return { typical: perCall * calls * Math.max(1, nChanges / Math.max(1, run.changes.length)), perCall, maxCalls,
     worst: perCall * maxCalls * 1.5, from, tokens: t, nChanges, price };
 }
 function confirmLive() {
   const e = liveEstimate(), md = $("#modal");
   md.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="live-h"><div class="mh" id="live-h">Start a paid live run?</div><div class="mb">
-    <p>This runs the Workstream 3 agent on <span class="mono">${esc(S.case)}</span> with <b>gpt-4.1</b> (memory &amp; feedback ${S.memory ? "on" : "off"}). Your OpenAI account is charged.</p>
+    <p>This runs the Workstream 3 agent on <span class="mono">${esc(S.case)}</span> with <b>gpt-4.1</b> (memory ${S.memory ? "on" : "off"}, feedback ${S.feedback ? "on" : "off"}). Your OpenAI account is charged.</p>
     ${e ? `<div class="kv"><div class="k">Estimated cost</div><div><b>about ${usd(e.typical)}</b></div>
-      <div class="k">Upper bound</div><div>${usd(e.worst)} <span class="faint small">(${e.maxCalls} model calls at most: 2 attempts${S.memory ? " × 2 feedback rounds" : ""} per change × ${e.nChanges} change${e.nChanges > 1 ? "s" : ""}, +50% for longer prompts)</span></div>
+      <div class="k">Upper bound</div><div>${usd(e.worst)} <span class="faint small">(${e.maxCalls} model calls at most: 2 attempts${S.feedback ? " × 2 feedback rounds" : ""} per change × ${e.nChanges} change${e.nChanges > 1 ? "s" : ""}, +50% for longer prompts)</span></div>
       <div class="k">Basis</div><div class="small muted">${int(e.tokens.input_tokens)} input + ${int(e.tokens.output_tokens)} output tokens in ${esc(e.from)}, at $${(e.price.input * 1e6).toFixed(2)} / $${(e.price.output * 1e6).toFixed(2)} per million tokens.</div></div>`
       : `<p class="muted">No recorded token counts for this pair, so no estimate is available.</p>`}
     <p class="small faint">Results are not saved as a recording; running again costs again.</p>
@@ -256,7 +269,7 @@ async function runBackend(mode, pipeline = "ws3", confirmPaid = false) {
   begin();
   const clock = setInterval(() => { const el = $("#busy-clock"); if (el) el.textContent = `${((Date.now() - S.busyStart) / 1000).toFixed(0)} s`; }, 500);
   try {
-    const res = await fetchJSON("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, pipeline, case: S.case, memory: S.memory, feedback: S.memory, confirm_paid: confirmPaid === true }) });
+    const res = await fetchJSON("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, pipeline, case: S.case, memory: S.memory, feedback: S.feedback, confirm_paid: confirmPaid === true }) });
     S.backendRuns.unshift(res.run);
     const at = Math.min(S.idx, 2);
     S.busy = false;
@@ -281,7 +294,7 @@ function toast(msg, err = false) {
 // ------------------------------------------------------------------------------------------------ chrome
 const ROUTES = [
   { path: "", name: "Run", ico: "run", render: viewRun },
-  { path: "analysis", name: "Specs", ico: "diff", render: viewAnalysis },
+  { path: "analysis", name: "Change analysis", ico: "diff", render: viewAnalysis },
   { path: "tests", name: "Tests", ico: "flask", render: viewTests },
   { path: "memory", name: "Memory", ico: "db", render: viewMemory },
   { path: "compare", name: "Comparison", ico: "split", render: viewCompare },
@@ -347,7 +360,8 @@ function runbarInner() {
     const note = S.src === "live" ? "Live mode: each run calls gpt-4.1 and is charged; you confirm the estimated cost first."
       : !live[2] ? esc(live[3]) : S.src.endsWith("ws2") ? "WS1 + WS2 recording: Workstream 3 memory and feedback are not included." : "";
     return `<select id="src" class="select" title="Where results come from">${opts.map(([v, t, ok, why]) => `<option value="${v}" ${ok ? "" : "disabled"} ${v === S.src ? "selected" : ""} ${why ? `title="${esc(why)}"` : ""}>${t}${ok ? "" : " — unavailable"}</option>`).join("")}</select>
-      <label class="check" ${memOk ? "" : 'title="Not part of WS1 + WS2 recordings"'}><input type="checkbox" id="opt-mem" ${memOk && S.memory ? "checked" : ""} ${memOk ? "" : "disabled"}> Memory &amp; feedback</label>
+      <label class="check" ${memOk ? "" : 'title="Not part of WS1 + WS2 recordings"'}><input type="checkbox" id="opt-mem" ${memOk && S.memory ? "checked" : ""} ${memOk ? "" : "disabled"}> Memory</label>
+      <label class="check" title="${memOk ? (pairedToggles() ? "This recording has memory and feedback both on or both off" : "Re-prompt with V1 execution results") : "Not part of WS1 + WS2 recordings"}"><input type="checkbox" id="opt-fb" ${memOk && (pairedToggles() ? S.memory : S.feedback) ? "checked" : ""} ${memOk && !pairedToggles() ? "" : "disabled"}> Feedback</label>
       <label class="check" title="Advance manually with → or Next"><input type="checkbox" id="opt-step" ${S.stepMode ? "checked" : ""}> Step through</label>
       <button class="btn primary" data-act="run">${icon(finished() ? "replay" : "play")} ${finished() ? "Run again" : "Run"}</button>
       ${note ? `<div class="runnote ${S.src === "live" ? "warn" : ""}">${note}</div>` : ""}`;
@@ -396,7 +410,7 @@ function summaryCard() {
   return `<div class="sumcard ${breaking ? "bad" : "good"}"><div class="faint small">Verdict</div><div class="sv">${breaking ? "Breaking change confirmed" : "No regression observed"}</div>
     <div class="small muted">${plural(nOut(ch, "CONFIRMED_REGRESSION"), "regression")} · ${nOut(ch, "COMPATIBLE")} passed</div>
     <div class="small faint" style="margin-top:6px">${S.run.pipeline === "ws2" ? "WS1 + WS2 · no memory or feedback" : "WS1 + WS2 + WS3"} · ${usageLine(S.run)}</div>
-    ${isRecorded() && S.runSource === "recorded" && S.run.pipeline !== "ws2" ? `<a class="small link" href="#/compare">Compare with memory &amp; feedback ${S.memory ? "off" : "on"} →</a>` : ""}</div>`;
+    ${S.run.pipeline !== "ws2" && (hasWs3() || isRecorded()) ? `<a class="small link" href="#/compare">Compare memory and feedback on/off →</a>` : ""}</div>`;
 }
 
 function panelHead(title, sub, extra = "") {
@@ -436,14 +450,17 @@ function panelCompare() {
         : fd.changed.includes(f) ? `<div class="dl del">- ${esc(f.name)}: ${esc(f.type)}</div><div class="dl add">+ ${esc(f.name)}: ${esc(fd.v2.find((g) => g.name === f.name).type)}</div>`
         : `<div class="dl ctx">  ${esc(f.name)}: ${esc(f.type)}</div>`).join("")}
       ${fd.added.map((f) => `<div class="dl add">+ ${esc(f.name)}: ${esc(f.type)}</div>`).join("")}</div>` : "";
+  if (S.open.cmpspec === undefined) S.open.cmpspec = true;
   return `${panelHead("Compare APIs", `${plural(cc.length, "change")} that can affect existing clients${s.oasdiff ? `, found by oasdiff ${esc(s.oasdiff.version)}` : ""}.`)}
     <div class="${fade(1, "changes")}">
       ${diffBox}
+      ${disclosure("cmpspec", "V1 vs V2 specification", specSideBySide(), "highlighted lines differ")}
       <div class="rows">${cc.map((c, i) => disclosure(`chg${i}`, esc((c.description || [])[0]), `<div class="kv">
           <div class="k">Operation</div><div class="mono">${esc((c.operations || []).join(", "))}</div>
           <div class="k">Change type</div><div class="mono">${esc(c.change_type)} · ${esc(c.direction || "")}</div>
           <div class="k">oasdiff rule</div><div class="mono">${esc(c.rule_id)}</div></div>
           ${disclosure(`ev${i}`, "Resolved evidence", `<pre class="code mono">${jsonHtml(c.evidence)}</pre>`)}`, `<span class="mono">${esc(opLabel(c))}</span>`)).join("")}</div>
+      ${disclosure("be1", "What ran in the backend", backendCompare(), "Workstream 1 · analyze")}
     </div>`;
 }
 
@@ -453,11 +470,51 @@ const txt = (x) => {
   if (x.previously_valid_behavior || x.failure_mode) return [x.previously_valid_behavior, x.failure_mode && `→ ${x.failure_mode}`, x.likelihood && `(${String(x.likelihood).replace(/_/g, " ")})`].filter(Boolean).join(" ");
   return x.statement || x.description || x.summary || "";
 };
-function checksTable(c) {
-  return `<table class="checks-t"><tbody>
-    <tr><td>Rule-based check</td><td>${label(c.rules.label)}</td><td class="faint small mono">${esc(c.rules.rule || c.rules.abstain_reason || "")}</td></tr>
-    <tr><td>Spec diff tool (oasdiff)</td><td>${label(c.severity_baseline.label)}</td><td class="faint small mono">level ${esc(c.severity_baseline.oasdiff_level)}</td></tr>
-    <tr><td>AI impact reasoning</td><td>${c.llm_impact?.status === "accepted" ? label(c.llm_impact.label) : `<span class="badge">output rejected by validator</span>`}</td><td class="faint small">${c.llm_impact?.status === "accepted" ? `confidence ${esc(c.llm_impact.confidence)}` : ""}</td></tr></tbody></table>`;
+function checksTable(c, k = "0") {
+  const r = c.rules, sb = c.severity_baseline, li = c.llm_impact || {}, sm = W().summary, d = c.llm_diagnostics || {};
+  const row = (id, name, lab, meta, body) => disclosure(`chk${k}-${id}`, `<span class="chk-n">${name}</span>${lab}`, body, meta);
+  return `<div class="rows checks-d">
+    ${row("r", "Rule-based check", label(r.label), `<span class="mono">${esc(r.rule || r.abstain_reason || "")}</span>`, `<div class="kv">
+      <div class="k">What runs</div><div>Deterministic rules (${esc(sm.rules?.version || "rules")}) match the change type and direction against a fixed table. No model involved.</div>
+      <div class="k">Input</div><div class="mono small">${esc(c.change_type)} · ${esc(c.direction || "")} · ${esc(c.rule_id)}</div>
+      <div class="k">Matched rule</div><div class="mono">${esc(r.rule || "none")}</div>
+      <div class="k">Rationale</div><div>${esc(r.rationale || r.abstain_reason || "–")}</div>
+      <div class="k">Confidence</div><div>${esc(r.confidence || "–")}</div></div>`)}
+    ${row("o", "Spec diff tool (oasdiff)", label(sb.label), `<span class="mono">level ${esc(sb.oasdiff_level)}</span>`, `<div class="kv">
+      <div class="k">What runs</div><div>oasdiff ${esc(sm.oasdiff?.version || "")} compares the two OpenAPI documents and assigns its own severity to each finding; the level is mapped to a label (${esc(sb.version || "")}).</div>
+      <div class="k">oasdiff check</div><div class="mono">${esc(c.rule_id)}</div>
+      <div class="k">Tool severity</div><div class="mono">${esc(c.tool_severity)} → ${esc(sb.label)}</div></div>`)}
+    ${row("a", "AI impact reasoning", li.status === "accepted" ? label(li.label) : `<span class="badge">output rejected by validator</span>`, li.status === "accepted" ? `confidence ${esc(li.confidence)}` : "", `<div class="kv">
+      <div class="k">What runs</div><div>${esc(sm.llm?.model?.name || "The model")} reads the change and its resolved evidence (prompt ${esc(sm.llm?.prompt || "")}) and returns structured JSON. A validator checks it against the schema and the evidence before it is accepted.</div>
+      <div class="k">Status</div><div>${esc(li.status || "not run")}${li.error ? ` · ${esc(li.error)}` : ""}${d.error_kind ? ` · ${esc(d.error_kind)}` : ""}</div>
+      <div class="k">Final label</div><div>${label(c.label)} <span class="faint small">taken from ${esc(c.label_source === "llm_impact" ? "AI impact reasoning" : c.label_source)}</span></div></div>
+      ${d.raw_output ? disclosure(`raw${k}`, "Raw model output", `<pre class="code mono">${esc(d.raw_output)}</pre>`) : ""}`)}
+  </div>`;
+}
+function kvJson(o) { return `<pre class="code mono">${jsonHtml(o)}</pre>`; }
+function backendCompare() {
+  const sm = W().summary, i = sm.inputs || {};
+  return `<ol class="be-steps">
+    <li><b>Load and canonicalize</b> both OpenAPI documents.<div class="mono small faint">V1 ${esc(i.base?.path || "")}<br>sha256 ${esc((i.base?.sha256 || "").slice(0, 16))}…<br>V2 ${esc(i.revision?.path || "")}<br>sha256 ${esc((i.revision?.sha256 || "").slice(0, 16))}…</div></li>
+    <li><b>Run oasdiff ${esc(sm.oasdiff?.version || "")}</b>: ${esc(sm.oasdiff?.n_findings ?? "–")} raw findings.</li>
+    <li><b>Normalize</b> findings into semantic changes: ${esc(sm.n_semantic_changes ?? "–")}; metadata-only changes are dropped, leaving <b>${esc(sm.n_contract_changes ?? "–")}</b> contract change(s).</li>
+    <li><b>Resolve evidence</b>: the schema fragments in V1 and V2 each change points to (shown under each change above).</li></ol>
+    <p class="faint small">${esc(sm.analyze_version || "")} · run ${esc(W().run)} · ${esc(sm.started_at || "")} → ${esc(sm.finished_at || "")}</p>
+    ${disclosure("be1j", "Run summary (JSON)", kvJson({ inputs: sm.inputs, oasdiff: sm.oasdiff, n_semantic_changes: sm.n_semantic_changes, n_contract_changes: sm.n_contract_changes }))}`;
+}
+function backendImpact() {
+  const sm = W().summary;
+  return `<ol class="be-steps">
+    <li><b>Rules</b> (${esc(sm.rules?.version || "")}): deterministic label per change.</li>
+    <li><b>oasdiff severity</b>: the tool's own level mapped to a label, as a baseline.</li>
+    <li><b>AI impact reasoning</b>: ${esc(sm.llm?.model?.name || "")}, prompt ${esc(sm.llm?.prompt || "")}; output validated, rejected if invalid.</li>
+    <li><b>Final label</b>: the AI label when accepted, otherwise the rules label. Counts: ${esc(Object.entries(sm.labels || {}).map(([k, v]) => `${plainLabel(k)} ${v}`).join(", "))}.</li></ol>
+    ${disclosure("be2j", "Configuration (JSON)", kvJson({ rules: sm.rules, llm: sm.llm, labels: sm.labels }))}`;
+}
+function specSideBySide() {
+  const sp = W().specs;
+  return `<div class="grid g2 specpair"><div><div class="faint small">V1 · ${esc(sp.v1.info?.version)} <span class="hl-removed" style="width:auto;padding:0 4px">removed or changed</span></div><pre class="code mono" style="max-height:420px">${diffJsonHtml(sp.v1, sp.v2, "hl-removed")}</pre></div>
+    <div><div class="faint small">V2 · ${esc(sp.v2.info?.version)} <span class="hl-added" style="width:auto;padding:0 4px">added or changed</span></div><pre class="code mono" style="max-height:420px">${diffJsonHtml(sp.v2, sp.v1, "hl-added")}</pre></div></div>`;
 }
 function aiReasoning(c, id) {
   const imp = c.impact || {}, s = W().summary;
@@ -487,7 +544,8 @@ function panelImpact() {
       <p class="reason">${reason}</p></div>` : ""}
     ${seen(2, "checks") ? `<div class="${fade(2, "checks")}">
       ${cc.length === 1 ? checksTable(m) + aiReasoning(m, "ai0")
-        : `<div class="rows">${cc.map((c, i) => disclosure(`imp${i}`, esc((c.description || [])[0]), checksTable(c) + aiReasoning(c, `ai${i}`), label(c.label))).join("")}</div>`}
+        : `<div class="rows">${cc.map((c, i) => disclosure(`imp${i}`, esc((c.description || [])[0]), checksTable(c, String(i)) + aiReasoning(c, `ai${i}`), label(c.label))).join("")}</div>`}
+      ${disclosure("be2", "What ran in the backend", backendImpact(), "Workstream 1 · rules, oasdiff, gpt-4.1")}
       ${disagree ? `<p class="hint">The checks disagree on severity. Generating and running tests settles it with observed behavior.</p>` : ""}
     </div>` : ""}`;
 }
@@ -511,7 +569,7 @@ function panelTests() {
         <div class="k">Checks</div><div class="mono small">${(v.assertions || []).map((a) => `${esc(a.kind)}${a.pointer ? " " + esc(a.pointer) : ""}${a.value != null ? " = " + esc(JSON.stringify(a.value)) : ""}${a.type ? " : " + esc(a.type) : ""}`).join("<br>")}</div>
         <div class="k">Expected on V2</div><div class="muted">${esc(v.predicted_v2?.explanation)}</div></div>`, `<span class="faint">${esc(CATEGORY[v.category] || v.category)}</span>`) : "").join("")}</div>
     ${seen(3, "repair") ? `<p class="hint ${fade(3, "repair")}">${bad === first.length ? `The first draft of all ${first.length} tests failed validation` : `${bad} of ${first.length} draft tests failed validation`}; the errors were sent back and ${repairs === 1 ? "one repair" : `${repairs} repairs`} fixed them.</p>` : ""}
-    ${finished() || cur().stage > 3 ? `<div class="subsec">${disclosure("gen", "How these tests were generated", `${ws2 ? `<p class="faint small">Memory and feedback: not part of this recording (Workstream 2 only).</p>` : hits.length ? `<h4>Memory: similar verified changes</h4>${memHits(ch, S.run.memory)}` : `<p class="faint small">Memory was off for this run.</p>`}
+    ${finished() || cur().stage > 3 ? `<div class="subsec">${disclosure("gen", "How these tests were generated", `${ws2 ? `<p class="faint small">Memory and feedback: not part of this recording (Workstream 2 only).</p>` : hits.length ? `<h4>Memory: similar verified changes</h4>${memHits(ch, memStore(S.run.memory))}` : `<p class="faint small">Memory was off for this run.</p>`}
         <h4>Validation and repair</h4>${attemptsHtml(ch)}
         <h4>LLM calls</h4><div class="table-wrap"><table><thead><tr><th>#</th><th>Model</th><th class="num">Tokens in</th><th class="num">Tokens out</th><th class="num">Latency</th></tr></thead><tbody>
         ${(S.run.calls || []).map((c, i) => `<tr><td>${c.aggregate_of_attempts ? `1–${c.aggregate_of_attempts} <span class="faint small">(summed)</span>` : i + 1}</td><td class="mono small">${esc(c.model)}</td><td class="num">${int(c.input_tokens)}</td><td class="num">${int(c.output_tokens)}</td><td class="num">${c.latency_s != null ? c.latency_s.toFixed(1) + " s" : "–"}</td></tr>`).join("")}</tbody></table></div>`,
@@ -544,7 +602,7 @@ function replayNote() {
   if (rc) return `<p class="hint">Re-executed just now against fresh V1/V2 services: ${rc.per_test.filter((x) => x.same_outcome).length} of ${rc.tests} outcomes and ${rc.per_test.filter((x) => x.same_status).length} of ${rc.tests} status codes match the recording.</p>`;
   const chk = B().replay_check?.cases?.[S.case];
   if (S.runSource !== "recorded" || !chk) return "";
-  const r = S.run.pipeline === "ws2" ? chk.ws2_replay : chk.ws3_replay?.[S.memory ? "full" : "ws2only"];
+  const r = S.run.condition ? chk.ws3_experiment_replay?.[S.run.condition] : S.run.pipeline === "ws2" ? chk.ws2_replay : chk.ws3_replay?.[S.memory ? "full" : "ws2only"];
   if (!r) return "";
   return `<p class="hint">${r.ok ? "Replay verified" : "Replay differed"}: re-executed offline on ${esc(B().replay_check.checked_at.slice(0, 10))} with no API key; ${r.ok ? "tests, V1/V2 responses and outcomes were identical to this recording." : esc((r.field_differences || []).join("; "))}</p>`;
 }
@@ -601,30 +659,49 @@ function testDetailFull(v) {
       <div class="k">Assertions</div><div class="mono small">${(v.assertions || []).map((a) => `${esc(a.kind)}${a.pointer ? " " + esc(a.pointer) : ""}${a.value != null ? " = " + esc(JSON.stringify(a.value)) : ""}${a.type ? " : " + esc(a.type) : ""} <span class="faint">${a.contract ? "contract" : "non-contract"}</span>`).join("<br>")}</div></div>
     ${testDetail(v)}</div>`;
 }
-function cmpTable(a, b, ca, cb) {
-  const rows = [["Valid tests", nValid(ca), nValid(cb)], ["Regressions found", nOut(ca, "CONFIRMED_REGRESSION"), nOut(cb, "CONFIRMED_REGRESSION")],
-    ["Tests passed", nOut(ca, "COMPATIBLE"), nOut(cb, "COMPATIBLE")], ["Verdict", plainLabel((a.verdict || "").split(":")[0]), plainLabel((b.verdict || "").split(":")[0])],
-    ["LLM calls", a.totals.llm_calls, b.totals.llm_calls], ["Memory hits", ca.agent.memory_hits.length, "off"]];
-  return `<div class="cmp"><div class="h"></div><div class="h c">With</div><div class="h c">Without</div>
-    ${rows.map(([k, x, y]) => `<div>${k}</div><div class="c">${esc(x)}</div><div class="c">${esc(y)}</div>`).join("")}</div>`;
-}
 const viewRunFor = () => S.run && runChange() ? S.run : B().runs.full;
 
 // ------------------------------------------------------------------------------------------------ inspect pages
+const M3 = [["rules_v1", "Rules", "pred_rules", "cat_rules_v1"], ["oasdiff_severity", "oasdiff", "pred_severity", "cat_oasdiff_severity"], ["llm_impact_v3", "AI (gpt-4.1)", "pred_llm", "cat_llm_impact_v3"]];
+const okCell = (cat) => (cat === "correct" ? '<span class="ok-t">✓</span>' : `<span class="bad-t" title="${esc(cat)}">✗</span>`);
 function viewAnalysis() {
-  const sp = W().specs, w = W(), v1 = S.specTab === "v1";
-  return `<div class="page-h"><h1>Specs</h1><p><span class="mono">${esc(S.case)}</span> · ${esc(sp.v1.info?.title || "")} ${esc(sp.v1.info?.version)} → ${esc(sp.v2.info?.version)}. Select a pair on the Run page.</p></div>
-  <div class="grid g2" style="align-items:start">
-    <div><div class="tabs"><button class="tab ${v1 ? "on" : ""}" data-spec="v1">V1 · ${esc(sp.v1.info?.version)}</button><button class="tab ${!v1 ? "on" : ""}" data-spec="v2">V2 · ${esc(sp.v2.info?.version)}</button></div>
-      <p class="small faint" style="margin-bottom:8px">${v1 ? "Highlighted: present in V1, missing in V2." : "Highlighted: new in V2."}</p>
-      <pre class="code mono" style="max-height:640px">${v1 ? diffJsonHtml(sp.v1, sp.v2, "hl-removed") : diffJsonHtml(sp.v2, sp.v1, "hl-removed")}</pre></div>
-    <div><div class="sec-h"><h2>All oasdiff findings</h2><p>${w.summary.oasdiff?.n_findings ?? "–"} findings · run ${esc(w.run)}</p></div>
-      <div class="rows">${w.changes.map((x, i) => disclosure(`a${i}`, esc((x.description || [])[0]), x.scope === "metadata" ? `<p class="faint small">Metadata-only change (${esc(x.rule_id)}): not classified.</p>` : `<div class="kv">
-        <div class="k">Rules</div><div>${label(x.rules.label)} <span class="mono small faint">${esc(x.rules.rule || "")}</span></div>
-        <div class="k">oasdiff severity</div><div>${label(x.severity_baseline.label)}</div>
-        <div class="k">LLM impact</div><div>${x.llm_impact?.status === "accepted" ? label(x.llm_impact.label) : esc(x.llm_impact?.status || "not run")}</div>
-        <div class="k">Final</div><div>${label(x.label)} <span class="small faint">from ${esc(x.label_source)}</span></div></div>
-        <pre class="code mono" style="margin-top:10px">${jsonHtml(x.evidence)}</pre>`, x.scope === "metadata" ? '<span class="tag">metadata</span>' : label(x.label))).join("")}</div></div></div>`;
+  const sp = W().specs, w = W(), cc = contractChanges(), R = B().results;
+  const pc = (R.synthetic_per_case || []).find((r) => r.case === S.case);
+  const thisPair = `<div class="sec-h"><h2>This pair</h2><p><span class="mono">${esc(S.case)}</span> · ${esc(sp.v1.info?.title || "")} ${esc(sp.v1.info?.version)} → ${esc(sp.v2.info?.version)} · ${plural(cc.length, "contract change")} · pick another pair below or on the Run page</p></div>
+    ${pc ? `<div class="table-wrap" style="max-width:760px"><table><thead><tr><th>Benchmark label</th>${M3.map(([, n]) => `<th>${n}</th>`).join("")}</tr></thead><tbody><tr><td>${label(pc.gold)}${pc.seeded_regression === "True" ? ' <span class="tag">seeded regression</span>' : ""}</td>
+      ${M3.map(([, , pk, ck]) => `<td>${pc[pk] ? label(pc[pk]) : '<span class="faint">abstained</span>'} ${okCell(pc[ck])}</td>`).join("")}</tr></tbody></table></div>
+      <p class="small faint" style="margin:6px 0 14px">Benchmark labels are provisional (proposed by the benchmark author). ✓ = matches the label.</p>` : ""}
+    ${S.open.anspec === undefined ? ((S.open.anspec = true), "") : ""}
+    ${disclosure("anspec", "V1 vs V2 specification", specSideBySide(), "highlighted lines differ")}
+    ${cc.map((c, i) => disclosure(`anc${i}`, esc((c.description || [])[0]), `<div class="kv"><div class="k">Operation</div><div class="mono">${esc((c.operations || []).join(", "))}</div>
+        <div class="k">Change type</div><div class="mono">${esc(c.change_type)} · ${esc(c.direction || "")}</div><div class="k">Final label</div><div>${label(c.label)}</div></div>
+        ${checksTable(c, `an${i}`)}${aiReasoning(c, `anai${i}`)}${disclosure(`anev${i}`, "Resolved evidence", `<pre class="code mono">${jsonHtml(c.evidence)}</pre>`)}`, label(c.label))).join("")}
+    ${w.changes.filter((x) => x.scope === "metadata").map((x, i) => disclosure(`anm${i}`, esc((x.description || [])[0]), `<p class="faint small">Metadata-only change (${esc(x.rule_id)}): not classified.</p>`, '<span class="tag">metadata</span>')).join("")}
+    ${disclosure("anbe1", "What ran in the backend: comparison", backendCompare(), "oasdiff")}
+    ${disclosure("anbe2", "What ran in the backend: impact", backendImpact(), "rules, oasdiff, gpt-4.1")}`;
+  const rows = R.synthetic_per_case || [];
+  const score = (ck) => rows.filter((r) => r[ck] === "correct").length;
+  const conf = (m) => R.synthetic_confusion.filter((r) => r.method === m);
+  const experiments = `<div class="section"><div class="sec-h"><h2>Change analysis experiments</h2><p>Workstream 1 on the 23-case synthetic benchmark: which method labels each change correctly.</p></div>
+    <div style="max-width:640px">${barChart(R.synthetic_primary.filter((r) => M3.some(([m]) => m === r.method)))}</div>
+    <div style="margin-top:16px">${metricTable(R.synthetic_primary)}</div>
+    <h3 style="margin:22px 0 8px">Per pair</h3>
+    <div class="table-wrap"><table class="pick"><thead><tr><th>Pair</th><th>Benchmark label</th>${M3.map(([, n, , ck]) => `<th>${n} <span class="faint small">${score(ck)}/${rows.length}</span></th>`).join("")}</tr></thead><tbody>
+      ${rows.map((r) => `<tr class="${r.case === S.case ? "sel" : ""}" data-case-here="${esc(r.case)}" tabindex="0"><td class="mono small">${esc(r.case)}</td><td>${label(r.gold)}</td>
+        ${M3.map(([, , pk, ck]) => `<td>${okCell(r[ck])} <span class="small faint">${esc(plainLabel(r[pk] || "abstained"))}</span></td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="small faint" style="margin-top:6px">Click a row to show that pair above.</p>
+    <div style="margin-top:12px">${disclosure("anconf", "Confusion matrices and per-class scores", M3.map(([m, n]) => `<h4>${n}</h4><div class="table-wrap"><table><thead><tr><th>Label ↓ / predicted →</th><th class="num">Breaking</th><th class="num">Potentially</th><th class="num">Non-breaking</th><th class="num">Abstain</th></tr></thead><tbody>
+      ${conf(m).map((r) => `<tr><td>${label(r.gold)}</td><td class="num">${esc(r.pred_B)}</td><td class="num">${esc(r.pred_PB)}</td><td class="num">${esc(r.pred_NB)}</td><td class="num">${esc(r.pred___ABSTAIN__)}</td></tr>`).join("")}</tbody></table></div>`).join("")
+      + `<h4>Per class</h4><div class="table-wrap"><table><thead><tr><th>Method</th><th>Class</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th><th class="num">n</th></tr></thead><tbody>
+      ${(R.synthetic_per_class || []).map((r) => `<tr><td class="mono small">${esc(r.method)}</td><td>${label(r.class)}</td><td class="num">${fmt(r.precision)}</td><td class="num">${fmt(r.recall)}</td><td class="num">${fmt(r.f1)}</td><td class="num">${esc(r.support)}</td></tr>`).join("")}</tbody></table></div>`)}
+    ${disclosure("anpilot", "Real APIs: method agreement and change types", `<p class="muted small">${R.dataset.pilot_apis} public APIs, ${R.dataset.pilot_pairs} version pairs, ${int(R.dataset.pilot_contract_changes)} changes. No ground truth, so agreement rather than accuracy.</p>
+      <div class="table-wrap"><table><thead><tr><th>Methods</th><th>Sample</th><th class="num">n</th><th class="num">Agreement</th><th class="num">Cohen's κ</th></tr></thead><tbody>
+      ${R.pilot_agreement.map((r) => `<tr><td>${esc(r.methods)}</td><td class="faint">${esc(String(r.subset).replace(/_/g, " "))}</td><td class="num">${esc(r.n_both_labeled)}</td><td class="num">${fmt(r.agreement)}</td><td class="num">${fmt(r.cohen_kappa)}</td></tr>`).join("")}</tbody></table></div>
+      <h4>Most common change types</h4><div class="table-wrap"><table><thead><tr><th>Change type</th><th class="num">n</th><th class="num">Share</th></tr></thead><tbody>
+      ${(R.pilot_change_types || []).slice(0, 10).map((r) => `<tr><td class="mono small">${esc(r.change_type)}</td><td class="num">${int(r.n)}</td><td class="num">${pct(r.share)}</td></tr>`).join("")}</tbody></table></div>`)}
+    ${disclosure("anllm", "AI output validation", `<div class="table-wrap"><table><thead><tr><th>Source</th><th class="num">Calls</th><th class="num">Accepted</th><th class="num">Rejected</th><th class="num">Fell back to rules</th></tr></thead><tbody>
+      ${R.llm_reliability.map((r) => `<tr><td>${esc(r.source)}</td><td class="num">${esc(r.n_calls)}</td><td class="num">${esc(r.accepted)}</td><td class="num">${esc(r.rejected)}</td><td class="num">${esc(r.fallback_to_rules)}</td></tr>`).join("")}</tbody></table></div>`)}</div></div>`;
+  return `<div class="page-h"><h1>Change analysis</h1><p>Workstream 1: compare two OpenAPI versions, then label each change with rules, oasdiff and gpt-4.1 impact reasoning.</p></div>${thisPair}${experiments}`;
 }
 
 function viewTests() {
@@ -641,23 +718,34 @@ function viewTests() {
 }
 
 function viewMemory() {
-  const run = S.run?.memory ? S.run : B().runs.full, ch = runChange(run), mem = run.memory;
-  return `<div class="page-h"><h1>Memory</h1><p>Verified API changes and tests the agent can reuse. Store as saved after the ${esc(ch.case_id)} run: ${mem?.n_changes} changes, ${mem?.n_verified_tests} verified tests.</p></div>
+  const run = S.run?.memory ? S.run : ws3Run(S.case, "memory_feedback") || B().runs.full, ch = runChange(run), mem = memStore(run.memory);
+  return `<div class="page-h"><h1>Memory</h1><p>Verified API changes and tests the agent can reuse. Store ${run.condition ? `of the ${esc(run.condition.replace("_", " + "))} condition, as saved at the end of the 23-pair run (leave-one-pair-out: a pair never retrieves its own records)` : `as saved after the ${esc(ch.case_id)} run`}: ${mem?.n_changes} changes, ${mem?.n_verified_tests} verified tests.</p></div>
   <div class="grid g2" style="align-items:start">
     <div><div class="sec-h"><h2>Retrieved for ${esc(ch.case_id)}</h2></div>${memHits(ch, mem)}</div>
     <div><div class="sec-h"><h2>Execution feedback</h2></div><p class="muted">${ch.agent.feedback_rounds ? `${ch.agent.feedback_rounds} round(s); ${ch.agent.recovered_by_feedback} test(s) recovered.` : "Not triggered: every generated test was correct about V1. Feedback only ever shows V1 behavior, never V2."}</p></div></div>
   <div class="section"><div class="sec-h"><h2>Stored changes</h2></div><div class="table-wrap"><table><thead><tr><th>Change</th><th>Type</th><th>Operation</th><th class="num">Verified tests</th></tr></thead><tbody>
-    ${(mem?.changes || []).map((r) => `<tr><td class="mono">${esc(r.change_id.split("#")[0])}${ch.agent.memory_hits.some((h) => h.change_id === r.change_id) ? ' <span class="tag">· retrieved</span>' : ""}${r.source !== "benchmark-reference" ? ' <span class="tag">· added by this run</span>' : ""}</td>
+    ${(mem?.changes || []).map((r) => `<tr><td class="mono">${esc(r.change_id.split("#")[0])}${ch.agent.memory_hits.some((h) => h.change_id === r.change_id) ? ' <span class="tag">· retrieved</span>' : ""}${r.source !== "benchmark-reference" ? ' <span class="tag">· added by the agent</span>' : ""}</td>
       <td class="faint">${esc(r.change_type)}</td><td class="mono faint small">${esc(r.method || "")} ${esc(r.path || "")}</td><td class="num">${r.verified_tests}</td></tr>`).join("")}</tbody></table></div></div>`;
 }
 
 function viewCompare() {
-  const a = B().runs.full, b = B().runs.ws2only, ca = runChange(a), cb = runChange(b);
-  const same = nValid(ca) === nValid(cb) && nOut(ca, "CONFIRMED_REGRESSION") === nOut(cb, "CONFIRMED_REGRESSION") && nOut(ca, "COMPATIBLE") === nOut(cb, "COMPATIBLE") && a.verdict === b.verdict;
-  return `<div class="page-h"><h1>Comparison</h1><p><span class="mono">${esc(ca.case_id)}</span> with memory &amp; feedback on and off, both recorded with ${esc(a.calls[0]?.model)}.</p></div>
-  <div style="max-width:620px">${cmpTable(a, b, ca, cb)}
-    <p class="muted" style="margin-top:16px">${same ? "Both configurations reached the same result for this change. " : ""}Memory and feedback are designed to help when the baseline struggles, not necessarily to improve every case.</p></div>
-  <div class="section"><div class="sec-h"><h2>Across all 23 benchmark changes</h2><p>Memory × feedback ablation · Qwen2.5-14B (not this demo's model)</p></div>${ablationTable()}<p class="small faint" style="margin-top:10px">${ablationNote()}</p></div>`;
+  const conds = ["baseline", "memory", "feedback", "memory_feedback"], runs = conds.map((c) => ws3Run(S.case, c));
+  const pv = B().results.ws3_provenance;
+  const pairPart = runs.every(Boolean) ? (() => {
+    const chs = runs.map((r) => runChange(r));
+    const rows = [["Valid tests", (ch) => nValid(ch)], ["Regressions found", (ch) => nOut(ch, "CONFIRMED_REGRESSION")], ["Tests passed", (ch) => nOut(ch, "COMPATIBLE")],
+      ["Inconclusive", (ch) => nOut(ch, "INCONCLUSIVE")], ["Memory hits", (ch, i) => (i % 2 ? ch.agent.memory_hits.length : "off")],
+      ["Feedback rounds", (ch, i) => (i >= 2 ? ch.agent.feedback_rounds : "off")], ["Tests recovered by feedback", (ch, i) => (i >= 2 ? ch.agent.recovered_by_feedback : "off")]];
+    const order = [0, 1, 2, 3];
+    return `<p><span class="mono">${esc(S.case)}</span> in each of the four recorded configurations (${esc(runs[0].calls[0]?.model)}). Pick another pair on the Run page.</p></div>
+      <div class="table-wrap" style="max-width:820px"><table><thead><tr><th></th>${order.map((i) => `<th class="num">${conds[i].replace("_", " + ")}</th>`).join("")}</tr></thead><tbody>
+      ${rows.map(([k, f]) => `<tr><td>${k}</td>${order.map((i) => `<td class="num">${esc(f(chs[i], i))}</td>`).join("")}</tr>`).join("")}
+      <tr><td>Verdict</td>${order.map((i) => `<td class="num">${esc(plainLabel((runs[i].verdict || "").split(":")[0]))}</td>`).join("")}</tr>
+      <tr><td>Tokens (in / out)</td>${order.map((i) => `<td class="num">${int(runs[i].totals.input_tokens)} / ${int(runs[i].totals.output_tokens)}</td>`).join("")}</tr></tbody></table></div>
+      <p class="muted" style="margin-top:12px;max-width:820px">Memory and feedback are designed to help when the baseline struggles, not necessarily to improve every case.</p>`;
+  })() : `<p>No Workstream 3 recording for this pair.</p></div>`;
+  return `<div class="page-h"><h1>Comparison</h1>${pairPart}
+  <div class="section"><div class="sec-h"><h2>Across all 23 benchmark changes</h2><p>Memory × feedback ablation · ${esc(pv.model || "")}</p></div>${ablationTable()}<p class="small faint" style="margin-top:10px">${ablationNote()}</p></div>`;
 }
 function ablationTable() {
   const rows = B().results.ws3_ablation, conds = ["baseline", "feedback", "memory", "memory_feedback"];
@@ -667,7 +755,7 @@ function ablationTable() {
     ${pick.map((r) => { const vals = conds.map((c) => r[c]); const best = Math.max(...vals.filter((x) => typeof x === "number"));
       return `<tr><td>${esc(String(r.metric).replace("llm_calls", "LLM calls"))}</td>${vals.map((v) => `<td class="num ${v === best && !/false|calls/i.test(r.metric) ? "best" : ""}">${typeof v === "number" ? (/calls/i.test(r.metric) ? int(v) : v.toFixed(3)) : esc(v)}</td>`).join("")}</tr>`; }).join("")}</tbody></table></div>`;
 }
-const ablationNote = () => { const p = B().results.ws3_provenance; return `Source: ${esc(p.source_path)} on ${esc(p.source_branch)} at ${esc(p.source_commit)}. 16 seeded regressions, 7 non-regressions; no difference is significant at α = 0.05 (exact McNemar). Run on the benchmark before the 02b4beb correction.`; };
+const ablationNote = () => { const p = B().results.ws3_provenance; return `Source: ${esc(p.source_path)} (commit ${esc(p.source_commit)}, merged in ${esc(p.merged_in)}). 16 seeded regressions, 7 non-regressions. Memory is leave-one-pair-out; feedback shows the model only V1 behavior.`; };
 
 // Workstream 2 experiment (results/test_generation on main): same model and prompt, different context per condition
 const WS2_NAMES = {
@@ -768,7 +856,7 @@ function viewResults() {
       ${R.llm_reliability.map((r) => `<tr><td>${esc(r.source)}</td><td class="num">${esc(r.n_calls)}</td><td class="num">${esc(r.accepted)}</td><td class="num">${esc(r.rejected)}</td></tr>`).join("")}</tbody></table></div>
       <p class="small faint">Weighted agreement: Hájek estimate over all changes using the representative sample's design weights.</p>`)}</div></div>
   ${ws2Section()}
-  <div class="section"><div class="sec-h"><h2>Memory × feedback ablation</h2><p>Qwen2.5-14B, 23 changes</p></div>${ablationTable()}<p class="small faint" style="margin-top:10px">${ablationNote()}</p></div>
+  <div class="section"><div class="sec-h"><h2>Memory × feedback ablation</h2><p>gpt-4.1, 23 changes</p></div>${ablationTable()}<p class="small faint" style="margin-top:10px">${ablationNote()}</p></div>
   <div class="section"><div class="sec-h"><h2>Limitations</h2></div><ul class="muted" style="display:flex;flex-direction:column;gap:6px">
     <li>No human annotation: synthetic labels are provisional and real-API results are descriptive only.</li>
     <li>23 synthetic cases: confidence intervals are wide and no pairwise difference is significant.</li>
@@ -805,7 +893,7 @@ function viewSettings() {
 
 // ------------------------------------------------------------------------------------------------ events
 function onClick(e) {
-  const t = e.target.closest("[data-act],[data-view],[data-open],[data-test],[data-filter],[data-spec],[data-speed],[data-ws2],[data-case-link]");
+  const t = e.target.closest("[data-act],[data-view],[data-open],[data-test],[data-filter],[data-spec],[data-speed],[data-ws2],[data-case-link],[data-case-here]");
   if (!t || t.disabled) return;
   const d = t.dataset;
   if (d.act === "run") return startRun();
@@ -820,13 +908,15 @@ function onClick(e) {
   if (d.filter) { S.testFilter = d.filter; return render(); }
   if (d.spec) { S.specTab = d.spec; return route().path === "" ? refresh() : render(); }
   if (d.ws2) { S.ws2Cond = d.ws2; return render(); }
+  if (d.caseHere) { S.case = d.caseHere; S.src = defaultSrc(); resetRun(null, "recorded"); S.error = null; render(); return window.scrollTo(0, 0); }
   if (d.caseLink) { e.preventDefault(); S.case = d.caseLink; S.src = defaultSrc(); resetRun(null, "recorded"); S.error = null; location.hash = "#/"; return render(); }
   if (d.speed) { S.speed = +d.speed; store.set("sentinel.speed", S.speed); return render(); }
 }
 function onChange(e) {
   if (e.target.id === "case") { S.case = e.target.value; S.src = defaultSrc(); resetRun(null, "recorded"); S.error = null; return render(); }
   if (e.target.id === "opt-step") { S.stepMode = e.target.checked; store.set("sentinel.step", S.stepMode ? "1" : "0"); return; }
-  if (e.target.id === "opt-mem") { S.memory = e.target.checked; }
+  if (e.target.id === "opt-mem") { S.memory = e.target.checked; if (pairedToggles()) { S.feedback = S.memory; const f = $("#opt-fb"); if (f) f.checked = S.memory; } }
+  if (e.target.id === "opt-fb") { S.feedback = e.target.checked; }
   if (e.target.id === "src") { S.src = e.target.value; const tb = $("#runbar"); if (tb) tb.innerHTML = runbarInner(); updateChrome(); }
 }
 
@@ -859,8 +949,8 @@ async function init() {
   S.case = q.get("case") && S.bundle.ws1_cases?.[q.get("case")] ? q.get("case") : S.bundle.case;
   if (!S.bundle.ws1_cases) S.bundle.ws1_cases = { [S.bundle.case]: S.bundle.ws1 };
   S.src = q.get("src") || defaultSrc();
-  resetRun(S.src === "rec-ws2" ? S.bundle.ws2_runs?.[S.case] || null : isRecorded() ? S.bundle.runs.full : S.bundle.ws2_runs?.[S.case] || null, "recorded");
-  if (!isRecorded() && S.src === "rec-ws3") S.src = "rec-ws2";
+  if (!isRecorded() && S.src === "rec-ws3") S.src = defaultSrc();
+  resetRun(S.src === "rec-ws2" ? S.bundle.ws2_runs?.[S.case] || null : S.src === "rec-ws3" ? S.bundle.runs.full : ws3Run() || S.bundle.ws2_runs?.[S.case] || null, "recorded");
   if (q.get("step") === "1") S.stepMode = true;
   window.addEventListener("hashchange", () => { render(); $("#view").focus({ preventScroll: true }); window.scrollTo(0, 0); });
   render();

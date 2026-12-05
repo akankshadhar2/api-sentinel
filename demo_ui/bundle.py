@@ -24,7 +24,10 @@ RECORDED = DATA / "recorded" / CASE
 WS1_PACKAGE = ROOT / "results" / "final_annotation_free" / "annotation-free-eval-20261128T2000Z"
 WS1_HANDOFF = WS1_PACKAGE / "runs" / "synthetic-e2e-analyze-v3-20261128T195708Z"
 TABLES = WS1_PACKAGE / "tables"
-WS3_COMPARISON = DATA / "sources" / "ws3_ablation_comparison.csv"
+WS3_COMPARISON = DATA / "sources" / "ws3_ablation_comparison.csv"  # earlier Qwen2.5-14B ablation
+WS3_RUN_ID = "agent-gpt41-benchmark-20261204T034905Z-5ae6f4a0"  # Workstream 3 gpt-4.1 run, copied unmodified
+WS3_RECORDING = DATA / "recorded_ws3" / WS3_RUN_ID
+WS3_CONDS = ("baseline", "memory", "feedback", "memory_feedback")
 WS2_RECORDING = DATA / "recorded_ws2"  # Sriya's gpt-4.1 "+ impact analysis" run, copied unmodified
 WS2_RUN_ID = "testgen-gpt41-spec_impact-20261201T054643Z-4ca56e2d"
 REPLAY_CHECK = DATA / "replay_check.json"  # written by verify_replays.py
@@ -209,6 +212,35 @@ def load_ws2_run(row: dict, source: str = "recorded", label: str = "Recorded —
     }
 
 
+def load_ws3_run(row: dict, cond: str, store: dict | None, source: str = "recorded",
+                 label: str = "Recorded — WS1 + WS2 + WS3") -> dict:
+    """One change from Workstream 3's gpt-4.1 benchmark run (one of four conditions). As for WS2, no per-change
+    cassette exists, so usage is the record's own summed generation provenance."""
+    run = load_ws2_run(row, source=source, label=label)
+    mem, fb = cond in ("memory", "memory_feedback"), cond in ("feedback", "memory_feedback")
+    pv = (row.get("generation") or {}).get("provenance") or {}
+    hits = [h["change_id"] for h in (row.get("agent") or {}).get("memory_hits") or []]
+    by_id = {c["change_id"]: c for c in (store or {}).get("changes", [])}
+    run.update({
+        "pipeline": "ws3", "includes_ws3": True, "condition": cond, "run_dir": WS3_RUN_ID,
+        "report_header": f"Model: {pv.get('model')} · prompt {pv.get('prompt_template')}/{pv.get('prompt_version')}"
+                         f" · memory: {'on' if mem else 'off'} · feedback: {'on' if fb else 'off'}",
+        "memory": {"store": cond, "n_changes": store["n_changes"], "n_verified_tests": store["n_verified_tests"],
+                   "hit_records": {h: by_id.get(h) for h in hits}} if mem and store else None,
+    })
+    return run
+
+
+def load_ws3() -> tuple[dict, dict]:
+    """Per pair, the four recorded conditions; plus the memory store of each memory condition (stored once)."""
+    stores = {c: _memory(WS3_RECORDING / c / "memory.sqlite", []) for c in WS3_CONDS}
+    runs: dict[str, dict] = {}
+    for cond in WS3_CONDS:
+        for row in _jsonl(WS3_RECORDING / cond / "changes.jsonl"):
+            runs.setdefault(row["case_id"], {})[cond] = load_ws3_run(row, cond, stores[cond])
+    return runs, {c: {k: v for k, v in s.items() if k != "hit_records"} for c, s in stores.items() if s}
+
+
 def load_ws2_impacts() -> dict[str, dict]:
     rows = _jsonl(WS2_RECORDING / WS2_RUN_ID / "ws1-analyze-impact_reasoning-v3.jsonl")
     return {r["change_id"].split("#")[0]: {"status": r.get("status"), "error": r.get("error"),
@@ -272,12 +304,20 @@ def load_results() -> dict:
         "synthetic_secondary": [{k: _num(v) for k, v in r.items()}
                                 for r in _csv(TABLES / "synthetic_secondary_02b4beb_main.csv")],
         "synthetic_mcnemar": _csv(TABLES / "synthetic_primary_mcnemar.csv"),
+        "synthetic_per_case": _csv(TABLES / "synthetic_primary_per_case.csv"),
+        "synthetic_confusion": _csv(TABLES / "synthetic_primary_confusion.csv"),
+        "synthetic_per_class": [{k: _num(v) for k, v in r.items()} for r in _csv(TABLES / "synthetic_primary_per_class.csv")],
+        "pilot_change_types": [{k: _num(v) for k, v in r.items()} for r in _csv(TABLES / "pilot_change_types.csv")],
         "pilot_agreement": [{k: _num(v) for k, v in r.items()} for r in _csv(TABLES / "pilot_method_agreement.csv")],
         "pilot_rules_vs_severity": _csv(TABLES / "pilot_population_rules_vs_severity.csv"),
         "pilot_per_pair": [{k: _num(v) for k, v in r.items()} for r in per_pair],
         "llm_reliability": _csv(TABLES / "llm_reliability.csv"),
-        "ws3_ablation": [{k: _num(v) for k, v in r.items()} for r in ws3],
-        "ws3_provenance": _json(WS3_COMPARISON.with_suffix(".provenance.json")),
+        "ws3_ablation_qwen": [{k: _num(v) for k, v in r.items()} for r in ws3],
+        "ws3_provenance_qwen": _json(WS3_COMPARISON.with_suffix(".provenance.json")),
+        "ws3_ablation": [{k: _num(v) for k, v in r.items()} for r in _csv(WS3_RECORDING / "comparison.csv")],
+        "ws3_provenance": {"source_path": f"results/agent/{WS3_RUN_ID}", "model": "gpt-4.1-2025-04-14",
+                           "source_commit": "38d1efd", "merged_in": "726b31a"},
+        "ws3_metrics": {c: _json(WS3_RECORDING / c / "metrics.json") for c in WS3_CONDS},
         "ws2_experiment": load_ws2(),
     }
 
@@ -337,8 +377,10 @@ def build() -> dict:
         run = load_ws2_run(row)
         run["impact_input"] = impacts.get(case_id) or {"status": "missing", "error": "no Workstream 1 finding"}
         ws2_runs[case_id] = run
+    ws3_runs, ws3_memory = load_ws3()
     bundle = {"case": CASE, "ws1": load_ws1(), "ws1_cases": cases, "recorded_cases": [CASE], "runs": runs,
-              "ws2_runs": ws2_runs, "ws2_recording": _json(WS2_RECORDING / "provenance.json"),
+              "ws2_runs": ws2_runs, "ws3_runs": ws3_runs, "ws3_memory": ws3_memory,
+              "ws3_recording": _json(WS3_RECORDING.parent / "provenance.json"), "ws2_recording": _json(WS2_RECORDING / "provenance.json"),
               "replay_check": _json(REPLAY_CHECK) if REPLAY_CHECK.is_file() else None,
               "results": load_results()}
     bundle["meta"] = {"generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
