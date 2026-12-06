@@ -28,6 +28,7 @@ WS3_COMPARISON = DATA / "sources" / "ws3_ablation_comparison.csv"  # earlier Qwe
 WS3_RUN_ID = "agent-gpt41-benchmark-20261204T034905Z-5ae6f4a0"  # Workstream 3 gpt-4.1 run, copied unmodified
 WS3_RECORDING = DATA / "recorded_ws3" / WS3_RUN_ID
 WS3_CONDS = ("baseline", "memory", "feedback", "memory_feedback")
+WS3_RETRIEVAL = ROOT / "results" / "agent" / "retrieval"  # leave-one-pair-out retrieval evaluation (no LLM)
 WS2_RECORDING = DATA / "recorded_ws2"  # Sriya's gpt-4.1 "+ impact analysis" run, copied unmodified
 WS2_RUN_ID = "testgen-gpt41-spec_impact-20261201T054643Z-4ca56e2d"
 REPLAY_CHECK = DATA / "replay_check.json"  # written by verify_replays.py
@@ -318,6 +319,7 @@ def load_results() -> dict:
         "ws3_provenance": {"source_path": f"results/agent/{WS3_RUN_ID}", "model": "gpt-4.1-2025-04-14",
                            "source_commit": "38d1efd", "merged_in": "726b31a"},
         "ws3_metrics": {c: _json(WS3_RECORDING / c / "metrics.json") for c in WS3_CONDS},
+        "ws3_retrieval": {f"pair_k{k}": _json(WS3_RETRIEVAL / f"retrieval_pair_k{k}.json")["summary"] for k in (1, 3)},
         "ws2_experiment": load_ws2(),
     }
 

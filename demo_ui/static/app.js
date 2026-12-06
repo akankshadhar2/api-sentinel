@@ -717,11 +717,20 @@ function viewTests() {
   <div class="section"><div class="sec-h"><h2>Validation and repair</h2><p>Every test the model returned, with the validator's verdict.</p></div>${attemptsHtml(ch)}</div>`;
 }
 
+/* Retrieval evaluation over all 23 changes (results/agent/retrieval, leave-one-pair-out, no LLM) */
+function retrievalQuality() {
+  const r = B().results.ws3_retrieval?.pair_k1, r3 = B().results.ws3_retrieval?.pair_k3;
+  if (!r) return "";
+  const pct = (x) => `${Math.round(x * 100)}%`;
+  return `<div class="sec-h" style="margin-top:20px"><h2>How accurate is retrieval?</h2></div>
+    <p class="muted">Across all ${r.queries} benchmark changes, the first change memory retrieves is from the same change family ${pct(r.family.precision_at_k)} of the time, against ${pct(r.family.random_precision)} for a random pick${r3 ? `; one of the top 3 is in ${pct(r3.family.hit_at_k)} of cases` : ""}. Retrieval is deterministic and makes no model calls.</p>
+    <p class="small faint">Family precision@1 ${fmt(r.family.precision_at_k)} (${r.family.answerable_queries} changes with a same-family record in another pair). An exact same-type match exists for only ${r.type.answerable_queries} changes and is not ranked first (type precision@1 ${fmt(r.type.precision_at_k)}): changes on the same mock API share paths and field names. Source: results/agent/retrieval/.</p>`;
+}
 function viewMemory() {
   const run = S.run?.memory ? S.run : ws3Run(S.case, "memory_feedback") || B().runs.full, ch = runChange(run), mem = memStore(run.memory);
   return `<div class="page-h"><h1>Memory</h1><p>Verified API changes and tests the agent can reuse. Store ${run.condition ? `of the ${esc(run.condition.replace("_", " + "))} condition, as saved at the end of the 23-pair run (leave-one-pair-out: a pair never retrieves its own records)` : `as saved after the ${esc(ch.case_id)} run`}: ${mem?.n_changes} changes, ${mem?.n_verified_tests} verified tests.</p></div>
   <div class="grid g2" style="align-items:start">
-    <div><div class="sec-h"><h2>Retrieved for ${esc(ch.case_id)}</h2></div>${memHits(ch, mem)}</div>
+    <div><div class="sec-h"><h2>Retrieved for ${esc(ch.case_id)}</h2></div>${memHits(ch, mem)}${retrievalQuality()}</div>
     <div><div class="sec-h"><h2>Execution feedback</h2></div><p class="muted">${ch.agent.feedback_rounds ? `${ch.agent.feedback_rounds} round(s); ${ch.agent.recovered_by_feedback} test(s) recovered.` : "Not triggered: every generated test was correct about V1. Feedback only ever shows V1 behavior, never V2."}</p></div></div>
   <div class="section"><div class="sec-h"><h2>Stored changes</h2></div><div class="table-wrap"><table><thead><tr><th>Change</th><th>Type</th><th>Operation</th><th class="num">Verified tests</th></tr></thead><tbody>
     ${(mem?.changes || []).map((r) => `<tr><td class="mono">${esc(r.change_id.split("#")[0])}${ch.agent.memory_hits.some((h) => h.change_id === r.change_id) ? ' <span class="tag">· retrieved</span>' : ""}${r.source !== "benchmark-reference" ? ' <span class="tag">· added by the agent</span>' : ""}</td>

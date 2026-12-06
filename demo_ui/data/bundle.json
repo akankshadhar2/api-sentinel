@@ -119616,6 +119616,48 @@
     "source_path": "results/test_generation/",
     "merged": true
    }
+  },
+  "ws3_retrieval": {
+   "pair_k1": {
+    "queries": 23,
+    "k": 1,
+    "exclusion": "pair",
+    "queries_with_results": 23,
+    "type": {
+     "answerable_queries": 6,
+     "precision_at_k": 0.0,
+     "hit_at_k": 0.0,
+     "mrr": 0.0,
+     "random_precision": 0.0455
+    },
+    "family": {
+     "answerable_queries": 19,
+     "precision_at_k": 0.8947,
+     "hit_at_k": 0.8947,
+     "mrr": 0.8947,
+     "random_precision": 0.1675
+    }
+   },
+   "pair_k3": {
+    "queries": 23,
+    "k": 3,
+    "exclusion": "pair",
+    "queries_with_results": 23,
+    "type": {
+     "answerable_queries": 6,
+     "precision_at_k": 0.2222,
+     "hit_at_k": 0.6667,
+     "mrr": 0.25,
+     "random_precision": 0.0455
+    },
+    "family": {
+     "answerable_queries": 19,
+     "precision_at_k": 0.8421,
+     "hit_at_k": 0.9474,
+     "mrr": 0.9123,
+     "random_precision": 0.1675
+    }
+   }
   }
  },
  "meta": {
@@ -119678,6 +119720,8 @@
    "demo_ui/data/sources/ws2/testgen-reference-20261201T053646Z-81a30731/metrics.json": "9328b62bfac5dd8a511b9c9ba753edc248dd9764120d2a0ce200391e594afd41",
    "demo_ui/data/sources/ws3_ablation_comparison.csv": "fc107dc1db04220332385f123dbd315d88fa70f854f5ae6589d79af140b215e6",
    "demo_ui/data/sources/ws3_ablation_comparison.provenance.json": "12a0c08521418e4cb9808fcb30641966b5aefde1f39db99ff990b380a84a0662",
+   "results/agent/retrieval/retrieval_pair_k1.json": "dc9dd10abda12cd8b3fbf3ae165d20a08863d091921c31b7312e373e59a731be",
+   "results/agent/retrieval/retrieval_pair_k3.json": "65704e310583fadf910fe92e73b72acd70deff8216e15c59dac437066a392192",
    "results/final_annotation_free/annotation-free-eval-20261128T2000Z/runs/synthetic-e2e-analyze-v3-20261128T195708Z/accounts-code-pattern-changed/analysis_records.jsonl": "5b75a28123920f1ba8e476377bdacc3e8952b3ced48c52e864761dfd9d783d5a",
    "results/final_annotation_free/annotation-free-eval-20261128T2000Z/runs/synthetic-e2e-analyze-v3-20261128T195708Z/accounts-code-pattern-changed/results.jsonl": "f3d82fa93d1c545bdfd7cf50f26dd34fb954418330f63ed9b5f126375a37cdeb",
    "results/final_annotation_free/annotation-free-eval-20261128T2000Z/runs/synthetic-e2e-analyze-v3-20261128T195708Z/accounts-code-pattern-changed/specs/base.json": "9fd371488ee06b9f81f28584c8188839c0e802fcafc44dbc595c9a9769610001",
