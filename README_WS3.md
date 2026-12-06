@@ -152,6 +152,9 @@ the baseline, but it cannot reveal the answer. Unit tests enforce this guarantee
   repeating completed calls.
 - **Provenance.** Each run directory stores the resolved configuration, git commit, package versions, benchmark and
   prompt hashes, model name and replay status.
+- **Team demo UI.** The shared demo UI (`demo_ui/`) plays back the gpt-4.1 run of Section 3.3 for all 23 pairs. Its
+  Memory and Feedback toggles select the four conditions, and its Memory and Comparison pages show the retrieved
+  changes, feedback rounds and the ablation table.
 
 ## 3. Evaluation
 
@@ -401,6 +404,7 @@ pip install -r requirements.txt
 export PYTHONPATH=src PYTHONUTF8=1                      # PowerShell: $env:PYTHONPATH="src"; $env:PYTHONUTF8="1"
 python -m pytest -q tests/test_agent                    # Workstream 3 tests (offline)
 python -m api_sentinel.agent retrieval-eval --k 3       # Table 1
+python demo_ui/server.py                                # team demo UI (all workstreams), http://127.0.0.1:8765
 python demo/app.py users-email-removed                  # end-to-end demonstration
 python demo/ws3_dashboard/server.py --open             # interactive dashboard
 ```
