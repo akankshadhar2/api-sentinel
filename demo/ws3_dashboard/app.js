@@ -136,45 +136,62 @@
       ["Tests recovered by feedback", "recovered", (v) => (v ? v : "–"), null],
       ["Memory hit rate", "hit_rate", (v) => (v ? f3(v) : "–"), null],
     ];
+    const shown = e.id === "B" ? rows.filter(([, key]) => !["recall", "precision", "f1", "fpr", "coverage"].includes(key)) : rows;
+    const findingsHtml = findingsBlock(e);
     const table = `<div class="table-wrap"><table><thead><tr><th>Metric</th>${CONDS.map((c) => `<th class="num">${LABEL[c]}</th>`).join("")}</tr></thead><tbody>
-      ${rows.map(([name, key, fmt, best]) => {
+      ${shown.map(([name, key, fmt, best]) => {
         const vals = CONDS.map((c) => e.conditions[c][key]);
         const target = best === "max" ? Math.max(...vals) : best === "min" ? Math.min(...vals) : null;
         return `<tr><td>${name}</td>${vals.map((v) => `<td class="num">${target !== null && v === target ? `<span class="best">${fmt(v)}</span>` : fmt(v)}</td>`).join("")}</tr>`;
       }).join("")}</tbody></table></div>`;
     const memAlone = e.conditions.memory.recall;
-    $("#overview").innerHTML = `
-      <div class="grid tiles">
+    // The Evaluation page already reports this run's recall, precision, F1, false-positive rate and coverage:
+    // for it, show only what Evaluation does not and link there for the rest.
+    const onEval = e.id === "B";
+    const evalNote = onEval ? `<div class="note accent" style="margin-bottom:16px">Recall, precision, F1, false-positive rate, coverage and LLM calls of this ${esc(e.model)} run are on the <a href="#/results">Evaluation</a> page (Memory × feedback ablation). This page adds what it does not show.</div>` : "";
+    const tiles = onEval ? `
+        ${tile("Regressions detected (of 16)", b.tp, mf.tp, `${sign(mf.tp - b.tp, 0)} with memory + feedback`)}
+        ${tile("False alarms (of 7 compatible)", b.fp, mf.fp, "the cost of the gain", true)}
+        ${tile("Tests wrong about V1", pct(b.inconclusive), pct(mf.inconclusive), "inconclusive share of the final suite", true)}
+        ${tile("Changes with a memory hit", f3(b.hit_rate || 0), f3(mf.hit_rate), "similar verified change retrieved", true)}` : `
         ${tile("Regressions detected (of 16)", b.tp, mf.tp, `${sign(mf.tp - b.tp, 0)} with memory + feedback`)}
         ${tile("Recall", f3(b.recall), f3(mf.recall), sign(mf.recall - b.recall))}
         ${tile("F1", f3(b.f1), f3(mf.f1), sign(mf.f1 - b.f1))}
-        ${tile("False alarms (of 7 compatible)", b.fp, mf.fp, "the cost of the gain", true)}
-      </div>
-      <div class="grid two" style="margin-top:16px">
-        <div class="card">
-          <h2>Detection quality by configuration</h2>
-          <p class="sub">${esc(e.model)} · baseline vs. memory and feedback, alone and combined. Hover a bar for its value.</p>
-          ${legend()}${groupedBars(e)}
-        </div>
-        <div class="card">
+        ${tile("False alarms (of 7 compatible)", b.fp, mf.fp, "the cost of the gain", true)}`;
+    const detectionCard = `<div class="card">
           <h2>Seeded regressions detected</h2>
           <p class="sub">Out of 16 regressions; a detection requires a test that passes on V1 and fails on V2.</p>
           ${detectionStrip(e)}
-          <h3 style="margin-top:14px">Key findings</h3>
+          ${onEval ? "" : findingsHtml}
+        </div>`;
+    $("#overview").innerHTML = `
+      ${evalNote}
+      <div class="grid tiles">${tiles}
+      </div>
+      <div class="grid two" style="margin-top:16px">
+        ${onEval ? detectionCard : `<div class="card">
+          <h2>Detection quality by configuration</h2>
+          <p class="sub">${esc(e.model)} · baseline vs. memory and feedback, alone and combined. Hover a bar for its value.</p>
+          ${legend()}${groupedBars(e)}
+        </div>`}
+        ${onEval ? `<div class="card">${findingsHtml}</div>` : detectionCard}
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>${onEval ? "Further metrics" : "All metrics"}</h2>
+        <p class="sub">Best value per row in bold. Validity and coverage describe the final test suite of each configuration.${onEval ? " Detection metrics are on the Evaluation page." : ""}</p>
+        ${table}
+      </div>`;
+    bindTips($("#overview"));
+  }
+  function findingsBlock(e) {
+    const b = e.conditions.baseline, memAlone = e.conditions.memory.recall;
+    return `<h3 style="margin-top:14px">Key findings</h3>
           <ol class="findings">
             <li><b>Memory + feedback is best with both models:</b> F1 0.857 → 0.903 (gpt-4.1) and 0.609 → 0.786 (Qwen2.5-14B), with one false alarm.</li>
             <li><b>Feedback repairs tests without revealing V2:</b> with Qwen2.5-14B, conclusive tests rise from 38.6% to 62.8% in the feedback round.</li>
             <li><b>Memory alone</b> gives recall ${f3(memAlone)} here (baseline ${f3(b.recall)}); examples must match the output format.</li>
             <li><b>No difference is significant</b> at α = 0.05 on 23 paired changes; the evidence is directional.</li>
-          </ol>
-        </div>
-      </div>
-      <div class="card" style="margin-top:16px">
-        <h2>All metrics</h2>
-        <p class="sub">Best value per row in bold. Validity and coverage describe the final test suite of each configuration.</p>
-        ${table}
-      </div>`;
-    bindTips($("#overview"));
+          </ol>`;
   }
 
   /* ---------- per-change results ---------- */
