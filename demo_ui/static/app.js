@@ -745,16 +745,22 @@ function viewCompare() {
       <p class="muted" style="margin-top:12px;max-width:820px">Memory and feedback are designed to help when the baseline struggles, not necessarily to improve every case.</p>`;
   })() : `<p>No Workstream 3 recording for this pair.</p></div>`;
   return `<div class="page-h"><h1>Comparison</h1>${pairPart}
-  <div class="section"><div class="sec-h"><h2>Across all 23 benchmark changes</h2><p>Memory × feedback ablation · ${esc(pv.model || "")}</p></div>${ablationTable()}<p class="small faint" style="margin-top:10px">${ablationNote()}</p></div>`;
+  <div class="section"><div class="sec-h"><h2>Across all 23 benchmark changes</h2><p>Memory × feedback ablation · ${esc(pv.model || "")}</p></div>${ablationTable()}<p class="small faint" style="margin-top:10px">${ablationNote()}</p>${qwenAblation()}</div>`;
 }
-function ablationTable() {
-  const rows = B().results.ws3_ablation, conds = ["baseline", "feedback", "memory", "memory_feedback"];
+function ablationTable(rows = B().results.ws3_ablation) {
+  const conds = ["baseline", "feedback", "memory", "memory_feedback"];
   const keep = ["detection recall", "detection precision", "detection F1", "false-positive rate", "coverage", "llm_calls"];
   const pick = rows.filter((r) => keep.some((k) => String(r.metric).toLowerCase().startsWith(k.toLowerCase())));
   return `<div class="table-wrap"><table><thead><tr><th>Metric</th>${conds.map((c) => `<th class="num">${c.replace("_", " + ")}</th>`).join("")}</tr></thead><tbody>
     ${pick.map((r) => { const vals = conds.map((c) => r[c]); const best = Math.max(...vals.filter((x) => typeof x === "number"));
       return `<tr><td>${esc(String(r.metric).replace("llm_calls", "LLM calls"))}</td>${vals.map((v) => `<td class="num ${v === best && !/false|calls/i.test(r.metric) ? "best" : ""}">${typeof v === "number" ? (/calls/i.test(r.metric) ? int(v) : v.toFixed(3)) : esc(v)}</td>`).join("")}</tr>`; }).join("")}</tbody></table></div>`;
 }
+/* Same 23 changes on a second model: the earlier local Qwen2.5-14B run, bundled as ws3_ablation_qwen */
+const qwenAblation = () => { const rows = B().results.ws3_ablation_qwen, p = B().results.ws3_provenance_qwen || {};
+  if (!rows?.length) return "";
+  const get = (m, c) => rows.find((r) => r.metric === m)?.[c];
+  return `<div style="margin-top:12px">${disclosure("ws3-qwen", "Same 23 changes on a second model: Qwen2.5-14B (local, prompt v1)", `${ablationTable(rows)}
+    <p class="small faint" style="margin-top:10px">Memory + feedback is the best configuration on this model too (recall ${fmt(get("detection recall", "memory_feedback"))}, F1 ${fmt(get("detection F1", "memory_feedback"))}). Memory alone lowers recall here (${fmt(get("detection recall", "baseline"))} → ${fmt(get("detection recall", "memory"))}): the smaller model copied retrieved tests into the wrong format. Source: ${esc(p.source_path || "")} (commit ${esc(p.source_commit || "")}).</p>`, "memory + feedback best on both models")}</div>`; };
 const ablationNote = () => { const p = B().results.ws3_provenance; return `Source: ${esc(p.source_path)} (commit ${esc(p.source_commit)}, merged in ${esc(p.merged_in)}). 16 seeded regressions, 7 non-regressions. Memory is leave-one-pair-out; feedback shows the model only V1 behavior.`; };
 
 // Workstream 2 experiment (results/test_generation on main): same model and prompt, different context per condition
@@ -856,7 +862,7 @@ function viewResults() {
       ${R.llm_reliability.map((r) => `<tr><td>${esc(r.source)}</td><td class="num">${esc(r.n_calls)}</td><td class="num">${esc(r.accepted)}</td><td class="num">${esc(r.rejected)}</td></tr>`).join("")}</tbody></table></div>
       <p class="small faint">Weighted agreement: Hájek estimate over all changes using the representative sample's design weights.</p>`)}</div></div>
   ${ws2Section()}
-  <div class="section"><div class="sec-h"><h2>Memory × feedback ablation</h2><p>gpt-4.1, 23 changes</p></div>${ablationTable()}<p class="small faint" style="margin-top:10px">${ablationNote()}</p></div>
+  <div class="section"><div class="sec-h"><h2>Memory × feedback ablation</h2><p>gpt-4.1, 23 changes</p></div>${ablationTable()}<p class="small faint" style="margin-top:10px">${ablationNote()}</p>${qwenAblation()}</div>
   <div class="section"><div class="sec-h"><h2>Limitations</h2></div><ul class="muted" style="display:flex;flex-direction:column;gap:6px">
     <li>No human annotation: synthetic labels are provisional and real-API results are descriptive only.</li>
     <li>23 synthetic cases: confidence intervals are wide and no pairwise difference is significant.</li>
