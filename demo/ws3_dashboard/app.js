@@ -585,7 +585,8 @@ python demo/app.py users-email-removed       # end-to-end command-line demonstra
     const b = ev.target.closest("button"); if (!b) return;
     state.tab = b.dataset.tab;
     document.querySelectorAll("#tabs button").forEach((x) => x.setAttribute("aria-selected", x === b));
-    document.querySelectorAll("main .panel").forEach((p) => { p.hidden = p.id !== state.tab; });
+    document.querySelectorAll("main .view").forEach((p) => { p.hidden = p.id !== state.tab; });
+    $("#crumb").textContent = b.textContent;
     hideTip();
   });
   fetch("/api/status", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((st) => {
@@ -593,7 +594,7 @@ python demo/app.py users-email-removed       # end-to-end command-line demonstra
     renderAll();
     loadExplorer();
     $("#mode-badge").innerHTML = state.server
-      ? `<span class="chip detected"><span class="ico">●</span>Live server${state.server.live_available ? " · gpt-4.1 available" : ""}</span>`
+      ? `<span class="chip detected">Live server${state.server.live_available ? " · gpt-4.1 available" : ""}</span>`
       : `<span class="chip quiet" title="Start python demo/ws3_dashboard/server.py for live runs">Static view</span>`;
   });
 })();

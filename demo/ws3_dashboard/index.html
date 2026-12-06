@@ -3,46 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Workstream 3 · Retrieval Memory and Execution Feedback</title>
+<title>API Sentinel · Workstream 3</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l8 3v6c0 5-3.4 9.1-8 10.8-4.6-1.7-8-5.8-8-10.8v-6z' fill='none' stroke='%238b9bff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="viz-root">
-  <header class="top">
-    <div class="brand">
-      <div class="eyebrow">API Sentinel · Workstream 3</div>
-      <h1>Retrieval Memory and Execution Feedback</h1>
-      <p class="lede">Does retrieval memory and execution feedback improve LLM-based regression-test generation for
-        API changes? Results of the 2 × 2 ablation on 23 API changes (16 seeded regressions, 7 compatible).</p>
-    </div>
-    <div class="controls">
-      <span id="mode-badge"></span>
-      <span class="control-label" id="model-label">Model</span>
-      <div class="segmented" role="radiogroup" aria-labelledby="model-label" id="model-switch"></div>
-    </div>
-  </header>
-
-  <nav class="tabs" role="tablist" id="tabs">
-    <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
-    <button role="tab" data-tab="run" aria-selected="false">Run the agent</button>
-    <button role="tab" data-tab="changes" aria-selected="false">Per-change results</button>
-    <button role="tab" data-tab="generation" aria-selected="false">Generation and statistics</button>
-    <button role="tab" data-tab="retrieval" aria-selected="false">Retrieval</button>
-    <button role="tab" data-tab="method" aria-selected="false">Method and reproduction</button>
-  </nav>
-
-  <main>
-    <section id="overview" class="panel" role="tabpanel"></section>
-    <section id="run" class="panel" role="tabpanel" hidden></section>
-    <section id="changes" class="panel" role="tabpanel" hidden></section>
-    <section id="generation" class="panel" role="tabpanel" hidden></section>
-    <section id="retrieval" class="panel" role="tabpanel" hidden></section>
-    <section id="method" class="panel" role="tabpanel" hidden></section>
-  </main>
-
-  <footer class="foot" id="foot"></footer>
-  <div class="tooltip" id="tooltip" role="status" hidden></div>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l8 3v6c0 5-3.4 9.1-8 10.8-4.6-1.7-8-5.8-8-10.8v-6z"/></svg>
+      <span>API Sentinel</span>
+    </a>
+    <div class="nav-label">Workstream 3</div>
+    <nav class="nav" role="tablist" aria-orientation="vertical" id="tabs">
+      <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+      <button role="tab" data-tab="run" aria-selected="false">Run the agent</button>
+      <button role="tab" data-tab="changes" aria-selected="false">Per-change results</button>
+      <button role="tab" data-tab="generation" aria-selected="false">Generation and statistics</button>
+      <button role="tab" data-tab="retrieval" aria-selected="false">Retrieval</button>
+      <button role="tab" data-tab="method" aria-selected="false">Method and reproduction</button>
+    </nav>
+    <div class="sidebar-foot">Retrieval memory and execution feedback</div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs"><span class="faint">Workstream 3 /</span> <span id="crumb">Overview</span></div>
+      <div class="topbar-right">
+        <span id="mode-badge"></span>
+        <span class="faint" id="model-label">Model</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="model-label" id="model-switch"></div>
+      </div>
+    </header>
+    <main class="content">
+      <div class="page-h">
+        <h1>Retrieval Memory and Execution Feedback</h1>
+        <p>Does retrieval memory and execution feedback improve LLM-based regression-test generation for API changes?
+          Results of the 2 × 2 ablation on 23 API changes (16 seeded regressions, 7 compatible).</p>
+      </div>
+      <section id="overview" class="view" role="tabpanel"></section>
+      <section id="run" class="view" role="tabpanel" hidden></section>
+      <section id="changes" class="view" role="tabpanel" hidden></section>
+      <section id="generation" class="view" role="tabpanel" hidden></section>
+      <section id="retrieval" class="view" role="tabpanel" hidden></section>
+      <section id="method" class="view" role="tabpanel" hidden></section>
+      <footer class="foot" id="foot"></footer>
+    </main>
+  </div>
 </div>
+<div class="tooltip" id="tooltip" role="status" hidden></div>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>
