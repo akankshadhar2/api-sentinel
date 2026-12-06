@@ -1,13 +1,13 @@
-# Workstream 3 dashboard
+# Memory & feedback page
 
-An interactive dashboard for Workstream 3: the results of the retrieval-memory and execution-feedback ablation, plus
-live runs of the agent and live retrieval queries.
+The *Memory & feedback* page of the demo UI: the results of the retrieval-memory and execution-feedback ablation,
+plus live runs of the agent and live retrieval queries. It is part of the demo UI and is served by its server:
 
 ```bash
-python demo/ws3_dashboard/server.py --open      # http://127.0.0.1:8765/
+python demo_ui/server.py        # then open http://127.0.0.1:8765/#/memory-feedback
 ```
 
-| View | Content |
+| Section | Content |
 |---|---|
 | Overview | Headline gains, recall, precision and F1 per configuration, detections out of 16, key findings and all metrics |
 | Run the agent | Runs the agent on any of the 23 changes in any configuration, or all four side by side, with each tool step streamed as it happens; shows the verdict against ground truth, the memory hits, every round, the tool trace and the final tests with their V1 and V2 responses |
@@ -26,22 +26,18 @@ python demo/ws3_dashboard/server.py --open      # http://127.0.0.1:8765/
 Experiment A (Qwen2.5-14B) was recorded on an earlier benchmark revision, so its prompts differ from the current
 benchmark's; its results are shown from the run files and it is not re-executed.
 
-The server listens on 127.0.0.1 only, never sends the API key to the page and runs one agent at a time. An
-`OPENAI_API_KEY` set in the system environment takes precedence over `.env`.
-
-## Without the server
-
-`index.html` also opens as a static page (for example from the file system or any static host). It then shows the
-recorded results from `data.js`; the live views explain how to start the server.
+The server listens on 127.0.0.1 only and never sends the API key to the page. An `OPENAI_API_KEY` set in the system
+environment takes precedence over `.env`.
 
 ## Files
 
 | File | Role |
 |---|---|
-| `server.py` | Local HTTP server: the page, `/data.js` rebuilt from the run files on each request, `/api/status`, `/api/retrieve` and the streaming `/api/run` |
-| `live.py` | Agent runs and retrieval queries behind the server |
-| `build.py` | Builds the results data from `results/agent/`; `python demo/ws3_dashboard/build.py` regenerates the static `data.js` |
-| `index.html`, `app.js`, `style.css` | The page |
+| `api.py` | Backend mounted by `demo_ui/server.py`: `/mf/app.js`, `/mf/style.css`, `/mf/data.js` (rebuilt from the run files on each request), `/api/mf/status`, `/api/mf/retrieve` and the streaming `/api/mf/run` |
+| `live.py` | Agent runs and retrieval queries behind the API |
+| `build.py` | Builds the results data from `results/agent/`; `python demo/ws3_dashboard/build.py` regenerates `data.js` |
+| `app.js`, `style.css` | The page; `demo_ui/static/app.js` loads them when the page is opened and calls `MemoryFeedback.mount` |
 
 `tests/test_agent/test_ws3_dashboard.py` checks that `data.js` is current and agrees with the report, that recorded
-runs reproduce the experiment exactly, that retrieval scores decompose into their parts, and the server endpoints.
+runs reproduce the experiment exactly, that retrieval scores decompose into their parts, that the page is registered
+in the demo UI, and the demo UI server's endpoints for it.

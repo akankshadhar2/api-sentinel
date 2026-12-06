@@ -1,12 +1,14 @@
-/* Workstream 3 results dashboard. Every value shown is read from data.js, which build.py derives from the
-   committed run directories in results/agent/. Nothing is computed from model calls in the browser. */
+/* "Memory & feedback" page of the demo UI (mounted by demo_ui/static/app.js). Every value shown is read from data.js,
+   which build.py derives from the committed run directories in results/agent/. Nothing is computed from model calls
+   in the browser. */
 (function () {
   "use strict";
   const D = window.WS3_DATA;
+  const API = "/api/mf";
   const CONDS = D.conditions;
   const LABEL = { baseline: "Baseline", feedback: "Feedback", memory: "Memory", memory_feedback: "Memory + feedback" };
   const DESC = {
-    baseline: "Workstream 2's generator, unchanged",
+    baseline: "The test generator alone, unchanged",
     feedback: "One round of V1-only execution feedback",
     memory: "Verified tests of similar changes as examples",
     memory_feedback: "Both mechanisms",
@@ -22,7 +24,8 @@
   const short = (id) => id.replace(/#c\d+$/, "");
 
   /* ---------- tooltip ---------- */
-  const tip = $("#tooltip");
+  const tip = $("#mf-tooltip") || document.body.appendChild(Object.assign(document.createElement("div"), { id: "mf-tooltip", className: "mf-tooltip", hidden: true }));
+  tip.setAttribute("role", "status");
   function showTip(evt, html) {
     tip.innerHTML = html;
     tip.hidden = false;
@@ -276,9 +279,9 @@
     }
   }
   function serverNotice(what) {
-    return `<div class="card"><h2>${what} needs the dashboard server</h2>
-      <p class="sub">This page is open as a static file, so it can show the recorded results but cannot run anything. Start the server from the repository root and open the address it prints:</p>
-      <pre class="mono">python demo/ws3_dashboard/server.py --open</pre></div>`;
+    return `<div class="card"><h2>${what} needs the local server</h2>
+      <p class="sub">The page is open without its backend, so it can show the recorded results but cannot run anything. Start the server from the repository root and open the address it prints:</p>
+      <pre class="mono">python demo_ui/server.py</pre></div>`;
   }
   function changeOptions(selected) {
     const list = state.server.changes;
@@ -302,7 +305,7 @@
   }
 
   async function streamRun(change, cond, onEvent) {
-    const resp = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" },
+    const resp = await fetch(`${API}/run`, { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ change, condition: cond, mode: run.mode, confirm: run.mode === "live" }) });
     if (!resp.ok) { const j = await resp.json().catch(() => ({})); throw new Error(j.error || `HTTP ${resp.status}`); }
     const reader = resp.body.getReader(), dec = new TextDecoder();
@@ -373,7 +376,7 @@
     const liveOk = state.server.live_available;
     el.innerHTML = `
       <div class="card">
-        <h2>Run the Workstream 3 agent</h2>
+        <h2>Run the agent</h2>
         <p class="sub">Runs retrieval, test generation, execution on the V1 and V2 services and V1-only feedback for one API change.
           <b>Recorded</b> replays gpt-4.1's answers from Experiment B (offline, no API key) while every test is executed for real; with memory on, the earlier changes are replayed first so the online memory matches the experiment.
           <b>Live</b> calls gpt-4.1 through the OpenAI API with the same settings.</p>
@@ -458,7 +461,7 @@
     if (!state.server) return;
     const q = new URLSearchParams({ change: rx.change, k: rx.k, exclusion: rx.exclusion, min_score: rx.min });
     try {
-      const r = await fetch(`/api/retrieve?${q}`);
+      const r = await fetch(`${API}/retrieve?${q}`);
       rx.data = r.ok ? await r.json() : null;
     } catch (_err) { rx.data = null; }
     renderExplorer();
@@ -533,10 +536,10 @@
     $("#method").innerHTML = `
       <div class="card">
         <h2>How the agent works</h2>
-        <p class="sub">A fixed, auditable sequence of tool calls per API change. Workstream 1 and 2 components are used unchanged.</p>
+        <p class="sub">A fixed, auditable sequence of tool calls per API change. The change-analysis and test-generation components are used unchanged.</p>
         <div class="pipeline">
           <div class="step accent"><b>1 · Retrieve</b>verified tests of similar changes from other APIs</div><span class="arrow">→</span>
-          <div class="step"><b>2 · Generate</b>Workstream 2's generator and validator</div><span class="arrow">→</span>
+          <div class="step"><b>2 · Generate</b>the existing generator and validator</div><span class="arrow">→</span>
           <div class="step"><b>3 · Execute</b>every test on V1 and V2</div><span class="arrow">→</span>
           <div class="step accent"><b>4 · Feedback</b>observed V1 responses only, one repair round</div><span class="arrow">→</span>
           <div class="step"><b>5 · Store</b>verified tests back into memory</div>
@@ -561,40 +564,51 @@
         <h2>Reproduction</h2>
         <p class="sub">Every number on this page is read from the run directories above. Both experiments replay offline from their recorded responses, without a model or API key.</p>
         <pre class="mono">python demo/ws3_dashboard/build.py          # regenerate this page's data from results/agent/
-python -m pytest -q tests/test_agent         # Workstream 3 tests (offline)
+python -m pytest -q tests/test_agent         # agent tests (offline)
 python demo/app.py users-email-removed       # end-to-end command-line demonstration</pre>
-        <p class="small">Full report: <a href="../../README_WS3.md">README_WS3.md</a> · Technical documentation: <a href="../../docs/AGENT_MEMORY.md">docs/AGENT_MEMORY.md</a></p>
+        <p class="small">Full report: <code>README_WS3.md</code> · Technical documentation: <code>docs/AGENT_MEMORY.md</code></p>
       </div>`;
   }
 
-  /* ---------- shell ---------- */
+  /* ---------- mount into the demo UI ---------- */
+  const TABS = [["overview", "Overview"], ["run", "Run the agent"], ["changes", "Per-change results"],
+    ["generation", "Generation and statistics"], ["retrieval", "Retrieval"], ["method", "Method and reproduction"]];
   function renderAll() {
     renderOverview(); renderRun(); renderChanges(); renderGeneration(); renderRetrieval(); renderMethod();
     const e = exp();
-    $("#foot").innerHTML = `Showing ${esc(e.model)} (${esc(e.model_id)}), run <code>${esc(e.run)}</code>. Data generated by <code>demo/ws3_dashboard/build.py</code> from committed Workstream 3 results.`;
+    $("#foot").innerHTML = `Showing ${esc(e.model)} (${esc(e.model_id)}), run <code>${esc(e.run)}</code>. Data generated by <code>demo/ws3_dashboard/build.py</code> from the committed results.`;
   }
-  const sw = $("#model-switch");
-  sw.innerHTML = D.experiments.map((e) => `<button role="radio" data-e="${e.id}" aria-checked="${e.id === state.exp}">${esc(e.model)}</button>`).join("");
-  sw.addEventListener("click", (ev) => {
-    const b = ev.target.closest("button"); if (!b) return;
-    state.exp = b.dataset.e;
-    sw.querySelectorAll("button").forEach((x) => x.setAttribute("aria-checked", x.dataset.e === state.exp));
+  function mount(root) {
+    root.innerHTML = `
+      <div class="page-h"><h1>Memory &amp; feedback</h1>
+        <p>Does retrieval memory and execution feedback improve LLM-based regression-test generation for API changes? Results of the 2 × 2 ablation on 23 API changes (16 seeded regressions, 7 compatible).</p></div>
+      <div class="mf-bar">
+        <div class="tabs" role="tablist" id="tabs">${TABS.map(([k, n]) => `<button class="tab${state.tab === k ? " on" : ""}" role="tab" data-tab="${k}" aria-selected="${state.tab === k}">${n}</button>`).join("")}</div>
+        <div class="mf-model"><span class="faint small" id="model-label">Model</span><div class="segmented" role="radiogroup" aria-labelledby="model-label" id="model-switch">
+          ${D.experiments.map((e) => `<button role="radio" data-e="${e.id}" aria-checked="${e.id === state.exp}">${esc(e.model)}</button>`).join("")}</div></div>
+      </div>
+      ${TABS.map(([k]) => `<section id="${k}" class="mf-view" role="tabpanel"${state.tab === k ? "" : " hidden"}></section>`).join("")}
+      <footer class="mf-foot" id="foot"></footer>`;
+    const sw = $("#model-switch");
+    sw.addEventListener("click", (ev) => {
+      const b = ev.target.closest("button"); if (!b) return;
+      state.exp = b.dataset.e;
+      sw.querySelectorAll("button").forEach((x) => x.setAttribute("aria-checked", x.dataset.e === state.exp));
+      renderAll();
+    });
+    $("#tabs").addEventListener("click", (ev) => {
+      const b = ev.target.closest("button"); if (!b) return;
+      state.tab = b.dataset.tab;
+      root.querySelectorAll("#tabs button").forEach((x) => { const on = x === b; x.setAttribute("aria-selected", on); x.classList.toggle("on", on); });
+      root.querySelectorAll(".mf-view").forEach((p) => { p.hidden = p.id !== state.tab; });
+      hideTip();
+    });
     renderAll();
-  });
-  $("#tabs").addEventListener("click", (ev) => {
-    const b = ev.target.closest("button"); if (!b) return;
-    state.tab = b.dataset.tab;
-    document.querySelectorAll("#tabs button").forEach((x) => x.setAttribute("aria-selected", x === b));
-    document.querySelectorAll("main .view").forEach((p) => { p.hidden = p.id !== state.tab; });
-    $("#crumb").textContent = b.textContent;
-    hideTip();
-  });
-  fetch("/api/status", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((st) => {
-    state.server = st && st.server ? st : null;
-    renderAll();
-    loadExplorer();
-    $("#mode-badge").innerHTML = state.server
-      ? `<span class="chip detected">Live server${state.server.live_available ? " · gpt-4.1 available" : ""}</span>`
-      : `<span class="chip quiet" title="Start python demo/ws3_dashboard/server.py for live runs">Static view</span>`;
-  });
+    const ready = statusLoaded ? Promise.resolve() : fetch(`${API}/status`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      .then((st) => { state.server = st && st.server ? st : null; statusLoaded = true; });
+    ready.then(() => { if (!root.isConnected) return; renderRun(); renderRetrieval(); loadExplorer(); });
+  }
+  let statusLoaded = false;
+  window.MemoryFeedback = { mount };
 })();

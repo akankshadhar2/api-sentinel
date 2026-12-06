@@ -1,4 +1,4 @@
-"""The Workstream 3 results dashboard: its data file is current and agrees with the reported results (offline)."""
+"""The demo UI's Memory & feedback page: its data file is current and agrees with the reported results (offline)."""
 
 import importlib.util
 import json
@@ -44,10 +44,12 @@ def test_dashboard_figures_agree_with_the_report():
     assert pair_k1["family_precision_at_k"] == 0.895
 
 
-def test_page_files_reference_each_other():
-    html = (DASH / "index.html").read_text(encoding="utf-8")
-    for asset in ("style.css", "data.js", "app.js"):
-        assert asset in html and (DASH / asset).is_file()
+def test_page_is_part_of_the_demo_ui():
+    ui = (REPO_ROOT / "demo_ui" / "static" / "app.js").read_text(encoding="utf-8")
+    assert 'path: "memory-feedback"' in ui
+    for asset in ("/mf/style.css", "/mf/data.js", "/mf/app.js"):
+        assert asset in ui and (DASH / asset.rsplit("/", 1)[1]).is_file()
+    assert "window.MemoryFeedback = { mount }" in (DASH / "app.js").read_text(encoding="utf-8")
 
 
 # ------------------------------------------------------------------ live server (offline: recorded gpt-4.1 answers)
@@ -85,35 +87,44 @@ def test_live_retrieval_explains_every_score():
         assert not h["id"].startswith("articles-page-size-default")    # never the query's own pair
 
 
-def test_server_endpoints(monkeypatch):
+def test_demo_ui_server_endpoints(monkeypatch):
+    import importlib.util
     import threading
+    import urllib.error
     import urllib.request
     from http.server import ThreadingHTTPServer
 
-    load_live()
-    import server
-    monkeypatch.setattr(server.live, "live_available", lambda: False)
+    spec = importlib.util.spec_from_file_location("demo_ui_server", REPO_ROOT / "demo_ui" / "server.py")
+    server = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(server)
+    monkeypatch.setattr(server.mf_api().live, "live_available", lambda: False)
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{httpd.server_address[1]}"
     try:
-        status = json.load(urllib.request.urlopen(f"{base}/api/status"))
+        status = json.load(urllib.request.urlopen(f"{base}/api/mf/status"))
         assert status["server"] and len(status["changes"]) == 23 and status["live_available"] is False
-        assert "WS3_DATA" in urllib.request.urlopen(f"{base}/data.js").read().decode("utf-8")
-        hits = json.load(urllib.request.urlopen(f"{base}/api/retrieve?change=users-email-removed%23c1&k=2"))
+        assert "WS3_DATA" in urllib.request.urlopen(f"{base}/mf/data.js").read().decode("utf-8")
+        assert "MemoryFeedback" in urllib.request.urlopen(f"{base}/mf/app.js").read().decode("utf-8")
+        hits = json.load(urllib.request.urlopen(f"{base}/api/mf/retrieve?change=users-email-removed%23c1&k=2"))
         assert len(hits["hits"]) <= 2
-        req = urllib.request.Request(f"{base}/api/run", method="POST", headers={"Content-Type": "application/json"},
+        req = urllib.request.Request(f"{base}/api/mf/run", method="POST", headers={"Content-Type": "application/json"},
                                      data=json.dumps({"change": "users-email-removed#c1", "condition": "baseline",
                                                       "mode": "recorded"}).encode())
         lines = [json.loads(x) for x in urllib.request.urlopen(req).read().decode("utf-8").splitlines() if x]
         assert lines[-1]["type"] == "result" and lines[-1]["result"]["detected"] is True
-        live_req = urllib.request.Request(f"{base}/api/run", method="POST", data=b'{"mode": "live"}',
+        live_req = urllib.request.Request(f"{base}/api/mf/run", method="POST", data=b'{"mode": "live"}',
                                           headers={"Content-Type": "application/json"})
         try:
             urllib.request.urlopen(live_req)
             raise AssertionError("an unconfirmed live run must be refused")
         except urllib.error.HTTPError as exc:
             assert exc.code == 400
+        try:
+            urllib.request.urlopen(f"{base}/mf/server.py")
+            raise AssertionError("only the page's own assets are served")
+        except urllib.error.HTTPError as exc:
+            assert exc.code == 404
     finally:
         httpd.shutdown()
         httpd.server_close()

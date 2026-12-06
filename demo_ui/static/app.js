@@ -23,6 +23,7 @@ const P = {
   db: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/>',
   split: '<rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/>',
   chart: '<path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/>',
+  loop: '<path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
 };
 const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ""}</svg>`;
@@ -291,6 +292,34 @@ function toast(msg, err = false) {
   clearTimeout(t._h); t._h = setTimeout(() => (t.hidden = true), err ? 8000 : 4000);
 }
 
+// ------------------------------------------------------------------------------------------------ memory & feedback
+// The page itself lives in demo/ws3_dashboard (app.js, style.css, data.js), served by server.py under /mf/.
+let mfLoad = null;
+function loadMemoryFeedback() {
+  const add = (tag, attrs) => new Promise((ok, fail) => {
+    const el = Object.assign(document.createElement(tag), attrs);
+    el.onload = ok; el.onerror = () => fail(new Error(`could not load ${attrs.src || attrs.href}`));
+    document.head.appendChild(el);
+  });
+  mfLoad = mfLoad || add("link", { rel: "stylesheet", href: "/mf/style.css" })
+    .then(() => add("script", { src: "/mf/data.js" })).then(() => add("script", { src: "/mf/app.js" }))
+    .catch((e) => { mfLoad = null; throw e; });
+  return mfLoad;
+}
+function viewMemoryFeedback() {
+  return `<div class="mf" id="mf-root"><div class="loading-screen"><div class="spinner"></div><p>Loading memory and feedback results…</p></div></div>`;
+}
+function mountMemoryFeedback(view) {
+  loadMemoryFeedback().then(() => {
+    const root = view.querySelector("#mf-root");
+    if (root && window.MemoryFeedback) window.MemoryFeedback.mount(root);
+  }).catch((e) => {
+    const root = view.querySelector("#mf-root");
+    if (root) root.innerHTML = `<div class="empty-state"><p style="color:var(--text)">Could not load this page.</p><p>${esc(e.message)}</p>
+      <p style="margin-top:10px">It needs the local server: <span class="mono">python demo_ui/server.py</span></p></div>`;
+  });
+}
+
 // ------------------------------------------------------------------------------------------------ chrome
 const ROUTES = [
   { path: "", name: "Run", ico: "run", render: viewRun },
@@ -299,6 +328,7 @@ const ROUTES = [
   { path: "memory", name: "Memory", ico: "db", render: viewMemory },
   { path: "compare", name: "Comparison", ico: "split", render: viewCompare },
   { path: "results", name: "Evaluation", ico: "chart", render: viewResults },
+  { path: "memory-feedback", name: "Memory & feedback", ico: "loop", render: viewMemoryFeedback, mount: mountMemoryFeedback },
   { path: "settings", name: "Settings", ico: "gear", render: viewSettings },
 ];
 const route = () => ROUTES.find((r) => r.path === location.hash.replace(/^#\/?/, "").split("?")[0]) || ROUTES[0];
@@ -327,6 +357,7 @@ function render() {
   $("#crumb").textContent = r.name;
   renderNav();
   $("#view").innerHTML = r.render();
+  if (r.mount) r.mount($("#view"));
   updateChrome();
 }
 function refresh() {

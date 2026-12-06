@@ -14,6 +14,9 @@ Serves the static UI and three endpoints:
                        replay/agent: re-executes the final tests of Workstream 3.s gpt-4.1 run (one condition), offline
                        live:       runs the Workstream 3 agent with gpt-4.1 (paid); refused unless confirm_paid is true
 
+The "Memory & feedback" page is served from demo/ws3_dashboard (see its api.py): /mf/* for its assets and data,
+/api/mf/* for its status, retrieval queries and streamed agent runs.
+
 Backend execution needs a checkout of main (it contains Workstream 3: `demo/app.py`, `src/api_sentinel/agent`):
     SENTINEL_CHECKOUT   path to that checkout (default: this repository)
     SENTINEL_PYTHON     interpreter with its requirements installed (default: this interpreter)
@@ -45,6 +48,19 @@ UI = B.UI
 STATIC = UI / "static"
 RUNS = UI / "runs"  # git-ignored; one fresh directory per backend run
 _lock = threading.Lock()
+_mf = None
+
+
+def mf_api():
+    """The Memory & feedback page backend (demo/ws3_dashboard/api.py), imported on first use."""
+    global _mf
+    if _mf is None:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("mf_api", B.ROOT / "demo" / "ws3_dashboard" / "api.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _mf = mod
+    return _mf
 
 
 def checkout() -> Path:
@@ -219,7 +235,63 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _bytes(self, body: bytes, ctype: str, code=HTTPStatus.OK):
+        self.send_response(code)
+        self.send_header("Content-Type", f"{ctype}; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _mf_get(self):
+        path, _, query = self.path.partition("?")
+        try:
+            mf = mf_api()
+            if path.startswith("/mf/"):
+                return self._bytes(*mf.asset(path[len("/mf/"):]))
+            if path == "/api/mf/status":
+                return self._json(mf.status())
+            if path == "/api/mf/retrieve":
+                return self._json(mf.retrieve(query))
+        except KeyError as e:
+            return self._json({"error": f"not found: {e}"}, HTTPStatus.NOT_FOUND)
+        except ValueError as e:
+            return self._json({"error": str(e)}, HTTPStatus.BAD_REQUEST)
+        except Exception as e:  # report backend failures to the UI instead of dropping the connection
+            return self._json({"error": f"{type(e).__name__}: {e}"}, HTTPStatus.INTERNAL_SERVER_ERROR)
+        return self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
+
+    def _mf_run(self):
+        try:
+            body = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 10_000)) or b"{}")
+            mf = mf_api()
+            mf.check_run(body)
+        except (ValueError, json.JSONDecodeError) as e:
+            return self._json({"error": str(e) or "invalid JSON"}, HTTPStatus.BAD_REQUEST)
+        except Exception as e:
+            return self._json({"error": f"{type(e).__name__}: {e}"}, HTTPStatus.INTERNAL_SERVER_ERROR)
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        gone = {"flag": False}
+
+        def emit(event: dict) -> None:
+            if gone["flag"]:
+                raise mf.live.Cancelled()
+            try:
+                self.wfile.write((json.dumps(event) + "\n").encode("utf-8"))
+                self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                gone["flag"] = True
+                raise mf.live.Cancelled() from None
+
+        mf.run(body, emit, cancelled=lambda: gone["flag"])
+
     def do_GET(self):
+        if self.path.startswith(("/mf/", "/api/mf/")):
+            return self._mf_get()
         if self.path == "/api/status":
             return self._json(status())
         if self.path == "/api/bundle":
@@ -233,6 +305,8 @@ class Handler(SimpleHTTPRequestHandler):
         return super().do_GET()
 
     def do_POST(self):
+        if self.path == "/api/mf/run":
+            return self._mf_run()
         if self.path != "/api/run":
             return self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
         try:
