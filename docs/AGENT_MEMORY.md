@@ -191,6 +191,12 @@ version control.
 
 ### 6.2 Demonstration
 
+**Interactive dashboard.** `python demo/ws3_dashboard/server.py --open` serves the results of both experiments, runs
+the agent on any benchmark change in any configuration with each step streamed to the page (recorded gpt-4.1 answers
+offline, or live gpt-4.1 with an API key), and queries the retrieval memory live. See `demo/ws3_dashboard/README.md`.
+
+**Command line.**
+
 ```bash
 python demo/app.py --list                  # sample inputs and all benchmark pairs
 python demo/app.py users-email-removed     # offline: replays the recorded gpt-4.1 run
@@ -202,7 +208,7 @@ truth. By default it replays recorded gpt-4.1 responses (`results/agent/cassette
 sample pairs with the default settings, so no API key is required. For `users-email-removed` the expected result is
 two `CONFIRMED_REGRESSION` tests asserting that `/email` is present (they hold on V1 and fail on V2), a `COMPATIBLE`
 negative test, and the assessment *correct*. The sample `users-nickname-added` reproduces the known false-alarm
-pattern discussed in `README_WS3.md`, Section 6.4. Pairs or settings without a recording fall back to an offline
+pattern discussed in `README_WS3.md`, Section 4.4. Pairs or settings without a recording fall back to an offline
 placeholder model that exercises the workflow without producing meaningful tests.
 
 Each run writes `report.md`, `trace.json`, `changes.jsonl` and `memory.sqlite` to
