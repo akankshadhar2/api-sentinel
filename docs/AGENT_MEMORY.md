@@ -191,6 +191,12 @@ version control.
 
 ### 6.2 Demonstration
 
+**Interactive dashboard.** `python demo/ws3_dashboard/server.py --open` serves the results of both experiments, runs
+the agent on any benchmark change in any configuration with each step streamed to the page (recorded gpt-4.1 answers
+offline, or live gpt-4.1 with an API key), and queries the retrieval memory live. See `demo/ws3_dashboard/README.md`.
+
+**Command line.**
+
 ```bash
 python demo/app.py --list                  # sample inputs and all benchmark pairs
 python demo/app.py users-email-removed     # offline: replays the recorded gpt-4.1 run
