@@ -1,0 +1,35 @@
+{
+  "no_memory": {
+    "n": 23,
+    "accuracy": 0.6957,
+    "macro_f1": 0.729,
+    "coverage": 1.0,
+    "confusion": {
+      "BREAKING->BREAKING": 6,
+      "BREAKING->POTENTIALLY_BREAKING": 6,
+      "NON_BREAKING->NON_BREAKING": 4,
+      "NON_BREAKING->POTENTIALLY_BREAKING": 1,
+      "POTENTIALLY_BREAKING->POTENTIALLY_BREAKING": 6
+    }
+  },
+  "memory": {
+    "n": 23,
+    "accuracy": 0.6957,
+    "macro_f1": 0.7407,
+    "coverage": 0.9565,
+    "confusion": {
+      "BREAKING->BREAKING": 6,
+      "BREAKING->None": 1,
+      "BREAKING->POTENTIALLY_BREAKING": 5,
+      "NON_BREAKING->NON_BREAKING": 4,
+      "NON_BREAKING->POTENTIALLY_BREAKING": 1,
+      "POTENTIALLY_BREAKING->POTENTIALLY_BREAKING": 6
+    }
+  },
+  "mcnemar": {
+    "memory_right_baseline_wrong": 1,
+    "memory_wrong_baseline_right": 1,
+    "p": 1.0
+  },
+  "labels": "benchmark provisional labels (not reviewed gold)"
+}

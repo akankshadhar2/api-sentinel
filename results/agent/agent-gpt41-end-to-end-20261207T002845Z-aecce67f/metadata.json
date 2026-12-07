@@ -1,0 +1,89 @@
+{
+  "run_id": "agent-gpt41-end-to-end-20261207T002845Z-aecce67f",
+  "agent_version": "agent-0.1",
+  "started_at": "2026-12-07T00:28:45.923Z",
+  "finished_at": "2026-12-07T00:33:37.524Z",
+  "config_sha256": "aecce67fb0efb522c215a47bc51112da431b3de45ed2f565e4be014c0641567f",
+  "git": {
+    "commit": "894be2307adf490570bd1f3fae5a0a1cfed6c560",
+    "branch": "ws3/impact-and-end-to-end",
+    "dirty": true,
+    "dirty_files": [
+      "experiments/configs/agent/gpt41_end_to_end.yaml"
+    ],
+    "available": true
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "api-sentinel": "0.1.0",
+      "anthropic": "2.10.0",
+      "openai": "3.58.0",
+      "pyyaml": "6.0.3"
+    }
+  },
+  "benchmark": {
+    "path": "benchmark/v0.1",
+    "sha256": "ab143d9ca27bfd51679a0ee134e158640fca76a2a1ae3e1853d1452cf51bd5ad",
+    "n_cases": 23,
+    "n_tasks": 27
+  },
+  "prompt": {
+    "template": "test_generation/v2",
+    "sha256": "9bac3f777e0a703280dc3698dbaf21e10d7d810f00192e83f54b10865fab88ff"
+  },
+  "model": {
+    "provider": "openai",
+    "name": "gpt-4.1-2025-04-14",
+    "temperature": 0,
+    "max_tokens": 8192
+  },
+  "impacts": {
+    "source": "handoff",
+    "root": "results/final_annotation_free/annotation-free-eval-20261128T2000Z/runs/synthetic-e2e-analyze-v3-20261128T195708Z",
+    "used": true
+  },
+  "llm": {
+    "replayed": false,
+    "recorded_to": "results/agent/cassettes/gpt41_end_to_end.jsonl",
+    "replay_misses": null
+  },
+  "conditions": {
+    "baseline": {
+      "condition": {
+        "name": "baseline",
+        "memory": false,
+        "feedback": false
+      },
+      "memory": null
+    },
+    "memory_feedback": {
+      "condition": {
+        "name": "memory_feedback",
+        "memory": true,
+        "feedback": true
+      },
+      "memory": {
+        "seed": {
+          "changes": 23,
+          "tests_stored": 30,
+          "tests_skipped": 1
+        },
+        "final": {
+          "schema_version": "memory-0.1",
+          "changes": {
+            "agent-run": 27,
+            "benchmark-reference": 23
+          },
+          "tests": {
+            "BEHAVIOR_CHANGED": 3,
+            "COMPATIBLE": 70,
+            "CONFIRMED_REGRESSION": 50
+          },
+          "verified_tests": 123
+        }
+      }
+    }
+  }
+}

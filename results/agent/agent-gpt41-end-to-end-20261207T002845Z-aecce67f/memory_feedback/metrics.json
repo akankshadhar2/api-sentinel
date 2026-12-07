@@ -1,0 +1,74 @@
+{
+  "n_changes": 23,
+  "n_seeded_regressions": 16,
+  "validity": {
+    "tests_generated": 96,
+    "first_attempt_valid_rate": 0.8952,
+    "valid_rate": 0.9688,
+    "execution_error_rate": 0.0,
+    "inconclusive_rate": 0.0,
+    "conclusive_rate": 0.9688
+  },
+  "outcomes": {
+    "INVALID_TEST": 3,
+    "EXECUTION_ERROR": 0,
+    "INCONCLUSIVE": 0,
+    "COMPATIBLE": 57,
+    "BEHAVIOR_CHANGED": 2,
+    "CONFIRMED_REGRESSION": 34
+  },
+  "coverage": {
+    "change_coverage": 0.9565,
+    "compatibility_test_coverage": 0.9565,
+    "mean_categories_per_change": 3.435,
+    "category_counts": {
+      "boundary": 16,
+      "compatibility": 30,
+      "edge_case": 3,
+      "negative": 20,
+      "positive": 27
+    }
+  },
+  "regression_detection": {
+    "tp": 14,
+    "fp": 0,
+    "fn": 2,
+    "tn": 7,
+    "recall": 0.875,
+    "precision": 1.0,
+    "f1": 0.9333,
+    "false_positive_rate": 0.0,
+    "false_positive_tests": 0,
+    "missed_regressions": [
+      "products-category-param-removed",
+      "tickets-status-enum-added"
+    ],
+    "false_alarms": []
+  },
+  "prediction": {
+    "v2_outcome_accuracy": 0.8495,
+    "n": 93
+  },
+  "cost": {
+    "llm_calls": 48,
+    "generation_errors": 0,
+    "input_tokens": 176806,
+    "output_tokens": 39272,
+    "generation_latency_ms_p50": 4048.1,
+    "generation_latency_ms_p95": 12561.3,
+    "execution_ms_total": 1351.5
+  },
+  "agent": {
+    "tasks": 27,
+    "feedback_triggered_rate": 0.3704,
+    "tests_recovered_by_feedback": 3,
+    "mean_rounds": 1.3704,
+    "memory_hit_rate": 0.7778,
+    "mean_memory_hits": 2.1111,
+    "mean_top_similarity": 0.5107,
+    "same_type_top_hit_rate": 0.0476,
+    "mean_context_chars": 3231.0,
+    "verified_tests_stored": 93
+  },
+  "unit": "pair"
+}
