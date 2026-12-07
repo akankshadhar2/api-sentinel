@@ -25,9 +25,12 @@ feedback raised regression recall from 0.438 to 0.688 and F1 from 0.609 to 0.786
 to 0.312; failure analysis attributes this to a mismatch between the format of the retrieved examples and the format
 the model must produce. With gpt-4.1, the team's reference model, the combination raised recall from 0.750 to 0.875
 and F1 from 0.857 to 0.903, and memory alone no longer degraded generation. In both settings the gains came with one
-false alarm, and with 23 paired cases no difference is statistically significant. The retriever itself reaches a
-family-level precision@1 of 0.895, against 0.168 for random retrieval. Every model response is recorded, and both
-experiments replay offline to identical metrics.
+false alarm, and with 23 paired cases no difference is statistically significant. In the full pipeline, where
+Workstream 1's detected changes and impact assessments are handed to the generator, memory with feedback raised recall
+from 0.750 to 0.875 and removed the baseline's only false alarm (F1 0.828 to 0.933); retrieved precedents did not
+change the accuracy of Workstream 1's impact classification (0.696 in both conditions). The retriever itself reaches a
+family-level precision@1 of 0.895, against 0.168 for random retrieval. Every model response is recorded, and every
+experiment replays offline to identical metrics.
 
 ## Results at a glance
 
@@ -39,6 +42,8 @@ Detection of the 16 seeded regressions; 7 changes are compatible and serve as fa
 | Qwen2.5-14B | Memory + feedback | **11 / 16** | **0.688** | 0.917 | **0.786** | 1 / 7 |
 | gpt-4.1 | Baseline (Workstream 2) | 12 / 16 | 0.750 | 1.000 | 0.857 | 0 / 7 |
 | gpt-4.1 | Memory + feedback | **14 / 16** | **0.875** | 0.933 | **0.903** | 1 / 7 |
+| gpt-4.1, full pipeline | Baseline (Workstream 1 hand-off → Workstream 2) | 12 / 16 | 0.750 | 0.923 | 0.828 | 1 / 7 |
+| gpt-4.1, full pipeline | Memory + feedback | **14 / 16** | **0.875** | **1.000** | **0.933** | **0 / 7** |
 
 ## Contents
 
@@ -236,6 +241,18 @@ comparisons between them are descriptive.
 Experiment B uses exactly the settings of Workstream 2's gpt-4.1 "spec" condition, so that its baseline is directly
 comparable with Workstream 2's own result.
 
+**Integration experiments.** Two further gpt-4.1 experiments connect memory to Workstream 1. Both read Workstream 1's
+committed outputs and run its and Workstream 2's code and prompts unchanged.
+
+| | Experiment C: impact memory | Experiment D: full pipeline |
+|---|---|---|
+| Question | Do retrieved precedents improve Workstream 1's impact classification? | Do memory and feedback still help when generation starts from Workstream 1's real output? |
+| Input | The 23 benchmark changes | Workstream 1's `analyze` hand-off (final annotation-free evaluation run): 27 detected changes on the 23 pairs, each with its gpt-4.1 `impact_reasoning/v3` assessment |
+| Conditions | `impact_reasoning/v3` without and with k = 3 reviewed precedents (leave-one-pair-out) | `baseline` and `memory_feedback` |
+| Prompt | `impact_reasoning/v3` | `test_generation/v2` with the impact assessment included |
+| Labels | The benchmark's provisional impact labels | `seeded_regression`, evaluated per spec pair |
+| Configuration | `experiments/configs/agent/gpt41_impact_memory.yaml` | `experiments/configs/agent/gpt41_end_to_end.yaml` |
+
 **Metrics.** Workstream 2's definitions are computed by its own code: detection recall, precision, F1 and false-positive
 rate against `seeded_regression`; first-answer validity, the share of valid tests in the model's first answer; and the
 validity, inconclusive rate and coverage of the final suite. Because a feedback condition's final suite keeps
@@ -379,6 +396,56 @@ baseline, memory with feedback additionally detects `articles-page-size-default`
 `articles-page-size-default` and `orders-id-uuid`. Both memory conditions report one false alarm, on
 `search-limit-relaxed`.
 
+### 5.6 Integration with Workstream 1
+
+**Table 6.** Experiment C: Workstream 1's impact classification (`impact_reasoning/v3`, gpt-4.1) without and with
+retrieved precedents, against the benchmark's provisional labels (23 changes).
+
+| metric | no memory | memory |
+|---|:---:|:---:|
+| accuracy | 0.696 | 0.696 |
+| macro-F1 | 0.729 | 0.741 |
+| valid outputs | 23 / 23 | 22 / 23 |
+| BREAKING predicted as POTENTIALLY_BREAKING | 6 | 5 |
+| NON_BREAKING predicted as POTENTIALLY_BREAKING | 1 | 1 |
+
+Precedents changed three predictions. `profiles-bio-maxlength` moved from POTENTIALLY_BREAKING to the correct
+BREAKING, `cart-quantity-string` moved from the correct BREAKING to POTENTIALLY_BREAKING, and on
+`accounts-code-pattern-changed` the answer labelled the change BREAKING without the failing behavior the prompt requires
+for that label, so Workstream 1's validator rejected it. The paired exact McNemar test gives one change gained and one
+lost (p = 1.0). Memory therefore does not improve impact classification; the dominant error in both conditions is the
+cautious POTENTIALLY_BREAKING for a seeded regression, which precedents do not correct.
+
+**Table 7.** Experiment D: the full pipeline (Workstream 1 hand-off → Workstream 2 generation with the impact
+assessment → execution), gpt-4.1, prompt v2, evaluated per spec pair.
+
+| metric | baseline | memory_feedback |
+|---|:---:|:---:|
+| regressions found | 12 / 16 | **14 / 16** |
+| detection recall | 0.750 | **0.875** |
+| detection precision | 0.923 | **1.000** |
+| detection F1 | 0.828 | **0.933** |
+| false alarms | 1 / 7 | **0 / 7** |
+| first-answer validity | 0.880 | 0.895 |
+| inconclusive (wrong about V1) | 0.125 | **0.000** |
+| conclusive tests / generated | 0.851 | 0.969 |
+| compatibility-test coverage | 0.870 | 0.957 |
+| tests recovered by feedback | – | 3 |
+| memory hit rate | – | 0.778 |
+| LLM calls | 35 | 48 |
+
+Memory with feedback recovered the same two regressions as in Experiment B, `articles-page-size-default` and
+`orders-id-uuid`, and removed the baseline's false alarm on `users-nickname-added`. The two regressions missed in every
+other experiment, `products-category-param-removed` and `tickets-status-enum-added`, were missed here as well. Every
+test that remained was conclusive about V1. The McNemar test on detection gives three pairs gained and none lost
+(p = 0.25).
+
+The baseline of Experiment D is lower than Workstream 2's own gpt-4.1 `spec_impact` run on the benchmark changes
+(14 / 16, no false alarm). The two runs differ in their input: Experiment D starts from the 27 changes Workstream 1
+actually detected, not from the 23 seeded changes, and a single run at temperature 0 is not fully deterministic. The
+comparison is therefore descriptive. Within Experiment D, memory with feedback matches the project's best
+test-backed detection result (14 / 16, no false alarm, F1 0.933).
+
 ## 6. Discussion
 
 ### 6.1 Execution feedback
@@ -433,8 +500,9 @@ on V2. In Experiment B it occurred, only with memory, on `search-limit-relaxed`:
 rejects and V2 accepts, and asserts the V1 rejection as part of the contract. Both errors share a pattern: the test
 treats behavior specific to V1 as part of the contract. Because such a test is correct about V1, feedback restricted
 to V1 cannot detect it by design. A judge rule that prevents an added optional field or a relaxed constraint from
-violating the contract would remove both false alarms, as might supplying Workstream 1's impact label to the generator
-(`generation.include_impact`).
+violating the contract would remove both false alarms. Supplying Workstream 1's impact assessment to the generator
+(`generation.include_impact`) is not sufficient on its own: the baseline of Experiment D, which includes it, still
+reported the `users-nickname-added` false alarm, whereas memory with feedback in the same setting reported none.
 
 ### 6.5 Remaining failures
 
@@ -453,8 +521,11 @@ and every coverage and validity measure of the final suite; with the stronger mo
 always valid, it mainly removes inconclusive tests. Retrieval memory helps when its examples match the format the
 model must produce and is most effective in combination with feedback. Memory with feedback is the best configuration
 in both experiments, raising F1 from 0.609 to 0.786 with Qwen2.5-14B and from 0.857 to 0.903 with gpt-4.1,
-with one false alarm in each case. With 23 paired cases none of these differences is statistically significant;
-the results indicate a consistent direction rather than establish an effect.
+with one false alarm in each case. The gain carries over to the full pipeline, where generation starts from
+Workstream 1's real output: memory with feedback raised F1 from 0.828 to 0.933 and removed the only false alarm. Memory
+does not help the impact classification itself (Experiment C); its value lies in the tests. With 23 paired cases none
+of these differences is statistically significant; the results indicate a consistent direction rather than establish
+an effect.
 
 ## 7. Threats to validity
 
@@ -469,7 +540,11 @@ the results indicate a consistent direction rather than establish an effect.
 - **Unrecorded failures.** Two calls in Experiment A timed out and are absent from the cassette; replay with
   `--set llm.replay_misses=error` reproduces them as failures.
 - **Labels.** `seeded_regression` is defined by the benchmark author and verified by reference tests, and is not an
-  independent human annotation.
+  independent human annotation. Experiment C is scored against the benchmark's provisional impact labels, which have
+  not been reviewed.
+- **Configuration change before the run.** The committed configuration of Experiment D specified prompt v1; it was set
+  to v2 before the run so that its baseline matches Experiment B and Workstream 2's gpt-4.1 runs. No other setting was
+  changed, and each integration experiment was run once.
 - **Same-API neighbors.** Pairs that share a mock API make pair-level exclusion easier than an unseen API would;
   `exclusion: path` is the stricter setting.
 - **Selection in the final suite.** Mitigated by reporting raw per-round counts and first-answer validity.
@@ -506,6 +581,18 @@ python -m api_sentinel.agent run experiments/configs/agent/gpt41_benchmark.yaml 
     --set output.results_dir=results/_scratch/agent/replay_b
 
 python -m api_sentinel.agent report results/_scratch/agent/replay_a/<run-id>
+
+# Experiment C (impact memory)
+python -m api_sentinel.agent impact-memory experiments/configs/agent/gpt41_impact_memory.yaml \
+    --set llm.record_cassette=null \
+    --set llm.replay_cassette=results/agent/cassettes/gpt41_impact_memory.jsonl \
+    --set llm.replay_misses=error --set output.results_dir=results/_scratch/agent/replay_c
+
+# Experiment D (full pipeline)
+python -m api_sentinel.agent run experiments/configs/agent/gpt41_end_to_end.yaml \
+    --set llm.record_cassette=null \
+    --set llm.replay_cassette=results/agent/cassettes/gpt41_end_to_end.jsonl \
+    --set llm.replay_misses=error --set output.results_dir=results/_scratch/agent/replay_d
 ```
 
 **Live runs.** Experiment A runs locally with `ollama pull qwen2.5:14b` followed by
@@ -522,8 +609,10 @@ changes to the code or prompts of the other workstreams.
 Returning only the observed behavior of the baseline service enabled the model to repair many of its own mistakes,
 and memory combined with feedback was the strongest configuration with both models: recall rose from 0.438 to 0.688
 with Qwen2.5-14B and from 0.750 to 0.875 with gpt-4.1. Memory alone hurt the weaker model because its examples were
-shown in a different format from the one the model must produce, a concrete and inexpensive problem to correct. The
-effects are consistent in direction but not statistically significant on 23 cases.
+shown in a different format from the one the model must produce, a concrete and inexpensive problem to correct. In
+the full pipeline, starting from Workstream 1's detected changes and impact assessments, memory with feedback found 14
+of 16 regressions with no false alarm, while retrieved precedents left Workstream 1's impact classification unchanged.
+The effects are consistent in direction but not statistically significant on 23 cases.
 
 Future work comprises memory examples rendered in the wire format, a larger benchmark with repeated runs, a judge rule
 against contract assertions that encode behavior specific to V1, and test generation informed by the running service's
@@ -560,6 +649,10 @@ data. Every result reported here is backed by a run directory and a cassette tha
 | Experiment A recorded responses | `results/agent/cassettes/ollama_qwen14b_benchmark.jsonl` |
 | Experiment B run directory and report | [`results/agent/agent-gpt41-benchmark-20261204T034905Z-5ae6f4a0/`](results/agent/agent-gpt41-benchmark-20261204T034905Z-5ae6f4a0/report/results.md) |
 | Experiment B recorded responses | `results/agent/cassettes/gpt41_benchmark.jsonl` |
+| Experiment C run directory | `results/agent/agent-gpt41-impact-memory-impact-20261207T002657Z-b4cc4c20/` |
+| Experiment C recorded responses | `results/agent/cassettes/gpt41_impact_memory.jsonl` |
+| Experiment D run directory | [`results/agent/agent-gpt41-end-to-end-20261207T002845Z-aecce67f/`](results/agent/agent-gpt41-end-to-end-20261207T002845Z-aecce67f/comparison.md) |
+| Experiment D recorded responses | `results/agent/cassettes/gpt41_end_to_end.jsonl` |
 | Demonstration recording (six sample pairs, gpt-4.1) | `results/agent/cassettes/demo.jsonl` |
 
 Each run directory contains, per condition, `changes.jsonl`, `metrics.json` and `error_analysis.csv`, together with

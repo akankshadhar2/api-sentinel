@@ -3,6 +3,7 @@
 # against the benchmark's V1/V2 services -> Workstream 3 memory and feedback. Evaluated per spec pair.
 # PAID (OpenAI). Requires OPENAI_API_KEY in .env.
 #   python -m api_sentinel.agent run experiments/configs/agent/gpt41_end_to_end.yaml
+# Prompt v2, as in Workstream 2's gpt-4.1 spec_impact run and Experiment B, so the baselines are comparable.
 experiment:
   name: agent-gpt41-end-to-end
   description: WS1 hand-off -> WS2 generation (+impact) -> execution, memory/feedback on/off, gpt-4.1.
@@ -26,7 +27,7 @@ model:
   timeout_s: 180
 
 generation:
-  prompt_version: v1
+  prompt_version: v2
   include_spec: true
   include_impact: true
   few_shot: false

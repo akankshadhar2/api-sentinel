@@ -1,0 +1,18 @@
+metric,baseline,memory_feedback
+detection recall,0.75,0.875
+detection precision,0.9231,1.0
+detection F1,0.8276,0.9333
+false-positive rate,0.1429,0.0
+first-answer validity,0.8796,0.8952
+validity after repair,0.972,0.9688
+inconclusive (wrong about V1),0.125,0.0
+conclusive tests / generated,0.8505,0.9688
+coverage (>=1 conclusive test),0.9565,0.9565
+compatibility-test coverage,0.8696,0.9565
+tests_recovered_by_feedback,0,3
+memory_hit_rate,0.0,0.7778
+mean_top_similarity,,0.5107
+same_type_top_hit_rate,,0.0476
+llm_calls,35,48
+input_tokens,111321,176806
+output_tokens,30420,39272

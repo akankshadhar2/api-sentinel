@@ -1,0 +1,21 @@
+{
+  "run_id": "agent-gpt41-impact-memory-impact-20261207T002657Z-b4cc4c20",
+  "started_at": "2026-12-07T00:26:57.699Z",
+  "finished_at": "2026-12-07T00:28:44.443Z",
+  "git": {
+    "commit": "894be2307adf490570bd1f3fae5a0a1cfed6c560",
+    "branch": "ws3/impact-and-end-to-end",
+    "dirty": true,
+    "dirty_files": [
+      "experiments/configs/agent/gpt41_end_to_end.yaml"
+    ],
+    "available": true
+  },
+  "impact_prompt": "impact_reasoning/v3",
+  "model": {
+    "provider": "openai",
+    "name": "gpt-4.1-2025-04-14",
+    "temperature": 0
+  },
+  "replayed": false
+}

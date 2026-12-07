@@ -1,0 +1,55 @@
+experiment:
+  name: agent-gpt41-end-to-end
+  description: WS1 hand-off -> WS2 generation (+impact) -> execution, memory/feedback
+    on/off, gpt-4.1.
+  seed: 13
+mode: handoff
+benchmark:
+  path: benchmark/v0.1
+  cases: null
+handoff:
+  root: results/final_annotation_free/annotation-free-eval-20261128T2000Z/runs/synthetic-e2e-analyze-v3-20261128T195708Z
+  use_impacts: true
+model:
+  provider: openai
+  name: gpt-4.1-2025-04-14
+  max_tokens: 8192
+  effort: null
+  temperature: 0
+  fallbacks: null
+  max_retries: 2
+  timeout_s: 180
+generation:
+  prompt_template: test_generation
+  prompt_version: v2
+  include_spec: true
+  include_impact: true
+  few_shot: false
+  min_tests: 3
+  max_tests: 6
+  max_attempts: 2
+impact:
+  source: none
+  path: null
+agent:
+  k: 3
+  min_score: 0.35
+  exclusion: pair
+  max_feedback_rounds: 1
+  max_tests: 6
+memory:
+  seed: benchmark-reference
+  online: true
+conditions:
+- name: baseline
+  memory: false
+  feedback: false
+- name: memory_feedback
+  memory: true
+  feedback: true
+llm:
+  record_cassette: results/agent/cassettes/gpt41_end_to_end.jsonl
+  replay_cassette: null
+  replay_misses: fatal
+output:
+  results_dir: results/agent
