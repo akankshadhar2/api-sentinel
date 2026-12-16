@@ -564,8 +564,12 @@ python -m api_sentinel.agent retrieval-eval --k 3       # Table 1 (deterministic
 python demo/app.py users-email-removed                  # end-to-end demo
 ```
 
-**Replaying the experiments.** Both experiments replay from their recorded responses without any model and reproduce
-every reported metric.
+**Replaying the experiments.** Experiments B, C and D (gpt-4.1) replay from their recorded responses without any model
+and reproduce every reported metric. Experiment A (Qwen2.5-14B) was recorded on an earlier development version
+(commit `ab15689`), before later prompt changes, so on the current code some prompts no longer match its cassette and
+the replay reports missing recorded answers. Its complete results, predictions and metadata are kept in
+`results/agent/agent-ollama-qwen14b-benchmark-20261130T074120Z-231f7981/`, and a live run repeats the experiment
+with the local model (see **Live runs** below).
 
 ```bash
 # Experiment A (Qwen2.5-14B)
