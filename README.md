@@ -13,12 +13,10 @@ COMS E6998-007 · Introduction to LLM-Based Generative AI Systems · Columbia Un
 | **Sriya Rallabandi** | WS2: Test generation | How well can LLMs write valid regression tests that expose breaks, and how do context and prompting change test quality? |
 | **Amitha Raj** | WS3: Memory and agent | Do retrieval memory of verified cases and execution feedback improve LLM test generation and compatibility analysis? |
 
-> **Demo recording:** _[placeholder: add link to the demo video here]_
-> **Slides:** _[placeholder: add link to the final presentation here]_
-> **Report:** _[placeholder: add link to the final report here]_
+> **Demo recording:** [Watch on Google Drive](https://drive.google.com/file/d/1ZlFOPHXBb9p9sVQfkeNf5Q7OmIAqYd60/view?usp=sharing)<br>
+> **Slides and report:** [Project folder on Google Drive](https://drive.google.com/drive/folders/18RyJFdy88pivMMXTdj4HqYwlwjVW6fmJ?usp=sharing)
 
 ---
-
 ## Contents
 
 1. [The problem](#1-the-problem)
