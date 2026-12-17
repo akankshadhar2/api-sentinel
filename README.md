@@ -457,8 +457,6 @@ python demo/app.py users-email-removed --no-memory --no-feedback    # WS2 alone,
 - the generated tests pass on V1 and fail on V2;
 - the verdict is **BREAKING**, matching the ground truth.
 
-> **Demo recording:** _[placeholder: link to the recorded walkthrough of the live system]_
-
 ---
 
 ## 10. Reproducing the experiments
